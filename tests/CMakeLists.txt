@@ -1,0 +1,10 @@
+if(TARGET GTest::gtest_main)
+  include(GoogleTest)
+
+  add_executable(arise_version_test version_test.cpp)
+  target_link_libraries(arise_version_test PRIVATE arise::foundation arise_project_options GTest::gtest_main)
+  arise_enable_static_analysis(arise_version_test)
+  gtest_discover_tests(arise_version_test)
+else()
+  message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")
+endif()

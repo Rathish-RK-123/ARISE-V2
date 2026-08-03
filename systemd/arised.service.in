@@ -1,0 +1,22 @@
+[Unit]
+Description=ARISE edge inference continuity daemon
+Documentation=https://github.com/arise-edge/arise
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/arise/arise.env
+ExecStart=@CMAKE_INSTALL_FULL_SBINDIR@/arised
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/arise /var/log/arise
+StateDirectory=arise
+LogsDirectory=arise
+
+[Install]
+WantedBy=multi-user.target

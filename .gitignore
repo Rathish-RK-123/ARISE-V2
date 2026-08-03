@@ -1,0 +1,21 @@
+# CMake build outputs
+/build/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/CTestTestfile.cmake
+/Testing/
+/install_manifest.txt
+/CPackConfig.cmake
+/CPackSourceConfig.cmake
+
+# Tooling and editor files
+/.cache/
+/.clangd/
+.vscode/
+compile_commands.json
+
+# Generated documentation and packages
+/docs/html/
+/*.deb
+/*.tar.gz
