@@ -10,6 +10,7 @@ EnvironmentFile=-/etc/arise/arise.env
 ExecStart=@CMAKE_INSTALL_FULL_SBINDIR@/arised
 Restart=on-failure
 RestartSec=5s
+RestartPreventExitStatus=100
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict

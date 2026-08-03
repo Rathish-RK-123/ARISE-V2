@@ -1,0 +1,306 @@
+#include "arise/contract.hpp"
+
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <yaml-cpp/yaml.h>
+
+namespace arise {
+
+namespace {
+
+void require_field(const YAML::Node& node, const std::string& field,
+                   const std::string& context) {
+    if (!node[field] || node[field].IsNull()) {
+        throw Error(ErrorCode::parse_failure,
+                    "Missing required field: " + context + "." + field);
+    }
+}
+
+template <typename T>
+T get_field(const YAML::Node& node, const std::string& field,
+            const std::string& context) {
+    require_field(node, field, context);
+    try {
+        return node[field].as<T>();
+    } catch (const YAML::Exception& e) {
+        throw Error(ErrorCode::parse_failure,
+                    "Invalid type for field " + context + "." + field +
+                    ": " + e.what());
+    }
+}
+
+template <typename T>
+T get_field_or(const YAML::Node& node, const std::string& field, T default_val) {
+    if (!node[field] || node[field].IsNull()) {
+        return default_val;
+    }
+    try {
+        return node[field].as<T>();
+    } catch (const YAML::Exception&) {
+        return default_val;
+    }
+}
+
+DegradationAction parse_action(const std::string& action_str,
+                                const std::string& context) {
+    if (action_str == "switch_model") return DegradationAction::SwitchModel;
+    if (action_str == "reduce_fps") return DegradationAction::ReduceFps;
+    if (action_str == "reduce_resolution") return DegradationAction::ReduceResolution;
+    if (action_str == "emergency_alert") return DegradationAction::EmergencyAlert;
+    throw Error(ErrorCode::parse_failure,
+                "Unknown degradation action '" + action_str + "' in " + context);
+}
+
+InfeasiblePolicy parse_infeasible_policy(const std::string& policy_str) {
+    if (policy_str == "warn_and_use_lightest") return InfeasiblePolicy::WarnAndUseLightest;
+    if (policy_str == "refuse_start") return InfeasiblePolicy::RefuseStart;
+    if (policy_str == "degrade_gracefully") return InfeasiblePolicy::DegradeGracefully;
+    throw Error(ErrorCode::parse_failure,
+                "Unknown contract_infeasible_policy: '" + policy_str + "'");
+}
+
+} // anonymous namespace
+
+QoSContract ContractParser::parse(const std::string& yaml_path) {
+    if (!std::filesystem::exists(yaml_path)) {
+        throw Error(ErrorCode::io_failure,
+                    "Contract file not found: " + yaml_path);
+    }
+
+    YAML::Node root;
+    try {
+        root = YAML::LoadFile(yaml_path);
+    } catch (const YAML::Exception& e) {
+        throw Error(ErrorCode::parse_failure,
+                    "Failed to parse YAML: " + std::string(e.what()));
+    }
+
+    require_field(root, "arise_contract", "root");
+    auto contract_node = root["arise_contract"];
+
+    QoSContract contract;
+
+    // Metadata
+    contract.mission = get_field<std::string>(contract_node, "mission", "arise_contract");
+    contract.version = get_field<std::string>(contract_node, "version", "arise_contract");
+
+    // Constraints
+    require_field(contract_node, "constraints", "arise_contract");
+    auto cnode = contract_node["constraints"];
+    contract.constraints.min_fps = get_field<double>(cnode, "min_fps", "constraints");
+    contract.constraints.max_latency_p99_ms = get_field<double>(cnode, "max_latency_p99_ms", "constraints");
+    contract.constraints.min_accuracy_mAP50 = get_field<double>(cnode, "min_accuracy_mAP50", "constraints");
+    contract.constraints.max_power_w = get_field<double>(cnode, "max_power_w", "constraints");
+    contract.constraints.max_temp_c = get_field<double>(cnode, "max_temp_c", "constraints");
+
+    // Priority order
+    require_field(contract_node, "priority_order", "arise_contract");
+    auto pnode = contract_node["priority_order"];
+    if (!pnode.IsSequence() || pnode.size() == 0) {
+        throw Error(ErrorCode::parse_failure,
+                    "arise_contract.priority_order must be a non-empty list");
+    }
+    for (const auto& item : pnode) {
+        contract.priority_order.push_back(item.as<std::string>());
+    }
+
+    // Models
+    require_field(contract_node, "models", "arise_contract");
+    auto mnode = contract_node["models"];
+    if (!mnode.IsSequence() || mnode.size() == 0) {
+        throw Error(ErrorCode::parse_failure,
+                    "arise_contract.models must be a non-empty list");
+    }
+    for (std::size_t i = 0; i < mnode.size(); ++i) {
+        auto mn = mnode[i];
+        std::string ctx = "models[" + std::to_string(i) + "]";
+        ModelSpec model;
+        model.id = get_field<std::string>(mn, "id", ctx);
+        model.path = get_field<std::string>(mn, "path", ctx);
+        model.backend = get_field_or<std::string>(mn, "backend", "tflite");
+        model.accuracy_mAP50 = get_field<double>(mn, "accuracy_mAP50", ctx);
+
+        require_field(mn, "input_shape", ctx);
+        auto shape = mn["input_shape"];
+        if (!shape.IsSequence() || shape.size() != 3) {
+            throw Error(ErrorCode::parse_failure,
+                        ctx + ".input_shape must be a list of 3 integers [H, W, C]");
+        }
+        for (const auto& dim : shape) {
+            model.input_shape.push_back(dim.as<int>());
+        }
+
+        contract.models.push_back(std::move(model));
+    }
+
+    // Degradation steps
+    require_field(contract_node, "degradation_steps", "arise_contract");
+    auto dnode = contract_node["degradation_steps"];
+    if (!dnode.IsSequence() || dnode.size() == 0) {
+        throw Error(ErrorCode::parse_failure,
+                    "arise_contract.degradation_steps must be a non-empty list");
+    }
+    for (std::size_t i = 0; i < dnode.size(); ++i) {
+        std::string ctx = "degradation_steps[" + std::to_string(i) + "]";
+        auto action_str = get_field<std::string>(dnode[i], "action", ctx);
+        contract.degradation_steps.push_back({parse_action(action_str, ctx)});
+    }
+
+    // Thermal thresholds (with defaults from spec §9.1)
+    if (contract_node["thermal_thresholds"]) {
+        auto tnode = contract_node["thermal_thresholds"];
+        contract.thermal_thresholds.t_safe = get_field_or<double>(tnode, "t_safe", 65.0);
+        contract.thermal_thresholds.t_warn = get_field_or<double>(tnode, "t_warn", 70.0);
+        contract.thermal_thresholds.t_action = get_field_or<double>(tnode, "t_action", 74.0);
+        contract.thermal_thresholds.t_crit = get_field_or<double>(tnode, "t_crit", 77.0);
+        contract.thermal_thresholds.t_hard = get_field_or<double>(tnode, "t_hard", 80.0);
+        contract.thermal_thresholds.t_shutdown = get_field_or<double>(tnode, "t_shutdown", 85.0);
+    } else {
+        contract.thermal_thresholds = {65.0, 70.0, 74.0, 77.0, 80.0, 85.0};
+    }
+
+    // Calibration config (with defaults from spec §5.1.2)
+    if (contract_node["calibration"]) {
+        auto calnode = contract_node["calibration"];
+        contract.calibration.n_warmup = get_field_or<int>(calnode, "n_warmup", 10);
+        contract.calibration.n_measure = get_field_or<int>(calnode, "n_measure", 100);
+        contract.calibration.thermal_test_duration_s = get_field_or<int>(calnode, "thermal_test_duration_s", 300);
+    } else {
+        contract.calibration = {10, 100, 300};
+    }
+
+    // Policy config
+    if (contract_node["policy"]) {
+        auto polnode = contract_node["policy"];
+        contract.policy.control_interval_ms = get_field_or<int>(polnode, "control_interval_ms", 200);
+        contract.policy.prediction_horizon_steps = get_field_or<int>(polnode, "prediction_horizon_steps", 25);
+    } else {
+        contract.policy = {200, 25};
+    }
+
+    // Safety config
+    if (contract_node["safety"]) {
+        auto snode = contract_node["safety"];
+        contract.safety.hardware_trip_c = get_field_or<double>(snode, "hardware_trip_c", 85.0);
+        contract.safety.register_kernel_trip = get_field_or<bool>(snode, "register_kernel_trip", true);
+    } else {
+        contract.safety = {85.0, true};
+    }
+
+    // Contract infeasible policy
+    auto infeasible_str = get_field_or<std::string>(
+        contract_node, "contract_infeasible_policy", "warn_and_use_lightest");
+    contract.infeasible_policy = parse_infeasible_policy(infeasible_str);
+
+    // Run semantic validation
+    validate(contract);
+
+    return contract;
+}
+
+void ContractParser::validate(const QoSContract& contract) {
+    // Validate thermal threshold ordering: T_safe < T_warn < T_action < T_crit < T_hard < T_shutdown
+    const auto& t = contract.thermal_thresholds;
+    if (!(t.t_safe < t.t_warn)) {
+        throw Error(ErrorCode::parse_failure,
+                    "thermal_thresholds: t_safe (" + std::to_string(t.t_safe) +
+                    ") must be < t_warn (" + std::to_string(t.t_warn) + ")");
+    }
+    if (!(t.t_warn < t.t_action)) {
+        throw Error(ErrorCode::parse_failure,
+                    "thermal_thresholds: t_warn (" + std::to_string(t.t_warn) +
+                    ") must be < t_action (" + std::to_string(t.t_action) + ")");
+    }
+    if (!(t.t_action < t.t_crit)) {
+        throw Error(ErrorCode::parse_failure,
+                    "thermal_thresholds: t_action (" + std::to_string(t.t_action) +
+                    ") must be < t_crit (" + std::to_string(t.t_crit) + ")");
+    }
+    if (!(t.t_crit < t.t_hard)) {
+        throw Error(ErrorCode::parse_failure,
+                    "thermal_thresholds: t_crit (" + std::to_string(t.t_crit) +
+                    ") must be < t_hard (" + std::to_string(t.t_hard) + ")");
+    }
+    if (!(t.t_hard < t.t_shutdown)) {
+        throw Error(ErrorCode::parse_failure,
+                    "thermal_thresholds: t_hard (" + std::to_string(t.t_hard) +
+                    ") must be < t_shutdown (" + std::to_string(t.t_shutdown) + ")");
+    }
+
+    // Validate physical sanity of thresholds
+    if (t.t_safe < 0.0 || t.t_shutdown > 150.0) {
+        throw Error(ErrorCode::parse_failure,
+                    "thermal_thresholds: values outside physically sane range (0-150C)");
+    }
+
+    // Validate constraints
+    if (contract.constraints.min_fps <= 0.0) {
+        throw Error(ErrorCode::parse_failure,
+                    "constraints.min_fps must be positive");
+    }
+    if (contract.constraints.max_latency_p99_ms <= 0.0) {
+        throw Error(ErrorCode::parse_failure,
+                    "constraints.max_latency_p99_ms must be positive");
+    }
+    if (contract.constraints.min_accuracy_mAP50 < 0.0 || contract.constraints.min_accuracy_mAP50 > 1.0) {
+        throw Error(ErrorCode::parse_failure,
+                    "constraints.min_accuracy_mAP50 must be in [0.0, 1.0]");
+    }
+    if (contract.constraints.max_power_w <= 0.0) {
+        throw Error(ErrorCode::parse_failure,
+                    "constraints.max_power_w must be positive");
+    }
+    if (contract.constraints.max_temp_c <= 0.0) {
+        throw Error(ErrorCode::parse_failure,
+                    "constraints.max_temp_c must be positive");
+    }
+    if (contract.constraints.max_temp_c >= t.t_hard) {
+        throw Error(ErrorCode::parse_failure,
+                    "constraints.max_temp_c (" + std::to_string(contract.constraints.max_temp_c) +
+                    ") must be below thermal_thresholds.t_hard (" + std::to_string(t.t_hard) + ")");
+    }
+
+    // Validate models: check that each model file exists
+    for (const auto& model : contract.models) {
+        if (model.id.empty()) {
+            throw Error(ErrorCode::parse_failure,
+                        "models[]: model id must not be empty");
+        }
+        if (!std::filesystem::exists(model.path)) {
+            throw Error(ErrorCode::parse_failure,
+                        "models[" + model.id + "].path: file not found: " + model.path);
+        }
+        if (model.accuracy_mAP50 < 0.0 || model.accuracy_mAP50 > 1.0) {
+            throw Error(ErrorCode::parse_failure,
+                        "models[" + model.id + "].accuracy_mAP50 must be in [0.0, 1.0]");
+        }
+        if (model.input_shape.size() != 3) {
+            throw Error(ErrorCode::parse_failure,
+                        "models[" + model.id + "].input_shape must have exactly 3 dimensions");
+        }
+        for (int dim : model.input_shape) {
+            if (dim <= 0) {
+                throw Error(ErrorCode::parse_failure,
+                            "models[" + model.id + "].input_shape dimensions must be positive");
+            }
+        }
+    }
+
+    // Validate that at least one model meets accuracy floor
+    bool any_meets_accuracy = false;
+    for (const auto& model : contract.models) {
+        if (model.accuracy_mAP50 >= contract.constraints.min_accuracy_mAP50) {
+            any_meets_accuracy = true;
+            break;
+        }
+    }
+    if (!any_meets_accuracy) {
+        throw Error(ErrorCode::parse_failure,
+                    "No model meets constraints.min_accuracy_mAP50 (" +
+                    std::to_string(contract.constraints.min_accuracy_mAP50) +
+                    "). Check model accuracy values.");
+    }
+}
+
+} // namespace arise

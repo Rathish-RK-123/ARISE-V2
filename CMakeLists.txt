@@ -24,9 +24,21 @@ target_include_directories(arise_foundation
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-add_executable(arised src/main.cpp)
+add_executable(arised 
+  src/main.cpp 
+  src/fsm.cpp 
+  src/safety.cpp
+  src/contract.cpp
+  src/calibration.cpp
+  src/logger.cpp
+  src/inference_manager.cpp
+  src/policy_engine.cpp
+  src/telemetry.cpp
+  src/linux_sensor_provider.cpp)
 add_executable(arise::daemon ALIAS arised)
-target_link_libraries(arised PRIVATE arise::foundation arise_project_options)
+target_link_libraries(arised PRIVATE
+  arise::foundation arise_project_options
+  yaml-cpp::yaml-cpp SQLite::SQLite3 spdlog::spdlog pthread)
 set_target_properties(arised PROPERTIES OUTPUT_NAME arised)
 arise_enable_static_analysis(arised)
 
@@ -43,6 +55,11 @@ install(FILES configs/arise.env DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
 configure_file(systemd/arised.service.in arised.service @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/arised.service"
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/system)
+
+install(PROGRAMS scripts/install.sh
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/arise/scripts)
+install(DIRECTORY scripts/init
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/arise/scripts)
 
 configure_package_config_file(
   cmake/ARISEConfig.cmake.in

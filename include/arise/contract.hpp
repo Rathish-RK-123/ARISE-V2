@@ -1,0 +1,98 @@
+#pragma once
+
+#include "arise/phase1.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace arise {
+
+// Structs mirroring spec Appendix A: arise_contract.yaml schema
+
+struct ModelSpec {
+    std::string id;
+    std::string path;
+    std::string backend;  // "tflite", "onnx", "openvino", "rknn"
+    double accuracy_mAP50;
+    std::vector<int> input_shape;  // [H, W, C]
+};
+
+struct Constraints {
+    double min_fps;
+    double max_latency_p99_ms;
+    double min_accuracy_mAP50;
+    double max_power_w;
+    double max_temp_c;
+};
+
+struct ThermalThresholds {
+    double t_safe;
+    double t_warn;
+    double t_action;
+    double t_crit;
+    double t_hard;
+    double t_shutdown;
+};
+
+struct CalibrationConfig {
+    int n_warmup;
+    int n_measure;
+    int thermal_test_duration_s;  // 5-minute step-load test
+};
+
+enum class DegradationAction {
+    SwitchModel,
+    ReduceFps,
+    ReduceResolution,
+    EmergencyAlert
+};
+
+struct DegradationStep {
+    DegradationAction action;
+};
+
+enum class InfeasiblePolicy {
+    WarnAndUseLightest,
+    RefuseStart,
+    DegradeGracefully
+};
+
+struct SafetyConfig {
+    double hardware_trip_c;
+    bool register_kernel_trip;
+};
+
+struct PolicyConfig {
+    int control_interval_ms;
+    int prediction_horizon_steps;
+};
+
+struct QoSContract {
+    std::string mission;
+    std::string version;
+    Constraints constraints;
+    std::vector<std::string> priority_order;
+    std::vector<ModelSpec> models;
+    std::vector<DegradationStep> degradation_steps;
+    ThermalThresholds thermal_thresholds;
+    CalibrationConfig calibration;
+    PolicyConfig policy;
+    SafetyConfig safety;
+    InfeasiblePolicy infeasible_policy;
+};
+
+class ContractParser {
+public:
+    // Parse and validate arise.yaml from the given path.
+    // Returns a fully validated QoSContract or throws arise::Error
+    // naming the exact field that failed validation.
+    static QoSContract parse(const std::string& yaml_path);
+
+    // Validate an already-parsed contract for semantic correctness.
+    // Checks: model files exist, thresholds are physically sane, etc.
+    static void validate(const QoSContract& contract);
+};
+
+} // namespace arise

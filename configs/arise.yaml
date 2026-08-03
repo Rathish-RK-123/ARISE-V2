@@ -1,0 +1,60 @@
+arise_contract:
+  mission: visual_inspection
+  version: '2.0'
+
+  constraints:
+    min_fps: 25
+    max_latency_p99_ms: 80
+    min_accuracy_mAP50: 0.18
+    max_power_w: 8.0
+    max_temp_c: 78
+
+  priority_order: [latency, accuracy, fps, power]
+
+  models:
+    - id: heavy
+      path: models/ssd_mobilenetv2_fp32.tflite
+      backend: tflite
+      accuracy_mAP50: 0.232
+      input_shape: [300, 300, 3]
+
+    - id: medium
+      path: models/ssd_mobilenetv2_int8.tflite
+      backend: tflite
+      accuracy_mAP50: 0.218
+      input_shape: [300, 300, 3]
+
+    - id: light
+      path: models/mobilenetv2_ssd_lite_int8.tflite
+      backend: tflite
+      accuracy_mAP50: 0.181
+      input_shape: [300, 300, 3]
+
+  degradation_steps:
+    - action: switch_model
+    - action: reduce_fps
+    - action: reduce_resolution
+    - action: emergency_alert
+
+  thermal_thresholds:
+    t_safe: 65
+    t_warn: 70
+    t_action: 74
+    t_crit: 77
+    t_hard: 80
+    t_shutdown: 85
+
+  calibration:
+    n_warmup: 10
+    n_measure: 100
+    thermal_test_duration_s: 300
+
+  policy:
+    control_interval_ms: 200
+    prediction_horizon_steps: 25
+
+  safety:
+    hardware_trip_c: 85
+    register_kernel_trip: true
+
+  contract_infeasible_policy: warn_and_use_lightest
