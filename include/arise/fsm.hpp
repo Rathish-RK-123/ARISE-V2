@@ -1,85 +1,84 @@
 #pragma once
 
 #include "arise/phase1.hpp"
+#include "arise/wal/workload_plugin.hpp"
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <string>
 
 namespace arise {
 
-enum class FSMState {
-    NOMINAL = 0,
-    MODEL_ADAPTED = 1,
-    LIGHT_MODEL = 2,
-    RATE_REDUCED = 3,
-    EMERGENCY = 4,
-    SHUTDOWN = 5
+// Legacy wrapper to keep 61 CV tests compiling while using generic string states.
+struct FSMState {
+    std::string val;
+    FSMState() : val("NOMINAL") {}
+    FSMState(const char* s) : val(s) {}
+    FSMState(const std::string& s) : val(s) {}
+    
+    operator std::string() const { return val; }
+    bool operator==(const FSMState& o) const { return val == o.val; }
+    bool operator!=(const FSMState& o) const { return val != o.val; }
+    bool operator<(const FSMState& o) const { return val < o.val; }
+    bool operator>(const FSMState& o) const { return val > o.val; }
+
+    static const FSMState NOMINAL;
+    static const FSMState MODEL_ADAPTED;
+    static const FSMState LIGHT_MODEL;
+    static const FSMState RATE_REDUCED;
+    static const FSMState EMERGENCY;
+    static const FSMState SHUTDOWN;
 };
 
-inline const char* to_string(FSMState state) noexcept {
-    switch (state) {
-        case FSMState::NOMINAL: return "NOMINAL";
-        case FSMState::MODEL_ADAPTED: return "MODEL_ADAPTED";
-        case FSMState::LIGHT_MODEL: return "LIGHT_MODEL";
-        case FSMState::RATE_REDUCED: return "RATE_REDUCED";
-        case FSMState::EMERGENCY: return "EMERGENCY";
-        case FSMState::SHUTDOWN: return "SHUTDOWN";
-    }
-    return "UNKNOWN";
+inline const FSMState FSMState::NOMINAL = "NOMINAL";
+inline const FSMState FSMState::MODEL_ADAPTED = "MODEL_ADAPTED";
+inline const FSMState FSMState::LIGHT_MODEL = "LIGHT_MODEL";
+inline const FSMState FSMState::RATE_REDUCED = "RATE_REDUCED";
+inline const FSMState FSMState::EMERGENCY = "EMERGENCY";
+inline const FSMState FSMState::SHUTDOWN = "SHUTDOWN";
+
+inline const std::string& to_string(const FSMState& state) noexcept {
+    return state.val;
 }
 
 struct FSMEvent {
-    enum class Type {
-        StateChanged
-    };
+    enum class Type { StateChanged };
     Type type;
     FSMState old_state;
     FSMState new_state;
     double current_temperature;
 };
 
-// Clock abstraction to allow deterministic testing of dwell times.
-// Production code uses std::chrono::steady_clock; tests inject a fake.
 using ClockFn = std::function<std::chrono::steady_clock::time_point()>;
 
 class MissionFSM {
 public:
-    // Production constructor: uses real steady_clock
-    MissionFSM(std::shared_ptr<EventBus<FSMEvent>> event_bus,
-               std::shared_ptr<Logger> logger);
-
-    // Test constructor: inject a clock function for deterministic time control
     MissionFSM(std::shared_ptr<EventBus<FSMEvent>> event_bus,
                std::shared_ptr<Logger> logger,
-               ClockFn clock);
+               wal::StateGraph graph);
 
-    // Feed a new temperature reading into the FSM.
-    // Spec §9.1: upward transitions (degradation) are immediate.
-    // Recovery transitions step down one state and require dwell time.
-    void update_temperature(double temp_celsius);
+    MissionFSM(std::shared_ptr<EventBus<FSMEvent>> event_bus,
+               std::shared_ptr<Logger> logger,
+               ClockFn clock,
+               wal::StateGraph graph);
+
+    void update_telemetry(const wal::TelemetrySnapshot& snap);
+    void update_temperature(double temp_celsius, double power_w = 0.0) {
+        update_telemetry({{"temp_cpu", temp_celsius}, {"power_total", power_w}});
+    }
 
     [[nodiscard]] FSMState current_state() const noexcept { return current_state_; }
 
-    // Thresholds from spec §9.1 Table — exposed for testing and ContractParser validation
-    static constexpr double T_SAFE     = 65.0;
-    static constexpr double T_WARN     = 70.0;
-    static constexpr double T_ACTION   = 74.0;
-    static constexpr double T_CRIT     = 77.0;
-    static constexpr double T_HARD     = 80.0;
-    static constexpr double T_SHUTDOWN = 85.0;
-
 private:
-    FSMState compute_escalation_target(double temp) const;
-    bool check_recovery(double temp) const;
-    FSMState compute_recovery_target() const;
-    std::chrono::seconds dwell_time_for(FSMState state) const;
-    void transition_to(FSMState new_state, double temp);
+    void transition_to(const std::string& new_state, double temp);
 
     std::shared_ptr<EventBus<FSMEvent>> event_bus_;
     std::shared_ptr<Logger> logger_;
     ClockFn clock_;
+    
+    wal::StateGraph graph_;
 
-    FSMState current_state_{FSMState::NOMINAL};
+    FSMState current_state_{"NOMINAL"};
     std::chrono::steady_clock::time_point last_transition_time_;
 };
 

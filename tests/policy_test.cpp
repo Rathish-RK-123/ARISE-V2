@@ -1,4 +1,5 @@
 #include "arise/policy_engine.hpp"
+#include "mock_cv_graph.hpp"
 #include <gtest/gtest.h>
 
 using namespace arise;
@@ -7,9 +8,10 @@ class PolicyEngineTest : public ::testing::Test {
 protected:
     void SetUp() override {
         // Mock contract
-        contract_.priority_order = {"heavy_model", "light_model"};
+        contract_.priority_order = {"power", "fps", "accuracy", "latency"};
+        contract_.model_degradation_order = {"heavy_model", "light_model"};
         contract_.policy.prediction_horizon_steps = 10;
-        contract_.constraints.min_fps = 15.0;
+        contract_.constraints.min_rate = 15.0;
         
         // FSM Thresholds (defaults from spec):
         // SAFE=65, WARN=70, ACTION=74, CRIT=77, HARD=80, SHUTDOWN=85
@@ -34,9 +36,9 @@ protected:
         // Let b = 1.0, c = 1.0
         rc_params_ = {0.9, 1.0, 1.0};
 
-        auto logger = std::make_shared<Logger>(LogLevel::warning);
         auto event_bus = std::make_shared<EventBus<FSMEvent>>();
-        fsm_ = std::make_shared<MissionFSM>(event_bus, logger);
+        
+        fsm_ = std::make_shared<MissionFSM>(event_bus, logger, arise::tests::get_mock_cv_graph());
 
         engine_ = std::make_unique<PolicyEngine>(contract_, profiles_, rc_params_, fsm_);
     }
@@ -52,7 +54,7 @@ TEST_F(PolicyEngineTest, NominalExecution) {
     auto decision = engine_->evaluate_tick(50.0, 1.0);
     EXPECT_EQ(decision.state, FSMState::NOMINAL);
     EXPECT_EQ(decision.target_model_id, "heavy_model");
-    EXPECT_FALSE(decision.target_fps.has_value());
+    EXPECT_FALSE(decision.target_rate.has_value());
     EXPECT_FALSE(decision.shutdown_requested);
 }
 
@@ -77,19 +79,31 @@ TEST_F(PolicyEngineTest, HardThermalViolation) {
     auto decision = engine_->evaluate_tick(75.0, 0.0);
     EXPECT_EQ(decision.state, FSMState::LIGHT_MODEL);
     EXPECT_EQ(decision.target_model_id, "light_model");
-    EXPECT_FALSE(decision.target_fps.has_value());
+    EXPECT_FALSE(decision.target_rate.has_value());
 }
 
 TEST_F(PolicyEngineTest, RateReducedAndEmergency) {
     // 78C > T_CRIT (77) -> RATE_REDUCED
     auto dec1 = engine_->evaluate_tick(78.0, 0.0);
     EXPECT_EQ(dec1.state, FSMState::RATE_REDUCED);
-    EXPECT_TRUE(dec1.target_fps.has_value());
-    EXPECT_EQ(dec1.target_fps.value(), 15.0);
+    EXPECT_TRUE(dec1.target_rate.has_value());
+    EXPECT_EQ(dec1.target_rate.value(), 15.0);
 
     // 81C > T_HARD (80) -> EMERGENCY
     auto dec2 = engine_->evaluate_tick(81.0, 0.0);
     EXPECT_EQ(dec2.state, FSMState::EMERGENCY);
-    EXPECT_TRUE(dec2.target_fps.has_value());
-    EXPECT_EQ(dec2.target_fps.value(), 1.0);
+    EXPECT_TRUE(dec2.target_rate.has_value());
+    EXPECT_DOUBLE_EQ(dec2.target_rate.value(), 1.5); // std::max(1.0, 15.0 * 0.1)
+}
+
+TEST_F(PolicyEngineTest, EmergencyFPSFormulaParameterized) {
+    // Prove that EMERGENCY target_rate is parameterically derived, not hardcoded
+    contract_.constraints.min_rate = 30.0;
+    engine_ = std::make_unique<PolicyEngine>(contract_, profiles_, rc_params_, fsm_);
+    
+    // Jump straight to EMERGENCY
+    auto decision = engine_->evaluate_tick(81.0, 0.0);
+    EXPECT_EQ(decision.state, FSMState::EMERGENCY);
+    EXPECT_TRUE(decision.target_rate.has_value());
+    EXPECT_DOUBLE_EQ(decision.target_rate.value(), 3.0); // std::max(1.0, 30.0 * 0.1) = 3.0
 }

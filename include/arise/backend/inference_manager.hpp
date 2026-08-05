@@ -9,6 +9,7 @@
 #include <string>
 #include <mutex>
 #include <span>
+#include <atomic>
 
 namespace arise {
 namespace backend {
@@ -38,6 +39,7 @@ private:
     
     // Fast pointer for O(1) context switching
     IModelHandle* active_model_{nullptr};
+    std::atomic<IModelHandle*> active_model_atomic_{nullptr};
     mutable std::mutex switch_mutex_;
 };
 

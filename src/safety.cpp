@@ -61,6 +61,16 @@ void SafetyLayer::monitor_loop() {
                 daemon_bus_->publish(DaemonEvent{DaemonEvent::Type::Shutdown});
             }
 
+            // Write marker file for init systems
+            std::ofstream marker("/run/arise.shutdown");
+            if (marker.is_open()) {
+                auto now = std::chrono::system_clock::now();
+                auto epoch = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+                marker << "thermal_shutdown=" << temp << "\n"
+                       << "timestamp=" << epoch << "\n"
+                       << "reason=SafetyLayer_T_SHUTDOWN_triggered\n";
+            }
+
             // Hard exit via the injected shutdown function
             shutdown_fn_(EXIT_CODE_SHUTDOWN);
             return; // In case shutdown_fn_ doesn't actually exit (test mock)

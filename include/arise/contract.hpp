@@ -15,14 +15,14 @@ struct ModelSpec {
     std::string id;
     std::string path;
     std::string backend;  // "tflite", "onnx", "openvino", "rknn"
-    double accuracy_mAP50;
+    double quality_score;
     std::vector<int> input_shape;  // [H, W, C]
 };
 
 struct Constraints {
-    double min_fps;
+    double min_rate;
     double max_latency_p99_ms;
-    double min_accuracy_mAP50;
+    double min_quality_score;
     double max_power_w;
     double max_temp_c;
 };
@@ -72,8 +72,10 @@ struct PolicyConfig {
 struct QoSContract {
     std::string mission;
     std::string version;
+    std::string workload_type;
     Constraints constraints;
     std::vector<std::string> priority_order;
+    std::vector<std::string> model_degradation_order;
     std::vector<ModelSpec> models;
     std::vector<DegradationStep> degradation_steps;
     ThermalThresholds thermal_thresholds;

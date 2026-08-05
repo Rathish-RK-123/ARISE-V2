@@ -1,6 +1,6 @@
 #include "arise/fsm.hpp"
 #include "arise/safety.hpp"
-
+#include "mock_cv_graph.hpp"
 #include <gtest/gtest.h>
 
 #include <atomic>
@@ -49,7 +49,8 @@ protected:
     std::unique_ptr<MissionFSM> make_fsm() {
         return std::make_unique<MissionFSM>(
             bus_, logger_,
-            [this]() { return clock_.now(); });
+            [this]() { return clock_.now(); },
+            arise::tests::get_mock_cv_graph());
     }
 
     FakeClock clock_;

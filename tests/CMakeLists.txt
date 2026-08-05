@@ -64,6 +64,53 @@ if(TARGET GTest::gtest_main)
     spdlog::spdlog yaml-cpp::yaml-cpp pthread)
   arise_enable_static_analysis(arise_telemetry_test)
   gtest_discover_tests(arise_telemetry_test)
+
+  # Sensor Discovery tests
+  add_executable(arise_sensor_discovery_test
+    sensor_discovery_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_sensor_discovery_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    spdlog::spdlog yaml-cpp::yaml-cpp pthread)
+  arise_enable_static_analysis(arise_sensor_discovery_test)
+  gtest_discover_tests(arise_sensor_discovery_test)
+
+  # WAL tests
+  add_executable(arise_wal_test
+    wal_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/fsm.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_wal_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    spdlog::spdlog yaml-cpp::yaml-cpp pthread)
+  arise_enable_static_analysis(arise_wal_test)
+  gtest_discover_tests(arise_wal_test)
+  # Plugin Manager tests
+  add_library(dummy_plugin MODULE dummy_plugin.cpp)
+  set_target_properties(dummy_plugin PROPERTIES PREFIX "")
+  
+  add_library(bad_plugin_symbols MODULE bad_plugin_symbols.cpp)
+  set_target_properties(bad_plugin_symbols PROPERTIES PREFIX "")
+  
+  add_library(bad_plugin_version MODULE bad_plugin_version.cpp)
+  set_target_properties(bad_plugin_version PROPERTIES PREFIX "")
+
+  add_library(bad_plugin_abi MODULE bad_plugin_abi.cpp)
+  set_target_properties(bad_plugin_abi PROPERTIES PREFIX "")
+
+  add_library(duplicate_plugin MODULE duplicate_plugin.cpp)
+  set_target_properties(duplicate_plugin PROPERTIES PREFIX "")
+
+  add_executable(arise_plugin_manager_test
+    plugin_manager_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_plugin_manager_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+  arise_enable_static_analysis(arise_plugin_manager_test)
+  gtest_discover_tests(arise_plugin_manager_test)
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")
 endif()

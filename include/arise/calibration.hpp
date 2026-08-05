@@ -51,6 +51,7 @@ public:
     CalibrationModule(const QoSContract& contract,
                       std::shared_ptr<Logger> logger,
                       std::shared_ptr<EventBus<DaemonEvent>> daemon_bus = nullptr);
+    ~CalibrationModule();
 
     // Set hardware interface callbacks (must be called before calibrate())
     void set_inference_fn(const std::string& model_id, InferenceFn fn);
@@ -102,6 +103,8 @@ private:
     mutable std::mutex mutex_;
     mutable std::condition_variable cv_;
     bool is_done_{false};
+
+    std::jthread calibration_thread_;
 };
 
 } // namespace arise

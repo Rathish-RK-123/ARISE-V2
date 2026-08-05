@@ -84,13 +84,14 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
     // Metadata
     contract.mission = get_field<std::string>(contract_node, "mission", "arise_contract");
     contract.version = get_field<std::string>(contract_node, "version", "arise_contract");
+    contract.workload_type = get_field_or<std::string>(contract_node, "workload_type", "cv");
 
     // Constraints
     require_field(contract_node, "constraints", "arise_contract");
     auto cnode = contract_node["constraints"];
-    contract.constraints.min_fps = get_field<double>(cnode, "min_fps", "constraints");
+    contract.constraints.min_rate = get_field<double>(cnode, "min_rate", "constraints");
     contract.constraints.max_latency_p99_ms = get_field<double>(cnode, "max_latency_p99_ms", "constraints");
-    contract.constraints.min_accuracy_mAP50 = get_field<double>(cnode, "min_accuracy_mAP50", "constraints");
+    contract.constraints.min_quality_score = get_field<double>(cnode, "min_quality_score", "constraints");
     contract.constraints.max_power_w = get_field<double>(cnode, "max_power_w", "constraints");
     contract.constraints.max_temp_c = get_field<double>(cnode, "max_temp_c", "constraints");
 
@@ -103,6 +104,18 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
     }
     for (const auto& item : pnode) {
         contract.priority_order.push_back(item.as<std::string>());
+    }
+
+    // Model degradation order
+    if (contract_node["model_degradation_order"]) {
+        auto dnode = contract_node["model_degradation_order"];
+        if (!dnode.IsSequence() || dnode.size() == 0) {
+            throw Error(ErrorCode::parse_failure,
+                        "arise_contract.model_degradation_order must be a non-empty list");
+        }
+        for (const auto& item : dnode) {
+            contract.model_degradation_order.push_back(item.as<std::string>());
+        }
     }
 
     // Models
@@ -119,7 +132,7 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
         model.id = get_field<std::string>(mn, "id", ctx);
         model.path = get_field<std::string>(mn, "path", ctx);
         model.backend = get_field_or<std::string>(mn, "backend", "tflite");
-        model.accuracy_mAP50 = get_field<double>(mn, "accuracy_mAP50", ctx);
+        model.quality_score = get_field<double>(mn, "quality_score", ctx);
 
         require_field(mn, "input_shape", ctx);
         auto shape = mn["input_shape"];
@@ -193,6 +206,13 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
         contract_node, "contract_infeasible_policy", "warn_and_use_lightest");
     contract.infeasible_policy = parse_infeasible_policy(infeasible_str);
 
+    // Derive model_degradation_order if missing
+    if (contract.model_degradation_order.empty()) {
+        for (const auto& model : contract.models) {
+            contract.model_degradation_order.push_back(model.id);
+        }
+    }
+
     // Run semantic validation
     validate(contract);
 
@@ -235,17 +255,17 @@ void ContractParser::validate(const QoSContract& contract) {
     }
 
     // Validate constraints
-    if (contract.constraints.min_fps <= 0.0) {
+    if (contract.constraints.min_rate <= 0.0) {
         throw Error(ErrorCode::parse_failure,
-                    "constraints.min_fps must be positive");
+                    "constraints.min_rate must be positive");
     }
     if (contract.constraints.max_latency_p99_ms <= 0.0) {
         throw Error(ErrorCode::parse_failure,
                     "constraints.max_latency_p99_ms must be positive");
     }
-    if (contract.constraints.min_accuracy_mAP50 < 0.0 || contract.constraints.min_accuracy_mAP50 > 1.0) {
+    if (contract.constraints.min_quality_score < 0.0 || contract.constraints.min_quality_score > 1.0) {
         throw Error(ErrorCode::parse_failure,
-                    "constraints.min_accuracy_mAP50 must be in [0.0, 1.0]");
+                    "constraints.min_quality_score must be in [0.0, 1.0]");
     }
     if (contract.constraints.max_power_w <= 0.0) {
         throw Error(ErrorCode::parse_failure,
@@ -261,6 +281,24 @@ void ContractParser::validate(const QoSContract& contract) {
                     ") must be below thermal_thresholds.t_hard (" + std::to_string(t.t_hard) + ")");
     }
 
+    if (contract.model_degradation_order.size() != contract.models.size()) {
+        throw Error(ErrorCode::parse_failure,
+                    "model_degradation_order size must match models size");
+    }
+    for (const auto& id : contract.model_degradation_order) {
+        bool found = false;
+        for (const auto& m : contract.models) {
+            if (m.id == id) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            throw Error(ErrorCode::parse_failure,
+                        "model_degradation_order contains unknown model id: " + id);
+        }
+    }
+
     // Validate models: check that each model file exists
     for (const auto& model : contract.models) {
         if (model.id.empty()) {
@@ -271,9 +309,9 @@ void ContractParser::validate(const QoSContract& contract) {
             throw Error(ErrorCode::parse_failure,
                         "models[" + model.id + "].path: file not found: " + model.path);
         }
-        if (model.accuracy_mAP50 < 0.0 || model.accuracy_mAP50 > 1.0) {
+        if (model.quality_score < 0.0 || model.quality_score > 1.0) {
             throw Error(ErrorCode::parse_failure,
-                        "models[" + model.id + "].accuracy_mAP50 must be in [0.0, 1.0]");
+                        "models[" + model.id + "].quality_score must be in [0.0, 1.0]");
         }
         if (model.input_shape.size() != 3) {
             throw Error(ErrorCode::parse_failure,
@@ -290,15 +328,15 @@ void ContractParser::validate(const QoSContract& contract) {
     // Validate that at least one model meets accuracy floor
     bool any_meets_accuracy = false;
     for (const auto& model : contract.models) {
-        if (model.accuracy_mAP50 >= contract.constraints.min_accuracy_mAP50) {
+        if (model.quality_score >= contract.constraints.min_quality_score) {
             any_meets_accuracy = true;
             break;
         }
     }
     if (!any_meets_accuracy) {
         throw Error(ErrorCode::parse_failure,
-                    "No model meets constraints.min_accuracy_mAP50 (" +
-                    std::to_string(contract.constraints.min_accuracy_mAP50) +
+                    "No model meets constraints.min_quality_score (" +
+                    std::to_string(contract.constraints.min_quality_score) +
                     "). Check model accuracy values.");
     }
 }

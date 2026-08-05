@@ -32,6 +32,7 @@ Result<void> InferenceManager::initialize(const QoSContract& contract) {
 
     // Set the initial active model to the first one in the contract
     active_model_ = preloaded_models_[contract.models.front().id].get();
+    active_model_atomic_.store(active_model_, std::memory_order_release);
     
     return {};
 }
@@ -45,27 +46,26 @@ Result<void> InferenceManager::switch_model(const std::string& model_id) {
     }
 
     active_model_ = it->second.get();
+    active_model_atomic_.store(active_model_, std::memory_order_release);
     logger_->log(LogLevel::trace, "InferenceManager", "Context switched to model: " + model_id);
     return {};
 }
 
 Result<void> InferenceManager::infer(std::span<const Tensor> inputs, std::span<Tensor> outputs) {
-    // Read the active pointer. No lock needed on the fast path if we assume single-producer single-consumer
-    // or if switch_model happens between inference calls.
-    // For safety, we can use an atomic pointer, but a mutex is fine if uncontended.
-    std::lock_guard<std::mutex> lock(switch_mutex_);
+    // Lock-free read on fast path
+    IModelHandle* handle = active_model_atomic_.load(std::memory_order_acquire);
     
-    if (!active_model_) {
+    if (!handle) {
         return Error(ErrorCode::invalid_argument, "No active model handle for inference");
     }
 
-    return engine_->infer(active_model_, inputs, outputs);
+    return engine_->infer(handle, inputs, outputs);
 }
 
 std::string InferenceManager::get_active_model_id() const {
-    std::lock_guard<std::mutex> lock(switch_mutex_);
-    if (active_model_) {
-        return active_model_->get_id();
+    IModelHandle* handle = active_model_atomic_.load(std::memory_order_acquire);
+    if (handle) {
+        return handle->get_id();
     }
     return "";
 }

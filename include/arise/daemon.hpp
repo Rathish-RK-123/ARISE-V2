@@ -47,6 +47,7 @@ public:
     }
 
     std::shared_ptr<Logger> get_logger() const { return logger_; }
+    std::shared_ptr<EventBus<DaemonEvent>> get_event_bus() const { return event_bus_; }
 
 private:
     std::shared_ptr<Logger> logger_;

@@ -10,8 +10,8 @@ PolicyEngine::PolicyEngine(const QoSContract& contract,
                            std::shared_ptr<MissionFSM> fsm)
     : contract_(contract), rc_params_(rc_params), fsm_(std::move(fsm)) {
 
-    // Store ordered models based on contract's priority_order
-    for (const auto& pid : contract.priority_order) {
+    // Store ordered models based on contract's model_degradation_order
+    for (const auto& pid : contract.model_degradation_order) {
         auto it = std::find_if(profiles.begin(), profiles.end(), [&](const ModelProfile& p) {
             return p.model_id == pid;
         });
@@ -65,46 +65,33 @@ PolicyDecision PolicyEngine::evaluate_tick(double current_temp, double current_p
     PolicyDecision decision;
     decision.state = state;
     decision.shutdown_requested = false;
-    decision.target_fps = std::nullopt; // Unlimited by default
+    decision.target_rate = std::nullopt; // Unlimited by default
     
     if (ordered_models_.empty()) {
         decision.target_model_id = ""; // Should not happen with valid contract
         return decision;
     }
 
-    switch (state) {
-        case FSMState::NOMINAL:
+    if (state == FSMState::NOMINAL) {
+        decision.target_model_id = ordered_models_.front();
+    } else if (state == FSMState::MODEL_ADAPTED) {
+        if (ordered_models_.size() > 1) {
+            decision.target_model_id = ordered_models_[1];
+        } else {
             decision.target_model_id = ordered_models_.front();
-            break;
-            
-        case FSMState::MODEL_ADAPTED:
-            if (ordered_models_.size() > 1) {
-                // Step down to the next model (index 1)
-                decision.target_model_id = ordered_models_[1];
-            } else {
-                decision.target_model_id = ordered_models_.front();
-            }
-            break;
-            
-        case FSMState::LIGHT_MODEL:
-            decision.target_model_id = lightest_model_;
-            break;
-            
-        case FSMState::RATE_REDUCED:
-            decision.target_model_id = lightest_model_;
-            decision.target_fps = contract_.constraints.min_fps;
-            break;
-            
-        case FSMState::EMERGENCY:
-            decision.target_model_id = lightest_model_;
-            decision.target_fps = 1.0; // Hardcoded extreme throttle
-            break;
-            
-        case FSMState::SHUTDOWN:
-            decision.target_model_id = lightest_model_;
-            decision.target_fps = 0.0;
-            decision.shutdown_requested = true;
-            break;
+        }
+    } else if (state == FSMState::LIGHT_MODEL) {
+        decision.target_model_id = lightest_model_;
+    } else if (state == FSMState::RATE_REDUCED) {
+        decision.target_model_id = lightest_model_;
+        decision.target_rate = contract_.constraints.min_rate;
+    } else if (state == FSMState::EMERGENCY) {
+        decision.target_model_id = lightest_model_;
+        decision.target_rate = std::max(1.0, contract_.constraints.min_rate * 0.1);
+    } else if (state == FSMState::SHUTDOWN) {
+        decision.target_model_id = lightest_model_;
+        decision.target_rate = 0.0;
+        decision.shutdown_requested = true;
     }
 
     return decision;

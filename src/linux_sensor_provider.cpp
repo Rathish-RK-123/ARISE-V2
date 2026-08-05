@@ -3,6 +3,8 @@
 #include <sstream>
 #include <filesystem>
 #include <iostream>
+#include <chrono>
+#include <cstdio>
 
 namespace arise {
 
@@ -105,12 +107,33 @@ std::optional<double> LinuxSensorProvider::read_cpu_freq() {
 
 std::optional<bool> LinuxSensorProvider::read_throttle_status() {
     if (is_raspberry_pi_) {
-        // vcgencmd get_throttled returns e.g. "throttled=0x50005"
-        // This requires popen which has overhead, so in a strict 200ms loop
-        // reading from the mailbox via ioctl directly is preferred, but for now
-        // we'll mock or return nullopt to prevent popen block in this implementation.
-        // Returning nullopt means "not supported/checked".
-        return std::nullopt;
+        static auto last_check = std::chrono::steady_clock::now() - std::chrono::seconds(10);
+        static std::optional<bool> cached_status = std::nullopt;
+        
+        auto now = std::chrono::steady_clock::now();
+        if (now - last_check < std::chrono::seconds(1)) {
+            return cached_status;
+        }
+        last_check = now;
+        
+        FILE* fp = popen("vcgencmd get_throttled", "r");
+        if (!fp) return cached_status;
+        char buffer[128];
+        if (fgets(buffer, sizeof(buffer), fp) != nullptr) {
+            std::string output(buffer);
+            auto pos = output.find("throttled=0x");
+            if (pos != std::string::npos) {
+                try {
+                    int flags = std::stoi(output.substr(pos + 12), nullptr, 16);
+                    // Bit 0 = currently throttled, Bit 16 = has throttled since last read
+                    cached_status = ((flags & 0x1) != 0) || ((flags & 0x10000) != 0);
+                } catch (...) {
+                    // parsing error, keep cached or nullopt
+                }
+            }
+        }
+        pclose(fp);
+        return cached_status;
     }
     return std::nullopt;
 }

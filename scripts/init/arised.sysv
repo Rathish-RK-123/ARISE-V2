@@ -27,6 +27,12 @@ fi
 
 do_start()
 {
+    # Check if thermal shutdown marker exists
+    if [ -f "/run/arise.shutdown" ]; then
+        log_warning_msg "ARISE thermal shutdown marker (/run/arise.shutdown) exists. Manual removal required."
+        return 2
+    fi
+
     # Return
     #   0 if daemon has been started
     #   1 if daemon was already running

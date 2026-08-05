@@ -16,6 +16,25 @@ include(Dependencies)
 include(Documentation)
 include(Packaging)
 
+option(ARISE_USE_OPENCV "Build with OpenCV support (CV workloads)" OFF)
+option(ARISE_USE_ONNX "Build with ONNX Runtime backend" OFF)
+option(ARISE_USE_LLAMACPP "Build with llama.cpp backend" OFF)
+option(ARISE_USE_RCLCPP "Build with ROS2/rclcpp support" OFF)
+
+if(ARISE_USE_OPENCV)
+  find_package(OpenCV REQUIRED)
+endif()
+if(ARISE_USE_ONNX)
+  find_library(ONNXRUNTIME_LIB onnxruntime)
+  find_path(ONNXRUNTIME_INCLUDE onnxruntime_cxx_api.h)
+endif()
+if(ARISE_USE_LLAMACPP)
+  find_library(LLAMACPP_LIB llama)
+endif()
+if(ARISE_USE_RCLCPP)
+  find_package(rclcpp REQUIRED)
+endif()
+
 add_library(arise_foundation INTERFACE)
 add_library(arise::foundation ALIAS arise_foundation)
 target_compile_features(arise_foundation INTERFACE cxx_std_20)
@@ -34,14 +53,51 @@ add_executable(arised
   src/inference_manager.cpp
   src/policy_engine.cpp
   src/telemetry.cpp
-  src/linux_sensor_provider.cpp)
+  src/wal/plugin_manager.cpp
+  src/sensors/sensor_provider.cpp)
+
+add_library(arise_plugin_cv SHARED src/plugins/cv/cv_plugin.cpp)
+target_include_directories(arise_plugin_cv PRIVATE include)
+set_target_properties(arise_plugin_cv PROPERTIES PREFIX "")
+
+if(ARISE_USE_OPENCV)
+  target_sources(arised PRIVATE src/camera_pipeline.cpp)
+endif()
+# ONNX is moved to arise_plugin_cv
+if(ARISE_USE_LLAMACPP)
+  # target_sources(arised PRIVATE src/llama_engine.cpp)
+endif()
 add_executable(arise::daemon ALIAS arised)
 target_link_libraries(arised PRIVATE
   arise::foundation arise_project_options
-  yaml-cpp::yaml-cpp SQLite::SQLite3 spdlog::spdlog pthread)
+  yaml-cpp::yaml-cpp SQLite::SQLite3 spdlog::spdlog pthread dl)
+
+if(ARISE_USE_OPENCV)
+  target_link_libraries(arised PRIVATE ${OpenCV_LIBS})
+  target_include_directories(arised PRIVATE ${OpenCV_INCLUDE_DIRS})
+  target_compile_definitions(arised PRIVATE HAS_OPENCV)
+endif()
+if(ARISE_USE_ONNX)
+  target_sources(arise_plugin_cv PRIVATE src/onnx_engine.cpp)
+  target_link_libraries(arise_plugin_cv PRIVATE ${ONNXRUNTIME_LIB})
+  target_include_directories(arise_plugin_cv PRIVATE ${ONNXRUNTIME_INCLUDE})
+  target_compile_definitions(arise_plugin_cv PRIVATE HAS_ONNX)
+endif()
+if(ARISE_USE_LLAMACPP)
+  target_link_libraries(arised PRIVATE ${LLAMACPP_LIB})
+  target_compile_definitions(arised PRIVATE HAS_LLAMACPP)
+endif()
+if(ARISE_USE_RCLCPP)
+  target_link_libraries(arised PRIVATE rclcpp::rclcpp)
+  target_compile_definitions(arised PRIVATE HAS_RCLCPP)
+endif()
+
 set_target_properties(arised PROPERTIES OUTPUT_NAME arised)
 arise_enable_static_analysis(arised)
 
+add_executable(arise-arbiterd src/arbiter/arbiterd_main.cpp)
+target_link_libraries(arise-arbiterd PRIVATE arise::foundation spdlog::spdlog yaml-cpp::yaml-cpp)
+arise_enable_static_analysis(arise-arbiterd)
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()

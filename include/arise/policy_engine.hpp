@@ -13,7 +13,7 @@ namespace arise {
 struct PolicyDecision {
     FSMState state;
     std::string target_model_id;
-    std::optional<double> target_fps;
+    std::optional<double> target_rate;
     bool shutdown_requested;
 };
 

@@ -368,6 +368,32 @@ TEST_F(CalibrationTest, PersistsToSQLite) {
     EXPECT_GT(std::filesystem::file_size("test_calibration.db"), 0u);
 }
 
+TEST_F(CalibrationTest, RefuseStartPolicyPublishesFatalError) {
+    contract_.infeasible_policy = InfeasiblePolicy::RefuseStart;
+    
+    auto daemon_bus = std::make_shared<EventBus<DaemonEvent>>();
+    
+    bool fatal_error_published = false;
+    auto sub = daemon_bus->subscribe([&](const DaemonEvent& e) {
+        if (e.type == DaemonEvent::Type::FatalError) {
+            fatal_error_published = true;
+        }
+    });
+
+    CalibrationModule cal(contract_, logger_, daemon_bus);
+
+    cal.set_inference_fn("heavy", []() -> double { return 100.0; });
+    cal.set_inference_fn("light", []() -> double { return 100.0; });
+    cal.set_power_reader([]() -> double { return 5.5; });
+    cal.set_switch_fn("heavy", []() -> double { return 3.0; });
+    cal.set_switch_fn("light", []() -> double { return 2.0; });
+
+    cal.calibrate();
+    cal.wait_for_calibration();
+
+    EXPECT_TRUE(fatal_error_published);
+}
+
 TEST_F(CalibrationTest, RCFitProducesReasonableParams) {
     CalibrationModule cal(contract_, logger_);
 

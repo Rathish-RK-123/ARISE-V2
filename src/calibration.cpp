@@ -13,6 +13,13 @@ CalibrationModule::CalibrationModule(const QoSContract& contract,
                                      std::shared_ptr<EventBus<DaemonEvent>> daemon_bus)
     : contract_(contract), logger_(std::move(logger)), daemon_bus_(std::move(daemon_bus)) {}
 
+CalibrationModule::~CalibrationModule() {
+    if (calibration_thread_.joinable()) {
+        calibration_thread_.request_stop();
+        calibration_thread_.join();
+    }
+}
+
 void CalibrationModule::set_inference_fn(const std::string& model_id, InferenceFn fn) {
     inference_fns_[model_id] = std::move(fn);
 }
@@ -36,19 +43,36 @@ void CalibrationModule::set_stress_load_fn(StressLoadFn fn) {
 void CalibrationModule::calibrate() {
     logger_->log(LogLevel::info, "CalibrationModule", "Starting calibration phase asynchronously");
 
-    std::thread([this]() {
-        // Phase 1: Calibrate each model
-        for (const auto& model : contract_.models) {
-            calibrate_model(model);
+    calibration_thread_ = std::jthread([this]() {
+        try {
+            // Phase 1: Calibrate each model
+            for (const auto& model : contract_.models) {
+                calibrate_model(model);
+            }
+
+            // Phase 2: Fit RC thermal model
+            calibrate_thermal_model();
+
+            // Phase 3: Validate and apply infeasible policy if needed
+            apply_infeasible_policy();
+
+            logger_->log(LogLevel::info, "CalibrationModule", "Calibration complete");
+        } catch (const Error& e) {
+            logger_->log(LogLevel::critical, "CalibrationModule", std::string("Calibration fatal error: ") + e.what());
+            if (daemon_bus_) {
+                daemon_bus_->publish({DaemonEvent::Type::FatalError});
+            }
+        } catch (const std::exception& e) {
+            logger_->log(LogLevel::critical, "CalibrationModule", std::string("Calibration standard exception: ") + e.what());
+            if (daemon_bus_) {
+                daemon_bus_->publish({DaemonEvent::Type::FatalError});
+            }
+        } catch (...) {
+            logger_->log(LogLevel::critical, "CalibrationModule", "Calibration unknown exception");
+            if (daemon_bus_) {
+                daemon_bus_->publish({DaemonEvent::Type::FatalError});
+            }
         }
-
-        // Phase 2: Fit RC thermal model
-        calibrate_thermal_model();
-
-        // Phase 3: Validate and apply infeasible policy if needed
-        apply_infeasible_policy();
-
-        logger_->log(LogLevel::info, "CalibrationModule", "Calibration complete");
 
         {
             std::lock_guard<std::mutex> lock(mutex_);
@@ -59,7 +83,7 @@ void CalibrationModule::calibrate() {
         if (daemon_bus_) {
             daemon_bus_->publish({DaemonEvent::Type::CalibrationComplete});
         }
-    }).detach();
+    });
 }
 
 void CalibrationModule::wait_for_calibration() const {
