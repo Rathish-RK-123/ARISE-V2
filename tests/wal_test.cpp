@@ -106,3 +106,44 @@ TEST(WALTest, SyntheticFSMExecution) {
     fsm.update_telemetry({{"queue_depth", 0.0}});
     EXPECT_EQ(fsm.current_state().val, "IDLE");
 }
+
+TEST(WALTest, CVPluginActionPayloads) {
+    auto logger = std::make_shared<Logger>(LogLevel::trace);
+    PluginManager manager(logger);
+    
+    std::string plugin_dir;
+    if (std::filesystem::exists("arise_plugin_cv.so")) plugin_dir = ".";
+    else if (std::filesystem::exists("../arise_plugin_cv.so")) plugin_dir = "..";
+    else if (std::filesystem::exists("../../arise_plugin_cv.so")) plugin_dir = "../..";
+    else if (std::filesystem::exists("plugins/arise_plugin_cv.so")) plugin_dir = "plugins";
+    else plugin_dir = "."; // Fallback, though discovery might fail
+    
+    manager.discover_plugins(plugin_dir);
+    auto plugin = manager.activate_plugin("ComputerVision");
+    if (!plugin) {
+        GTEST_SKIP() << "CV Plugin not found, skipping end-to-end test";
+    }
+    
+    ActionRegistry registry;
+    plugin->register_actions(registry);
+    
+    // 1. Test Model Switch
+    testing::internal::CaptureStdout();
+    registry.execute("model_switch", std::string("resnet50"));
+    std::string output = testing::internal::GetCapturedStdout();
+    EXPECT_TRUE(output.find("[CV_PLUGIN] Action received: model_switch") != std::string::npos);
+    EXPECT_TRUE(output.find("[CV_PLUGIN] ModelID: resnet50") != std::string::npos);
+    
+    // 2. Test Generic KV
+    testing::internal::CaptureStdout();
+    registry.execute("generic_kv", std::make_pair(std::string("night_vision"), std::string("true")));
+    output = testing::internal::GetCapturedStdout();
+    EXPECT_TRUE(output.find("[CV_PLUGIN] Action received: generic_kv") != std::string::npos);
+    EXPECT_TRUE(output.find("[CV_PLUGIN] Key: night_vision Val: true") != std::string::npos);
+    
+    // 3. Test malformed payload
+    testing::internal::CaptureStdout();
+    registry.execute("model_switch", 42); // Should reject, not crash
+    output = testing::internal::GetCapturedStdout();
+    EXPECT_TRUE(output.find("[CV_PLUGIN]") == std::string::npos);
+}

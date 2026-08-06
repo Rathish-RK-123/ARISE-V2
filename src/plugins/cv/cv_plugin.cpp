@@ -4,6 +4,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <iostream>
 
 #ifdef __cplusplus
 extern "C" {
@@ -179,7 +180,30 @@ void arise_plugin_free_resources(CResourceProfile* profile) {
 }
 
 void arise_plugin_run_calibration(ARISEPluginHandle* plugin) {}
-void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const void* payload, size_t payload_size) {}
+void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {
+    if (!plugin || !action_name || !payload) return;
+    
+    std::cout << "[CV_PLUGIN] Action received: " << action_name << "\n";
+    std::cout << "[CV_PLUGIN] Type: " << payload->type << "\n";
+    
+    if (payload->type == ARISE_ACTION_MODEL_SWITCH) {
+        if (payload->data.model_switch.model_id) {
+            std::string m(payload->data.model_switch.model_id, payload->data.model_switch.model_id_len);
+            std::cout << "[CV_PLUGIN] ModelID: " << m << "\n";
+        }
+    } else if (payload->type == ARISE_ACTION_RATE_CHANGE) {
+        std::cout << "[CV_PLUGIN] Rate: " << payload->data.rate_change.target_rate << "\n";
+    } else if (payload->type == ARISE_ACTION_QUALITY_SCALE) {
+        std::cout << "[CV_PLUGIN] Scale: " << payload->data.quality_scale.scale << "\n";
+    } else if (payload->type == ARISE_ACTION_GENERIC_KV) {
+        if (payload->data.generic_kv.key && payload->data.generic_kv.value) {
+            std::string k(payload->data.generic_kv.key, payload->data.generic_kv.key_len);
+            std::string v(payload->data.generic_kv.value, payload->data.generic_kv.value_len);
+            std::cout << "[CV_PLUGIN] Key: " << k << " Val: " << v << "\n";
+        }
+    }
+    std::cout.flush();
+}
 
 size_t arise_plugin_get_telemetry_keys(ARISEPluginHandle* plugin, const char*** out_keys) {
     *out_keys = new const char*[2];

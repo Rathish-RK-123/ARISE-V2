@@ -106,7 +106,36 @@ CResourceProfile* arise_plugin_get_resources(ARISEPluginHandle* plugin);
 void arise_plugin_free_resources(CResourceProfile* profile);
 
 void arise_plugin_run_calibration(ARISEPluginHandle* plugin);
-void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const void* payload, size_t payload_size);
+typedef enum {
+    ARISE_ACTION_MODEL_SWITCH = 0,
+    ARISE_ACTION_RATE_CHANGE = 1,
+    ARISE_ACTION_QUALITY_SCALE = 2,
+    ARISE_ACTION_GENERIC_KV = 3
+} CActionType;
+
+typedef struct {
+    CActionType type;
+    union {
+        struct {
+            const char* model_id;
+            size_t model_id_len;
+        } model_switch;
+        struct {
+            float target_rate;
+        } rate_change;
+        struct {
+            float scale;
+        } quality_scale;
+        struct {
+            const char* key;
+            size_t key_len;
+            const char* value;
+            size_t value_len;
+        } generic_kv;
+    } data;
+} CActionPayload;
+
+void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload);
 
 // Contract: Extensibility
 size_t arise_plugin_get_telemetry_keys(ARISEPluginHandle* plugin, const char*** out_keys);

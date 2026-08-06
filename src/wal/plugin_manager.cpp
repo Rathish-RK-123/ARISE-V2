@@ -2,6 +2,7 @@
 #include <dlfcn.h>
 #include <filesystem>
 #include <iostream>
+#include <cstring>
 
 namespace fs = std::filesystem;
 
@@ -227,6 +228,67 @@ StateGraph PluginWrapper::state_graph() const {
 
 void PluginWrapper::register_actions(ActionRegistry& registry) {
     if (!fn_execute_action) return;
+
+    auto handler = [this](const std::string& name, const std::any& arg) {
+        if (!fn_execute_action) return;
+        CActionPayload payload;
+        
+        if (arg.type() == typeid(std::string)) {
+            const auto& val = std::any_cast<const std::string&>(arg);
+            if (val.size() > 1024) return; // Prevent oversized payload
+            payload.type = ARISE_ACTION_MODEL_SWITCH;
+            payload.data.model_switch.model_id = val.c_str();
+            payload.data.model_switch.model_id_len = val.size();
+        } else if (arg.type() == typeid(const char*)) {
+            const char* val = std::any_cast<const char*>(arg);
+            if (!val) return;
+            size_t len = std::strlen(val);
+            if (len > 1024) return; // Prevent oversized payload
+            payload.type = ARISE_ACTION_MODEL_SWITCH;
+            payload.data.model_switch.model_id = val;
+            payload.data.model_switch.model_id_len = len;
+        } else if (arg.type() == typeid(float)) {
+            float val = std::any_cast<float>(arg);
+            if (name == "quality_scale") {
+                payload.type = ARISE_ACTION_QUALITY_SCALE;
+                payload.data.quality_scale.scale = val;
+            } else {
+                payload.type = ARISE_ACTION_RATE_CHANGE;
+                payload.data.rate_change.target_rate = val;
+            }
+        } else if (arg.type() == typeid(double)) {
+            double val = std::any_cast<double>(arg);
+            if (name == "quality_scale") {
+                payload.type = ARISE_ACTION_QUALITY_SCALE;
+                payload.data.quality_scale.scale = static_cast<float>(val);
+            } else {
+                payload.type = ARISE_ACTION_RATE_CHANGE;
+                payload.data.rate_change.target_rate = static_cast<float>(val);
+            }
+        } else if (arg.type() == typeid(std::pair<std::string, std::string>)) {
+            const auto& val = std::any_cast<const std::pair<std::string, std::string>&>(arg);
+            if (val.first.size() > 1024 || val.second.size() > 1024) return; // Oversized
+            payload.type = ARISE_ACTION_GENERIC_KV;
+            payload.data.generic_kv.key = val.first.c_str();
+            payload.data.generic_kv.key_len = val.first.size();
+            payload.data.generic_kv.value = val.second.c_str();
+            payload.data.generic_kv.value_len = val.second.size();
+        } else {
+            if (logger_) logger_->log(LogLevel::error, "PluginWrapper", "Action payload type unsupported: " + name);
+            return; // Reject malformed payloads without crashing
+        }
+        
+        try {
+            fn_execute_action(instance_, name.c_str(), &payload);
+        } catch (...) {
+            if (logger_) logger_->log(LogLevel::error, "PluginWrapper", "Plugin crashed during execute_action: " + name);
+        }
+    };
+
+    registry.register_action("model_switch", [handler](const std::any& arg) { handler("model_switch", arg); });
+    registry.register_action("rate_change", [handler](const std::any& arg) { handler("rate_change", arg); });
+    registry.register_action("quality_scale", [handler](const std::any& arg) { handler("quality_scale", arg); });
+    registry.register_action("generic_kv", [handler](const std::any& arg) { handler("generic_kv", arg); });
 }
 
 void PluginWrapper::run_calibration_harness() {
