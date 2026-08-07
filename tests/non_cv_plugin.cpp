@@ -1,0 +1,186 @@
+#include "arise/wal/plugin_abi.h"
+#include <string>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+static ARISEPluginManifest g_manifest = {
+    "TimeSeries Reference Plugin",
+    "00000000-0000-0000-0000-000000000099",
+    "1.0.0",
+    ARISE_PLUGIN_ABI_VERSION,
+    ARISE_PLUGIN_API_VERSION,
+    "TimeSeries",
+    "ONNX",
+    "Metrics,StateGraph,Backend,Calibration",
+    "1.0",
+    "ARISE Team"
+};
+
+struct ARISEPluginHandle {
+    bool initialized;
+};
+
+const ARISEPluginManifest* arise_plugin_manifest(void) {
+    return &g_manifest;
+}
+
+ARISEPluginHandle* arise_plugin_create(void) {
+    return new ARISEPluginHandle{false};
+}
+
+void arise_plugin_destroy(ARISEPluginHandle* plugin) {
+    delete plugin;
+}
+
+int arise_plugin_initialize(ARISEPluginHandle* plugin) {
+    if (plugin) plugin->initialized = true;
+    return 0;
+}
+
+int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) { return 0; }
+int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
+int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
+int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
+int arise_plugin_stop(ARISEPluginHandle* plugin) { return 0; }
+int arise_plugin_shutdown(ARISEPluginHandle* plugin) { return 0; }
+
+size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics) {
+    *out_metrics = new CMetricDef[3];
+    (*out_metrics)[0] = {"token_latency_ms", 0, "ms"};
+    (*out_metrics)[1] = {"queue_depth", 1, "items"};
+    (*out_metrics)[2] = {"sequence_length", 2, "tokens"};
+    return 3;
+}
+
+void arise_plugin_free_metrics(CMetricDef* metrics) {
+    delete[] metrics;
+}
+
+CStateGraph* arise_plugin_get_graph(ARISEPluginHandle* plugin) {
+    CStateGraph* graph = new CStateGraph();
+    graph->initial_state = "NOMINAL";
+    graph->num_nodes = 6;
+    graph->nodes = new CStateNode[6];
+
+    auto make_node = [](CStateNode& n, const char* name, int num_esc, int num_rec) {
+        n.name = name;
+        n.num_escalations = num_esc;
+        n.escalations = num_esc ? new CStateTransition[num_esc] : nullptr;
+        n.num_recoveries = num_rec;
+        n.recoveries = num_rec ? new CStateTransition[num_rec] : nullptr;
+    };
+
+    make_node(graph->nodes[0], "NOMINAL", 5, 0);
+    graph->nodes[0].escalations[0] = {"SHUTDOWN", 0};
+    graph->nodes[0].escalations[1] = {"EMERGENCY", 0};
+    graph->nodes[0].escalations[2] = {"RATE_REDUCED", 0};
+    graph->nodes[0].escalations[3] = {"LIGHT_MODEL", 0};
+    graph->nodes[0].escalations[4] = {"MODEL_ADAPTED", 0};
+
+    make_node(graph->nodes[1], "MODEL_ADAPTED", 4, 1);
+    graph->nodes[1].escalations[0] = {"SHUTDOWN", 0};
+    graph->nodes[1].escalations[1] = {"EMERGENCY", 0};
+    graph->nodes[1].escalations[2] = {"RATE_REDUCED", 0};
+    graph->nodes[1].escalations[3] = {"LIGHT_MODEL", 0};
+    graph->nodes[1].recoveries[0] = {"NOMINAL", 10};
+
+    make_node(graph->nodes[2], "LIGHT_MODEL", 3, 1);
+    graph->nodes[2].escalations[0] = {"SHUTDOWN", 0};
+    graph->nodes[2].escalations[1] = {"EMERGENCY", 0};
+    graph->nodes[2].escalations[2] = {"RATE_REDUCED", 0};
+    graph->nodes[2].recoveries[0] = {"MODEL_ADAPTED", 10};
+
+    make_node(graph->nodes[3], "RATE_REDUCED", 2, 1);
+    graph->nodes[3].escalations[0] = {"SHUTDOWN", 0};
+    graph->nodes[3].escalations[1] = {"EMERGENCY", 0};
+    graph->nodes[3].recoveries[0] = {"LIGHT_MODEL", 20};
+
+    make_node(graph->nodes[4], "EMERGENCY", 1, 1);
+    graph->nodes[4].escalations[0] = {"SHUTDOWN", 0};
+    graph->nodes[4].recoveries[0] = {"RATE_REDUCED", 45};
+
+    make_node(graph->nodes[5], "SHUTDOWN", 0, 0);
+
+    return graph;
+}
+
+void arise_plugin_free_graph(CStateGraph* graph) {
+    if (!graph) return;
+    for (size_t i = 0; i < graph->num_nodes; ++i) {
+        delete[] graph->nodes[i].escalations;
+        delete[] graph->nodes[i].recoveries;
+    }
+    delete[] graph->nodes;
+    delete graph;
+}
+
+bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+    std::string target(target_c);
+    double temp_cpu = 0.0;
+    bool found_temp = false;
+    for (size_t i = 0; i < num_metrics; ++i) {
+        if (std::string(metrics[i].key) == "temp_cpu") {
+            temp_cpu = metrics[i].value;
+            found_temp = true;
+            break;
+        }
+    }
+    if (!found_temp) return false;
+
+    if (target == "SHUTDOWN") return temp_cpu >= 85.0;
+    if (target == "EMERGENCY") return temp_cpu >= 80.0;
+    if (target == "RATE_REDUCED") return temp_cpu >= 77.0;
+    if (target == "LIGHT_MODEL") return temp_cpu >= 74.0;
+    if (target == "MODEL_ADAPTED") return temp_cpu >= 70.0;
+    return false;
+}
+
+bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+    std::string target(target_c);
+    double temp_cpu = 0.0;
+    bool found_temp = false;
+    for (size_t i = 0; i < num_metrics; ++i) {
+        if (std::string(metrics[i].key) == "temp_cpu") {
+            temp_cpu = metrics[i].value;
+            found_temp = true;
+            break;
+        }
+    }
+    if (!found_temp) return false;
+
+    if (target == "NOMINAL") return temp_cpu < 65.0;
+    if (target == "MODEL_ADAPTED") return temp_cpu < 70.0;
+    if (target == "LIGHT_MODEL") return temp_cpu < 74.0;
+    if (target == "RATE_REDUCED") return temp_cpu < 77.0;
+    return false;
+}
+CResourceProfile* arise_plugin_get_resources(ARISEPluginHandle* plugin) { return nullptr; }
+void arise_plugin_free_resources(CResourceProfile* profile) {}
+void arise_plugin_run_calibration(ARISEPluginHandle* plugin) {}
+void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {}
+
+size_t arise_plugin_get_telemetry_keys(ARISEPluginHandle* plugin, const char*** out_keys) {
+    *out_keys = new const char*[3];
+    (*out_keys)[0] = "temp_cpu";
+    (*out_keys)[1] = "power_total";
+    (*out_keys)[2] = "token_latency_ms";
+    return 3;
+}
+
+void arise_plugin_free_telemetry_keys(const char** keys) {
+    delete[] keys;
+}
+
+size_t arise_plugin_get_default_qos_hints(ARISEPluginHandle* plugin, CQoSHint** out_hints) { *out_hints = nullptr; return 0; }
+void arise_plugin_free_qos_hints(CQoSHint* hints) {}
+ARISEBackendHandle* arise_plugin_create_backend(ARISEPluginHandle* plugin, const char* backend_name) { return nullptr; }
+void arise_plugin_destroy_backend(ARISEBackendHandle* backend) {}
+ARISEModelHandle* arise_plugin_backend_load_model(ARISEBackendHandle* backend, const char* model_id, const char* model_path) { return nullptr; }
+void arise_plugin_backend_unload_model(ARISEBackendHandle* backend, ARISEModelHandle* model) {}
+int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* model, const CTensor* inputs, size_t num_inputs, CTensor* outputs, size_t num_outputs) { return 0; }
+
+#ifdef __cplusplus
+}
+#endif

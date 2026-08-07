@@ -32,7 +32,10 @@ PolicyEngine::PolicyEngine(const QoSContract& contract,
     }
 }
 
-double PolicyEngine::predict_temperature(double current_temp, double current_power) const {
+double PolicyEngine::predict_temperature(const wal::TelemetrySnapshot& snap) const {
+    double current_temp = snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0;
+    double current_power = snap.count("power_total") ? snap.at("power_total") : 0.0;
+
     int h = contract_.policy.prediction_horizon_steps;
     if (h <= 0) return current_temp;
 
@@ -53,12 +56,15 @@ double PolicyEngine::predict_temperature(double current_temp, double current_pow
     }
 }
 
-PolicyDecision PolicyEngine::evaluate_tick(double current_temp, double current_power) {
-    double t_pred = predict_temperature(current_temp, current_power);
+PolicyDecision PolicyEngine::evaluate_tick(const wal::TelemetrySnapshot& snap) {
+    double current_temp = snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0;
+    double t_pred = predict_temperature(snap);
     double worst_case_temp = std::max(current_temp, t_pred);
 
-    // Update FSM with the worst-case temperature
-    fsm_->update_temperature(worst_case_temp);
+    // Update FSM with the worst-case telemetry
+    wal::TelemetrySnapshot worst_snap = snap;
+    worst_snap["temp_cpu"] = worst_case_temp;
+    fsm_->update_telemetry(worst_snap);
 
     FSMState state = fsm_->current_state();
     

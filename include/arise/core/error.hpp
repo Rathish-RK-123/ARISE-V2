@@ -10,7 +10,15 @@ enum class ErrorCode {
     parse_failure,
     not_found,
     already_exists,
-    io_failure
+    io_failure,
+    init_failure,
+    model_load_failure,
+    runtime_execution_failure,
+    cancelled,
+    unavailable,
+    timeout,
+    invalid_input,
+    resource_exhaustion
 };
 
 class Error final : public std::runtime_error {

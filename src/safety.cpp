@@ -1,20 +1,27 @@
 #include "arise/safety.hpp"
 
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <string>
 
 namespace arise {
 
-// Production constructor: reads /sys/class/thermal, calls std::exit(100)
+// Production constructor: uses UniversalSensorProvider discovery, calls std::exit(100) by default
 SafetyLayer::SafetyLayer(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
                          std::shared_ptr<Logger> logger,
-                         std::string thermal_zone_path)
+                         std::unique_ptr<sensors::ISensorProvider> sensor_provider,
+                         ShutdownFn shutdown_fn)
     : daemon_bus_(std::move(daemon_bus)),
       logger_(std::move(logger)),
-      thermal_zone_path_(std::move(thermal_zone_path)),
-      temp_reader_([this]() { return read_temperature_sysfs(); }),
-      shutdown_fn_([](int code) { std::exit(code); }) {}
+      sensor_provider_(sensor_provider ? std::move(sensor_provider)
+                                        : std::make_unique<sensors::UniversalSensorProvider>()),
+      shutdown_fn_(shutdown_fn ? std::move(shutdown_fn)
+                               : [](int code) { std::exit(code); }) {
+    temp_reader_ = [this]() {
+        return read_temperature_sysfs();
+    };
+}
 
 // Test constructor: fully injectable
 SafetyLayer::SafetyLayer(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
@@ -55,20 +62,20 @@ void SafetyLayer::monitor_loop() {
                          std::to_string(EXIT_CODE_SHUTDOWN) + ").");
 
             // Publish shutdown event on the daemon bus.
-            // This fires even if FSM/PolicyEngine/Calibration have failed,
-            // because the SafetyLayer owns its own bus subscription independently.
             if (daemon_bus_) {
                 daemon_bus_->publish(DaemonEvent{DaemonEvent::Type::Shutdown});
             }
 
-            // Write marker file for init systems
-            std::ofstream marker("/run/arise.shutdown");
+            // Spec-compliant exit code file for init systems (/run/arise/last_exit_code or $ARISE_RUN_DIR/last_exit_code)
+            std::string run_dir = "/run/arise";
+            if (const char* env = std::getenv("ARISE_RUN_DIR")) {
+                run_dir = env;
+            }
+            std::error_code ec;
+            std::filesystem::create_directories(run_dir, ec);
+            std::ofstream marker(run_dir + "/last_exit_code");
             if (marker.is_open()) {
-                auto now = std::chrono::system_clock::now();
-                auto epoch = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-                marker << "thermal_shutdown=" << temp << "\n"
-                       << "timestamp=" << epoch << "\n"
-                       << "reason=SafetyLayer_T_SHUTDOWN_triggered\n";
+                marker << EXIT_CODE_SHUTDOWN << "\n";
             }
 
             // Hard exit via the injected shutdown function
@@ -81,18 +88,26 @@ void SafetyLayer::monitor_loop() {
 }
 
 double SafetyLayer::read_temperature_sysfs() const {
-    std::ifstream file(thermal_zone_path_);
-    if (!file.is_open()) {
-        // Spec §9.1: sensor failure triggers SHUTDOWN
-        logger_->log(LogLevel::error, "SafetyLayer",
-                     "Cannot read thermal zone: " + thermal_zone_path_);
-        return T_SHUTDOWN; // Fail-safe: treat unreadable sensor as critical
+    if (!sensor_provider_) return 0.0;
+
+    if (!sensor_provider_->has_temperature_sensor()) {
+        if (!logged_no_sensor_ && logger_) {
+            logger_->log(LogLevel::info, "SafetyLayer", "No thermal sensor discovered.");
+            logged_no_sensor_ = true;
+        }
+        return 0.0;
     }
-    long millidegrees = 0;
-    if (file >> millidegrees) {
-        return static_cast<double>(millidegrees) / 1000.0;
+
+    auto temp_opt = sensor_provider_->read_temperature();
+    if (temp_opt.has_value()) {
+        return temp_opt.value();
     }
-    return T_SHUTDOWN; // Fail-safe
+
+    // Sensor was discovered, but read failed (Case B) -> Fail-safe T_SHUTDOWN
+    if (logger_) {
+        logger_->log(LogLevel::error, "SafetyLayer", "Thermal sensor read failure.");
+    }
+    return T_SHUTDOWN;
 }
 
 } // namespace arise

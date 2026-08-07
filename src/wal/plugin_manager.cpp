@@ -1,4 +1,5 @@
 #include "arise/wal/plugin_manager.hpp"
+#include <atomic>
 #include <dlfcn.h>
 #include <filesystem>
 #include <iostream>
@@ -46,11 +47,12 @@ public:
     };
 
     Result<std::unique_ptr<arise::backend::IModelHandle>> load_model(const std::string& model_id, const std::string& model_path) override {
-        if (!plugin_->fn_backend_load) return Error(ErrorCode::not_found, "Plugin missing backend load function");
+        if (!plugin_->fn_backend_load) return Error(ErrorCode::invalid_argument, "Plugin missing backend load function");
         ARISEModelHandle* m_handle = plugin_->fn_backend_load(backend_handle_, model_id.c_str(), model_path.c_str());
-        if (!m_handle) return Error(ErrorCode::backend_error, "Plugin failed to load model");
+        if (!m_handle) return Error(ErrorCode::io_failure, "Plugin failed to load model");
         
-        return std::make_unique<ModelHandle>(plugin_, backend_handle_, m_handle, model_id);
+        std::unique_ptr<arise::backend::IModelHandle> ptr = std::make_unique<ModelHandle>(plugin_, backend_handle_, m_handle, model_id);
+        return ptr;
     }
 
     Result<void> infer(arise::backend::IModelHandle* active_handle, 
@@ -79,13 +81,97 @@ public:
                                             c_inputs.data(), c_inputs.size(),
                                             c_outputs.data(), c_outputs.size());
         
-        if (res != 0) return Error(ErrorCode::backend_error, "Plugin inference failed with code " + std::to_string(res));
+        if (res != 0) return Error(ErrorCode::io_failure, "Plugin inference failed with code " + std::to_string(res));
         return {};
     }
 
+    arise::backend::BackendCapabilities get_capabilities() const override {
+        arise::backend::BackendCapabilities caps;
+        caps.supports_async = true;
+        caps.supports_streaming = false;
+        caps.supports_batching = false;
+        caps.supports_quantization = false;
+        caps.supported_tensor_formats = {"1D", "2D", "3D", "4D"};
+        caps.supported_precisions = {arise::backend::DataType::Float32, arise::backend::DataType::Int8, arise::backend::DataType::UInt8, arise::backend::DataType::Int32};
+        caps.supported_devices = {"CPU"};
+        return caps;
+    }
+
+    Result<uint64_t> submit(arise::backend::InferenceRequest request) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (request.request_id == 0) {
+            request.request_id = next_request_id_++;
+        }
+        uint64_t id = request.request_id;
+        auto item = std::make_shared<RequestItem>();
+        item->request = std::move(request);
+        item->status = arise::backend::InferenceStatus::Pending;
+        item->result.request_id = id;
+        item->result.status = arise::backend::InferenceStatus::Pending;
+
+        all_requests_[id] = item;
+
+        if (!item->request.model_handle) {
+            item->status = arise::backend::InferenceStatus::Failed;
+            item->result.status = arise::backend::InferenceStatus::Failed;
+            item->result.error = Error(ErrorCode::invalid_argument, "Null model handle");
+            return id;
+        }
+
+        std::vector<arise::backend::Tensor> outputs;
+        auto infer_res = infer(item->request.model_handle, item->request.inputs, outputs);
+        if (!infer_res) {
+            item->status = arise::backend::InferenceStatus::Failed;
+            item->result.status = arise::backend::InferenceStatus::Failed;
+            item->result.error = infer_res.error();
+        } else {
+            item->status = arise::backend::InferenceStatus::Completed;
+            item->result.status = arise::backend::InferenceStatus::Completed;
+            item->result.outputs = std::move(outputs);
+        }
+        return id;
+    }
+
+    Result<arise::backend::InferenceStatus> poll(uint64_t request_id) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = all_requests_.find(request_id);
+        if (it == all_requests_.end()) return Error(ErrorCode::not_found, "Request not found");
+        return it->second->status;
+    }
+
+    Result<arise::backend::InferenceResult> wait(uint64_t request_id, std::chrono::milliseconds /*timeout*/) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = all_requests_.find(request_id);
+        if (it == all_requests_.end()) return Error(ErrorCode::not_found, "Request not found");
+        return it->second->result;
+    }
+
+    Result<void> cancel(uint64_t request_id) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = all_requests_.find(request_id);
+        if (it == all_requests_.end()) return Error(ErrorCode::not_found, "Request not found");
+        it->second->status = arise::backend::InferenceStatus::Cancelled;
+        it->second->result.status = arise::backend::InferenceStatus::Cancelled;
+        it->second->result.error = Error(ErrorCode::cancelled, "Cancelled");
+        return {};
+    }
+
+    Result<arise::backend::InferenceResult> get_result(uint64_t request_id) override {
+        return wait(request_id, std::chrono::milliseconds(0));
+    }
+
 private:
+    struct RequestItem {
+        arise::backend::InferenceRequest request;
+        arise::backend::InferenceStatus status{arise::backend::InferenceStatus::Pending};
+        arise::backend::InferenceResult result;
+    };
+
     std::shared_ptr<PluginWrapper> plugin_;
     ARISEBackendHandle* backend_handle_;
+    std::atomic<uint64_t> next_request_id_{1};
+    mutable std::mutex mutex_;
+    std::unordered_map<uint64_t, std::shared_ptr<RequestItem>> all_requests_;
 };
 
 // PluginWrapper Implementation
@@ -107,20 +193,21 @@ PluginWrapper::PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginM
     fn_free_metrics = BIND_SYM(raw_handle, free_metrics);
     fn_get_graph = BIND_SYM(raw_handle, get_graph);
     fn_free_graph = BIND_SYM(raw_handle, free_graph);
-    fn_eval_esc = BIND_SYM(raw_handle, eval_escalation);
-    fn_eval_rec = BIND_SYM(raw_handle, eval_recovery);
+    fn_eval_esc = reinterpret_cast<decltype(fn_eval_esc)>(dlsym(raw_handle, "arise_plugin_eval_escalation"));
+    fn_eval_rec = reinterpret_cast<decltype(fn_eval_rec)>(dlsym(raw_handle, "arise_plugin_eval_recovery"));
     fn_get_resources = BIND_SYM(raw_handle, get_resources);
     fn_free_resources = BIND_SYM(raw_handle, free_resources);
-    fn_run_calibration = BIND_SYM(raw_handle, run_calibration);
+
+    fn_run_calibration_harness = BIND_SYM(raw_handle, run_calibration_harness);
     fn_execute_action = BIND_SYM(raw_handle, execute_action);
     fn_get_telemetry_keys = BIND_SYM(raw_handle, get_telemetry_keys);
     fn_free_telemetry_keys = BIND_SYM(raw_handle, free_telemetry_keys);
-    fn_get_qos_hints = BIND_SYM(raw_handle, get_default_qos_hints);
+    fn_get_qos_hints = reinterpret_cast<decltype(fn_get_qos_hints)>(dlsym(raw_handle, "arise_plugin_get_default_qos_hints"));
     fn_free_qos_hints = BIND_SYM(raw_handle, free_qos_hints);
     fn_create_backend = BIND_SYM(raw_handle, create_backend);
     fn_destroy_backend = BIND_SYM(raw_handle, destroy_backend);
-    fn_backend_load = BIND_SYM(raw_handle, backend_load_model);
-    fn_backend_unload = BIND_SYM(raw_handle, backend_unload_model);
+    fn_backend_load = reinterpret_cast<decltype(fn_backend_load)>(dlsym(raw_handle, "arise_plugin_backend_load_model"));
+    fn_backend_unload = reinterpret_cast<decltype(fn_backend_unload)>(dlsym(raw_handle, "arise_plugin_backend_unload_model"));
     fn_backend_infer = BIND_SYM(raw_handle, backend_infer);
 
     if (!fn_create || !fn_destroy || !fn_initialize) {
@@ -291,11 +378,19 @@ void PluginWrapper::register_actions(ActionRegistry& registry) {
     registry.register_action("generic_kv", [handler](const std::any& arg) { handler("generic_kv", arg); });
 }
 
-void PluginWrapper::run_calibration_harness() {
-    if (fn_run_calibration) {
-        try { fn_run_calibration(instance_); } catch (...) {}
+std::vector<double> PluginWrapper::run_calibration_harness(const std::string& model_id, size_t sample_count) {
+    if (!fn_run_calibration_harness) return {};
+    std::vector<CCalibrationSample> samples(sample_count);
+    fn_run_calibration_harness(instance_, model_id.c_str(), sample_count, samples.data());
+    std::vector<double> latencies;
+    latencies.reserve(sample_count);
+    for (size_t i = 0; i < sample_count; ++i) {
+        latencies.push_back(samples[i].latency_ms);
     }
+    return latencies;
 }
+
+
 
 ResourceProfile PluginWrapper::resource_profile() const {
     if (!fn_get_resources || !fn_free_resources) return {0, 0, {}};

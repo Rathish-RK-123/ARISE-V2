@@ -1,6 +1,14 @@
 #pragma once
+
 #include "arise/backend/backend_interface.hpp"
+#include <atomic>
+#include <condition_variable>
+#include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
+#include <unordered_map>
+#include <vector>
 
 namespace arise {
 namespace backend {
@@ -20,31 +28,51 @@ public:
 
 private:
     std::string id_;
-    void* ctx_; // Mock pointer to llama_context
+    void* ctx_; // Handle to llama_context / model
     int ctx_size_;
     int batch_size_;
 };
 
 class LlamaEngine : public IBackendEngine {
 public:
-    LlamaEngine() = default;
-    ~LlamaEngine() override = default;
+    LlamaEngine();
+    ~LlamaEngine() override;
 
     Result<std::unique_ptr<IModelHandle>> load_model(const std::string& model_id, 
-                                                     const std::string& model_path) override {
-        // Stub implementation simulating real weight load
-        // llama.cpp model loading takes real time
-        auto handle = std::make_unique<LlamaModelHandle>(model_id, (void*)0x1234, 4096, 512);
-        return Result<std::unique_ptr<IModelHandle>>(std::move(handle));
-    }
+                                                     const std::string& model_path) override;
+
+    BackendCapabilities get_capabilities() const override;
+
+    Result<uint64_t> submit(InferenceRequest request) override;
+    Result<InferenceStatus> poll(uint64_t request_id) override;
+    Result<InferenceResult> wait(uint64_t request_id, 
+                                 std::chrono::milliseconds timeout = std::chrono::milliseconds::max()) override;
+    Result<void> cancel(uint64_t request_id) override;
+    Result<InferenceResult> get_result(uint64_t request_id) override;
 
     Result<void> infer(IModelHandle* active_handle, 
                        std::span<const Tensor> inputs, 
-                       std::span<Tensor> outputs) override {
-        if (!active_handle) return Error(ErrorCode::invalid_argument, "Null model handle");
-        // Simulate inference...
-        return {};
-    }
+                       std::span<Tensor> outputs) override;
+
+private:
+    void worker_loop();
+
+    struct RequestItem {
+        InferenceRequest request;
+        InferenceStatus status{InferenceStatus::Pending};
+        InferenceResult result;
+        bool cancelled{false};
+        std::condition_variable cv;
+    };
+
+    std::atomic<uint64_t> next_request_id_{1};
+    mutable std::mutex queue_mutex_;
+    std::condition_variable queue_cv_;
+    std::vector<std::shared_ptr<RequestItem>> request_queue_;
+    std::unordered_map<uint64_t, std::shared_ptr<RequestItem>> all_requests_;
+
+    std::atomic<bool> worker_running_{true};
+    std::thread worker_thread_;
 };
 
 } // namespace backend

@@ -195,5 +195,12 @@ std::string CompositeSensorProvider::get_metadata() const {
     return meta;
 }
 
+bool CompositeSensorProvider::has_temperature_sensor() const {
+    for (const auto& p : providers_) {
+        if (p->has_temperature_sensor()) return true;
+    }
+    return false;
+}
+
 } // namespace sensors
 } // namespace arise

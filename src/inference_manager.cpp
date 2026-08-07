@@ -51,6 +51,32 @@ Result<void> InferenceManager::switch_model(const std::string& model_id) {
     return {};
 }
 
+Result<uint64_t> InferenceManager::submit_async(std::vector<Tensor> inputs, 
+                                               int priority, 
+                                               StreamCallback stream_callback) {
+    IModelHandle* handle = active_model_atomic_.load(std::memory_order_acquire);
+    if (!handle) {
+        return Error(ErrorCode::invalid_argument, "No active model handle for async inference");
+    }
+
+    InferenceRequest req;
+    req.model_handle = handle;
+    req.model_id = handle->get_id();
+    req.inputs = std::move(inputs);
+    req.priority = priority;
+    req.stream_callback = std::move(stream_callback);
+
+    return engine_->submit(std::move(req));
+}
+
+Result<InferenceResult> InferenceManager::wait_request(uint64_t request_id, 
+                                                      std::chrono::milliseconds timeout) {
+    if (!engine_) {
+        return Error(ErrorCode::invalid_argument, "No backend engine available");
+    }
+    return engine_->wait(request_id, timeout);
+}
+
 Result<void> InferenceManager::infer(std::span<const Tensor> inputs, std::span<Tensor> outputs) {
     // Lock-free read on fast path
     IModelHandle* handle = active_model_atomic_.load(std::memory_order_acquire);

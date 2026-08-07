@@ -24,10 +24,13 @@ depend() {
 
 start_pre() {
     # Check if thermal shutdown marker exists
-    if [ -f "/run/arise.shutdown" ]; then
-        ewarn "ARISE thermal shutdown marker (/run/arise.shutdown) exists."
-        ewarn "Manual intervention required. Remove the file to allow startup."
-        return 1
+    if [ -f "/run/arise/last_exit_code" ]; then
+        last_code=$(cat /run/arise/last_exit_code 2>/dev/null)
+        if [ "$last_code" = "100" ]; then
+            ewarn "ARISE thermal shutdown marker (/run/arise/last_exit_code = 100) exists."
+            ewarn "Manual intervention required. Remove the file to allow startup."
+            return 1
+        fi
     fi
 
     # Source environment variables if they exist

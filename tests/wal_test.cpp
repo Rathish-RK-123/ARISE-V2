@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 #include "arise/wal/workload_plugin.hpp"
+#include "arise/wal/plugin_manager.hpp"
 #include "arise/fsm.hpp"
+#include <filesystem>
 
 using namespace arise;
 using namespace arise::wal;
@@ -57,8 +59,12 @@ public:
         });
     }
     
-    void run_calibration_harness() override {}
+    std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) override { return {}; }
     ResourceProfile resource_profile() const override { return {0, 0, {}}; }
+    bool configure(const std::string& config_json) override { return true; }
+    std::vector<std::string> supported_telemetry_keys() const override { return {}; }
+    std::map<std::string, std::string> default_qos_hints() const override { return {}; }
+    std::shared_ptr<arise::backend::IBackendEngine> create_backend(const std::string& backend_name) override { return nullptr; }
 };
 
 TEST(WALTest, ActionRegistryExecution) {

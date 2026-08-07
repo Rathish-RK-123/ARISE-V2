@@ -5,6 +5,8 @@
 
 #include <atomic>
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <vector>
 
 using namespace arise;
@@ -478,4 +480,154 @@ TEST_F(SafetyTestFixture, ForcesShutdown_WithNullBus) {
 
 TEST_F(SafetyTestFixture, ExitCode100_IsCorrectValue) {
     EXPECT_EQ(SafetyLayer::EXIT_CODE_SHUTDOWN, 100);
+}
+
+TEST_F(SafetyTestFixture, WritesLastExitCodeFileOnShutdown) {
+    namespace fs = std::filesystem;
+    fs::path temp_run = fs::temp_directory_path() / ("arise_run_test_" + std::to_string(std::rand()));
+    setenv("ARISE_RUN_DIR", temp_run.c_str(), 1);
+
+    std::atomic<bool> shutdown_called{false};
+    SafetyLayer safety(
+        bus_, logger_,
+        []() -> double { return 86.0; },
+        [&](int /*code*/) { shutdown_called.store(true); });
+
+    safety.start();
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    safety.stop();
+
+    EXPECT_TRUE(shutdown_called.load());
+    fs::path exit_file = temp_run / "last_exit_code";
+    EXPECT_TRUE(fs::exists(exit_file));
+
+    std::ifstream f(exit_file);
+    int code = 0;
+    f >> code;
+    EXPECT_EQ(code, 100);
+
+    unsetenv("ARISE_RUN_DIR");
+    fs::remove_all(temp_run);
+}
+
+TEST_F(SafetyTestFixture, UsesUniversalSensorProviderDiscovery) {
+    // Set up a mock sysfs directory with thermal_zone1 containing 86C
+    namespace fs = std::filesystem;
+    fs::path test_root = fs::temp_directory_path() / ("arise_safety_test_" + std::to_string(std::rand()));
+    fs::create_directories(test_root / "class/thermal/thermal_zone1");
+
+    std::ofstream type_f(test_root / "class/thermal/thermal_zone1/type");
+    type_f << "x86_pkg_temp\n";
+    type_f.close();
+
+    std::ofstream temp_f(test_root / "class/thermal/thermal_zone1/temp");
+    temp_f << "86000\n"; // 86.0C
+    temp_f.close();
+
+    auto provider = std::make_unique<sensors::UniversalSensorProvider>();
+    provider->set_sysfs_root(test_root.string());
+
+    std::atomic<bool> shutdown_called{false};
+    std::atomic<int> shutdown_code{0};
+
+    SafetyLayer safety(bus_, logger_, std::move(provider));
+    auto temp = safety.read_temperature_sysfs();
+    EXPECT_DOUBLE_EQ(temp, 86.0);
+
+    fs::remove_all(test_root);
+}
+
+// ---------------------------------------------------------------------------
+// Safety Semantics Tests (Case A vs Case B)
+// ---------------------------------------------------------------------------
+
+class MockTestSensorProvider : public sensors::ISensorProvider {
+public:
+    MockTestSensorProvider(bool has_sensor, std::vector<std::optional<double>> read_sequence)
+        : has_sensor_(has_sensor), read_sequence_(std::move(read_sequence)) {}
+
+    bool has_temperature_sensor() const override {
+        return has_sensor_;
+    }
+
+    std::optional<double> read_temperature() override {
+        if (read_sequence_.empty()) return std::nullopt;
+        auto val = read_sequence_[read_idx_];
+        if (read_idx_ + 1 < read_sequence_.size()) {
+            read_idx_++;
+        }
+        return val;
+    }
+
+    std::optional<double> read_power() override { return std::nullopt; }
+    std::optional<double> read_cpu_freq() override { return std::nullopt; }
+    std::optional<bool> read_throttle_status() override { return std::nullopt; }
+    std::string get_metadata() const override { return "MockTestSensorProvider"; }
+
+private:
+    bool has_sensor_;
+    std::vector<std::optional<double>> read_sequence_;
+    size_t read_idx_{0};
+};
+
+TEST_F(SafetyTestFixture, ZeroSensorEnvironment_NoShutdown) {
+    // Case A: No thermal sensor discovered (container, VM, workstation)
+    std::atomic<bool> shutdown_called{false};
+    auto provider = std::make_unique<MockTestSensorProvider>(false, std::vector<std::optional<double>>{});
+
+    SafetyLayer safety(
+        bus_, logger_,
+        std::move(provider),
+        [&](int /*code*/) { shutdown_called.store(true); });
+
+    safety.start();
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    safety.stop();
+
+    EXPECT_FALSE(shutdown_called.load());
+}
+
+TEST_F(SafetyTestFixture, DiscoveredSensorReadFailure_TriggersShutdown) {
+    // Case B: Thermal sensor WAS discovered, initial read ok, later read fails
+    std::atomic<bool> shutdown_called{false};
+    std::atomic<int> shutdown_code{0};
+
+    // Sequence: 45.0C initially, then read failure (nullopt)
+    std::vector<std::optional<double>> sequence = { 45.0, std::nullopt };
+    auto provider = std::make_unique<MockTestSensorProvider>(true, sequence);
+
+    SafetyLayer safety(
+        bus_, logger_,
+        std::move(provider),
+        [&](int code) {
+            shutdown_called.store(true);
+            shutdown_code.store(code);
+        });
+
+    safety.start();
+    // Allow monitor loop to run first tick (45.0C), then second tick (read failure -> T_SHUTDOWN)
+    std::this_thread::sleep_for(std::chrono::milliseconds(2200));
+    safety.stop();
+
+    EXPECT_TRUE(shutdown_called.load());
+    EXPECT_EQ(shutdown_code.load(), 100);
+}
+
+TEST_F(SafetyTestFixture, NormalSensorReading_NoShutdown) {
+    // Continuous normal sensor reading: 50.0C (below T_SHUTDOWN=85.0C)
+    std::atomic<bool> shutdown_called{false};
+
+    std::vector<std::optional<double>> sequence = { 50.0 };
+    auto provider = std::make_unique<MockTestSensorProvider>(true, sequence);
+
+    SafetyLayer safety(
+        bus_, logger_,
+        std::move(provider),
+        [&](int /*code*/) { shutdown_called.store(true); });
+
+    safety.start();
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    safety.stop();
+
+    EXPECT_FALSE(shutdown_called.load());
 }

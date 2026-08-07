@@ -79,7 +79,7 @@ public:
     
     virtual void register_actions(ActionRegistry& registry) = 0;
     
-    virtual void run_calibration_harness() = 0;
+    virtual std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) = 0;
     
     virtual ResourceProfile resource_profile() const = 0;
 

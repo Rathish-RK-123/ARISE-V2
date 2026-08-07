@@ -31,6 +31,7 @@ public:
     virtual std::optional<double> read_cpu_freq() = 0;
     virtual std::optional<bool> read_throttle_status() = 0;
     virtual std::string get_metadata() const = 0;
+    virtual bool has_temperature_sensor() const { return true; }
 };
 
 class TelemetryEngine {

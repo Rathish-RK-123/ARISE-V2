@@ -136,9 +136,9 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
 
         require_field(mn, "input_shape", ctx);
         auto shape = mn["input_shape"];
-        if (!shape.IsSequence() || shape.size() != 3) {
+        if (!shape.IsSequence() || shape.size() == 0) {
             throw Error(ErrorCode::parse_failure,
-                        ctx + ".input_shape must be a list of 3 integers [H, W, C]");
+                        ctx + ".input_shape must be a non-empty list of integers");
         }
         for (const auto& dim : shape) {
             model.input_shape.push_back(dim.as<int>());
@@ -313,9 +313,9 @@ void ContractParser::validate(const QoSContract& contract) {
             throw Error(ErrorCode::parse_failure,
                         "models[" + model.id + "].quality_score must be in [0.0, 1.0]");
         }
-        if (model.input_shape.size() != 3) {
+        if (model.input_shape.empty()) {
             throw Error(ErrorCode::parse_failure,
-                        "models[" + model.id + "].input_shape must have exactly 3 dimensions");
+                        "models[" + model.id + "].input_shape must not be empty");
         }
         for (int dim : model.input_shape) {
             if (dim <= 0) {

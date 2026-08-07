@@ -297,10 +297,10 @@ std::vector<CalibrationViolation> CalibrationModule::validate_against_contract()
         CalibrationViolation v;
         v.model_id = profile.model_id;
 
-        if (profile.fps < contract_.constraints.min_fps) {
+        if (profile.fps < contract_.constraints.min_rate) {
             v.violations.push_back(
-                "FPS " + std::to_string(profile.fps) + " < min_fps " +
-                std::to_string(contract_.constraints.min_fps));
+                "FPS " + std::to_string(profile.fps) + " < min_rate " +
+                std::to_string(contract_.constraints.min_rate));
         }
         if (profile.latency_p99_ms > contract_.constraints.max_latency_p99_ms) {
             v.violations.push_back(

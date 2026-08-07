@@ -2,6 +2,7 @@
 
 #include "arise/phase1.hpp"
 #include "arise/daemon.hpp"
+#include "arise/sensors/sensor_provider.hpp"
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -19,10 +20,11 @@ using ShutdownFn = std::function<void(int exit_code)>;
 
 class SafetyLayer {
 public:
-    // Production constructor: reads from sysfs, calls std::exit(100)
+    // Production constructor: uses sensor discovery (UniversalSensorProvider), calls std::exit(100) by default
     SafetyLayer(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
                 std::shared_ptr<Logger> logger,
-                std::string thermal_zone_path = "/sys/class/thermal/thermal_zone0/temp");
+                std::unique_ptr<sensors::ISensorProvider> sensor_provider = nullptr,
+                ShutdownFn shutdown_fn = nullptr);
 
     // Test constructor: inject temperature reader and shutdown action
     SafetyLayer(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
@@ -38,16 +40,18 @@ public:
     static constexpr double T_SHUTDOWN = 85.0;
     static constexpr int EXIT_CODE_SHUTDOWN = 100;
 
+    double read_temperature_sysfs() const;
+
 private:
     void monitor_loop();
-    double read_temperature_sysfs() const;
 
     std::shared_ptr<EventBus<DaemonEvent>> daemon_bus_;
     std::shared_ptr<Logger> logger_;
-    std::string thermal_zone_path_;
+    std::unique_ptr<sensors::ISensorProvider> sensor_provider_;
     TempReaderFn temp_reader_;
     ShutdownFn shutdown_fn_;
 
+    mutable bool logged_no_sensor_{false};
     std::atomic<bool> running_{false};
     std::thread monitor_thread_;
 };

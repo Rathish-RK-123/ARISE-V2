@@ -11,6 +11,7 @@ if(TARGET GTest::gtest_main)
     fsm_safety_test.cpp
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
     ${PROJECT_SOURCE_DIR}/src/safety.cpp
+    ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_fsm_safety_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main spdlog::spdlog pthread)
@@ -33,6 +34,7 @@ if(TARGET GTest::gtest_main)
   add_executable(arise_backend_test
     backend_test.cpp
     ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/backend/llama_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
     ${PROJECT_SOURCE_DIR}/src/contract.cpp)
   target_link_libraries(arise_backend_test PRIVATE
@@ -80,7 +82,8 @@ if(TARGET GTest::gtest_main)
   add_executable(arise_wal_test
     wal_test.cpp
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
-    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp)
   target_link_libraries(arise_wal_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread)
@@ -89,18 +92,27 @@ if(TARGET GTest::gtest_main)
   # Plugin Manager tests
   add_library(dummy_plugin MODULE dummy_plugin.cpp)
   set_target_properties(dummy_plugin PROPERTIES PREFIX "")
+  target_include_directories(dummy_plugin PRIVATE ${PROJECT_SOURCE_DIR}/include)
   
   add_library(bad_plugin_symbols MODULE bad_plugin_symbols.cpp)
   set_target_properties(bad_plugin_symbols PROPERTIES PREFIX "")
+  target_include_directories(bad_plugin_symbols PRIVATE ${PROJECT_SOURCE_DIR}/include)
   
   add_library(bad_plugin_version MODULE bad_plugin_version.cpp)
   set_target_properties(bad_plugin_version PROPERTIES PREFIX "")
+  target_include_directories(bad_plugin_version PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
   add_library(bad_plugin_abi MODULE bad_plugin_abi.cpp)
   set_target_properties(bad_plugin_abi PROPERTIES PREFIX "")
+  target_include_directories(bad_plugin_abi PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
   add_library(duplicate_plugin MODULE duplicate_plugin.cpp)
   set_target_properties(duplicate_plugin PROPERTIES PREFIX "")
+  target_include_directories(duplicate_plugin PRIVATE ${PROJECT_SOURCE_DIR}/include)
+
+  add_library(non_cv_plugin MODULE non_cv_plugin.cpp)
+  set_target_properties(non_cv_plugin PROPERTIES PREFIX "")
+  target_include_directories(non_cv_plugin PRIVATE ${PROJECT_SOURCE_DIR}/include)
 
   add_executable(arise_plugin_manager_test
     plugin_manager_test.cpp
@@ -111,6 +123,19 @@ if(TARGET GTest::gtest_main)
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
   arise_enable_static_analysis(arise_plugin_manager_test)
   gtest_discover_tests(arise_plugin_manager_test)
+
+  add_executable(arise_non_cv_validation_test
+    non_cv_validation_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/contract.cpp
+    ${PROJECT_SOURCE_DIR}/src/policy_engine.cpp
+    ${PROJECT_SOURCE_DIR}/src/fsm.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_non_cv_validation_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+  arise_enable_static_analysis(arise_non_cv_validation_test)
+  gtest_discover_tests(arise_non_cv_validation_test)
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")
 endif()

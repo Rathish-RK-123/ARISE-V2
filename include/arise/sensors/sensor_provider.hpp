@@ -17,6 +17,9 @@ public:
     virtual std::optional<double> read_cpu_freq() = 0;
     virtual std::optional<bool> read_throttle_status() = 0;
     virtual std::string get_metadata() const = 0;
+
+    // Returns true if a thermal sensor was discovered / is available.
+    virtual bool has_temperature_sensor() const { return true; }
 };
 
 // Universal Tier: Relies solely on standard Linux sysfs / cgroup v2
@@ -30,6 +33,7 @@ public:
     std::optional<double> read_cpu_freq() override;
     std::optional<bool> read_throttle_status() override;
     std::string get_metadata() const override { return metadata_; }
+    bool has_temperature_sensor() const override { return !temp_sensor_path_.empty(); }
 
     // For testing overrides
     void set_sysfs_root(const std::string& root) {
@@ -58,6 +62,7 @@ public:
     std::optional<double> read_cpu_freq() override;
     std::optional<bool> read_throttle_status() override;
     std::string get_metadata() const override;
+    bool has_temperature_sensor() const override;
 
 private:
     std::vector<std::unique_ptr<ISensorProvider>> providers_;

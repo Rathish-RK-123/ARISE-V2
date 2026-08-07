@@ -3,6 +3,7 @@
 #include "arise/contract.hpp"
 #include "arise/calibration.hpp"
 #include "arise/fsm.hpp"
+#include "arise/wal/workload_plugin.hpp"
 #include <string>
 #include <vector>
 #include <memory>
@@ -25,10 +26,10 @@ public:
                  std::shared_ptr<MissionFSM> fsm);
 
     // Run the control loop logic
-    PolicyDecision evaluate_tick(double current_temp, double current_power);
+    PolicyDecision evaluate_tick(const wal::TelemetrySnapshot& snap);
 
     // Predicts temperature h steps into the future
-    double predict_temperature(double current_temp, double current_power) const;
+    double predict_temperature(const wal::TelemetrySnapshot& snap) const;
 
 private:
     const QoSContract& contract_;

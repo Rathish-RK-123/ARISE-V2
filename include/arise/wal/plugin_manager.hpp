@@ -21,7 +21,7 @@ public:
     std::vector<MetricDef> declared_metrics() const override;
     StateGraph state_graph() const override;
     void register_actions(ActionRegistry& registry) override;
-    void run_calibration_harness() override;
+    std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) override;
     ResourceProfile resource_profile() const override;
 
     bool configure(const std::string& config_json) override;
@@ -64,7 +64,7 @@ private:
     decltype(&arise_plugin_eval_recovery) fn_eval_rec = nullptr;
     decltype(&arise_plugin_get_resources) fn_get_resources = nullptr;
     decltype(&arise_plugin_free_resources) fn_free_resources = nullptr;
-    decltype(&arise_plugin_run_calibration) fn_run_calibration = nullptr;
+    decltype(&arise_plugin_run_calibration_harness) fn_run_calibration_harness = nullptr;
     decltype(&arise_plugin_execute_action) fn_execute_action = nullptr;
 
     decltype(&arise_plugin_get_telemetry_keys) fn_get_telemetry_keys = nullptr;

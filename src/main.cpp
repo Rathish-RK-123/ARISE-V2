@@ -8,7 +8,9 @@
 // Removed hardcoded ONNX engine include
 #include "arise/policy_engine.hpp"
 #include "arise/action_executor.hpp"
+#ifdef HAS_OPENCV
 #include "arise/camera_pipeline.hpp"
+#endif
 #include "arise/ina219_provider.hpp"
 #include "arise/linux_sensor_provider.hpp"
 #include "arise/wal/plugin_manager.hpp"
@@ -16,6 +18,7 @@
 #include <atomic>
 #include <csignal>
 #include <cstdlib>
+#include <fstream>
 #include <memory>
 #include <filesystem>
 #include <iostream>
@@ -65,8 +68,17 @@ int main(int argc, char** argv) {
     auto logger = daemon->get_logger();
     auto daemon_bus = daemon->get_event_bus();
 
-    if (std::filesystem::exists("/run/arise.shutdown")) {
-        logger->log(arise::LogLevel::warning, "main", "Thermal shutdown marker /run/arise.shutdown found at startup. Please remove manually after checking hardware.");
+    std::string run_dir = "/run/arise";
+    if (const char* env = std::getenv("ARISE_RUN_DIR")) {
+        run_dir = env;
+    }
+    std::string last_exit_code_path = run_dir + "/last_exit_code";
+    if (std::filesystem::exists(last_exit_code_path)) {
+        std::ifstream f(last_exit_code_path);
+        int last_code = 0;
+        if (f >> last_code && last_code == arise::SafetyLayer::EXIT_CODE_SHUTDOWN) {
+            logger->log(arise::LogLevel::warning, "main", "Previous thermal shutdown marker " + last_exit_code_path + " (exit code 100) found at startup. Please check hardware.");
+        }
     }
     logger->log(arise::LogLevel::info, "main", "ARISE edge daemon starting");
 
@@ -85,8 +97,9 @@ int main(int argc, char** argv) {
         auto safety = std::make_unique<arise::SafetyLayer>(daemon_bus, logger);
         safety->start();
 
-        auto sensor_provider = std::make_shared<CompositeSensorProvider>();
-        auto telemetry = std::make_shared<arise::TelemetryEngine>(sensor_provider, logger);
+        auto sensor_provider = std::make_unique<CompositeSensorProvider>();
+        auto sensor_ptr = sensor_provider.get();
+        auto telemetry = std::make_shared<arise::TelemetryEngine>(std::move(sensor_provider), logger);
         telemetry->start();
 
         arise::wal::PluginManager plugin_manager(logger);
@@ -98,9 +111,9 @@ int main(int argc, char** argv) {
         }
         plugin_manager.discover_plugins(plugin_dir);
 
-        auto plugin = plugin_manager.activate_plugin(contract.mission.workload_type);
+        auto plugin = plugin_manager.activate_plugin(contract.workload_type);
         if (!plugin) {
-            throw std::runtime_error("No valid plugin found for workload_type: " + contract.mission.workload_type);
+            throw std::runtime_error("No valid plugin found for workload_type: " + contract.workload_type);
         }
 
         // Use plugin to create backend engine (backend name is hardcoded in contract parsing for now, or just default to ONNX)
@@ -112,11 +125,13 @@ int main(int argc, char** argv) {
         auto inference_manager = std::make_shared<arise::backend::InferenceManager>(backend_engine, logger);
         auto init_res = inference_manager->initialize(contract);
         if (!init_res) {
-            throw std::runtime_error("Inference manager init failed: " + init_res.error().what());
+            throw std::runtime_error(std::string("Inference manager init failed: ") + init_res.error().what());
         }
 
-        auto camera = std::make_shared<arise::CameraPipeline>(logger, 640, 640);
-        bool camera_active = false;
+        std::shared_ptr<CameraPipeline> camera = nullptr;
+        [[maybe_unused]] bool camera_active = false;
+#ifdef HAS_OPENCV
+        camera = std::make_shared<arise::CameraPipeline>(logger, 640, 640);
         if (camera->initialize(0)) {
             camera->start();
             camera_active = true;
@@ -125,6 +140,7 @@ int main(int argc, char** argv) {
         } else {
             logger->log(arise::LogLevel::warning, "main", "Camera init failed. Running in DEGRADED/MOCK mode for calibration frame.");
         }
+#endif
 
         arise::CalibrationModule calibration(contract, logger, daemon_bus);
         
@@ -132,7 +148,11 @@ int main(int argc, char** argv) {
             calibration.set_inference_fn(m.id, [&, m_id = m.id]() -> double {
                 inference_manager->switch_model(m_id);
                 
+#ifdef HAS_OPENCV
                 auto frame_res = camera_active ? camera->get_latest_frame_normalized() : arise::Result<std::vector<float>>(arise::Error(arise::ErrorCode::not_found, ""));
+#else
+                auto frame_res = arise::Result<std::vector<float>>(arise::Error(arise::ErrorCode::not_found, ""));
+#endif
                 
                 std::vector<int64_t> shape;
                 if (m_id.find("320") != std::string::npos) shape = {1, 320, 320, 3};
@@ -142,7 +162,7 @@ int main(int argc, char** argv) {
                 std::vector<float> synthetic_frame;
                 if (!frame_res) {
                     // Synthetic frame if no camera
-                    synthetic_frame.resize(shape[1] * shape[2] * shape[3], 0.5f);
+                    synthetic_frame.resize(static_cast<std::size_t>(shape[1] * shape[2] * shape[3]), 0.5f);
                 }
                 
                 auto& active_frame = frame_res ? frame_res.value() : synthetic_frame;
@@ -173,13 +193,13 @@ int main(int argc, char** argv) {
             });
         }
         
-        calibration.set_power_reader([&]() -> double {
-            auto p = sensor_provider->read_power();
+        calibration.set_power_reader([sensor_ptr]() -> double {
+            auto p = sensor_ptr->read_power();
             return p.value_or(5.0); // Fallback to 5.0W if neither I2C nor Sysfs works
         });
         
-        calibration.set_temp_reader([&]() -> double {
-            auto t = sensor_provider->read_temperature();
+        calibration.set_temp_reader([sensor_ptr]() -> double {
+            auto t = sensor_ptr->read_temperature();
             return t.value_or(45.0); 
         });
         
@@ -201,7 +221,9 @@ int main(int argc, char** argv) {
         }
 
         action_executor->stop();
-        camera->stop();
+#ifdef HAS_OPENCV
+        if (camera) camera->stop();
+#endif
         telemetry->stop();
         safety->stop();
 
@@ -211,5 +233,16 @@ int main(int argc, char** argv) {
         logger->log(arise::LogLevel::critical, "main", std::string("Fatal exception: ") + e.what());
         return EXIT_FAILURE;
     }
-    return g_exit_code.load(std::memory_order_relaxed);
+    int exit_code = g_exit_code.load(std::memory_order_relaxed);
+    run_dir = "/run/arise";
+    if (const char* env = std::getenv("ARISE_RUN_DIR")) {
+        run_dir = env;
+    }
+    std::error_code ec;
+    std::filesystem::create_directories(run_dir, ec);
+    std::ofstream exit_file(run_dir + "/last_exit_code");
+    if (exit_file.is_open()) {
+        exit_file << exit_code << "\n";
+    }
+    return exit_code;
 }

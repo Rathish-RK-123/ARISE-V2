@@ -16,7 +16,7 @@ struct ModelSpec {
     std::string path;
     std::string backend;  // "tflite", "onnx", "openvino", "rknn"
     double quality_score;
-    std::vector<int> input_shape;  // [H, W, C]
+    std::vector<int> input_shape;  // Domain-dependent, e.g. [H,W,C], [SeqLen], [Batch,SeqLen]
 };
 
 struct Constraints {

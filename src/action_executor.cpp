@@ -1,4 +1,8 @@
 #include "arise/action_executor.hpp"
+#include "arise/wal/workload_plugin.hpp"
+#ifdef HAS_OPENCV
+#include "arise/camera_pipeline.hpp"
+#endif
 
 namespace arise {
 
@@ -50,7 +54,11 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
             auto start_time = std::chrono::steady_clock::now();
             
             auto snap = telemetry_->get_latest_snapshot();
-            PolicyDecision decision = policy_engine_->evaluate_tick(snap.current_temp_c, snap.current_power_w);
+            wal::TelemetrySnapshot tsnap = {
+                {"temp_cpu", snap.current_temp_c},
+                {"power_total", snap.current_power_w}
+            };
+            PolicyDecision decision = policy_engine_->evaluate_tick(tsnap);
 
             if (decision.shutdown_requested) {
                 logger_->log(LogLevel::critical, "ActionExecutor", "Shutdown requested by policy");
@@ -67,7 +75,11 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
             }
 
             // Real inference execution
-            auto frame_res = camera_->get_latest_frame_normalized();
+#ifdef HAS_OPENCV
+            auto frame_res = camera_ ? camera_->get_latest_frame_normalized() : Result<std::vector<float>>(Error(ErrorCode::not_found, "no camera"));
+#else
+            auto frame_res = Result<std::vector<float>>(Error(ErrorCode::not_found, "no camera"));
+#endif
             if (!frame_res) {
                 logger_->log(LogLevel::debug, "ActionExecutor", "No camera frame available yet, skipping inference");
             } else {

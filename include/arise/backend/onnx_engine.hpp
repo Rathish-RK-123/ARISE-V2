@@ -29,19 +29,47 @@ private:
 class ONNXEngine : public IBackendEngine {
 public:
     ONNXEngine();
-    ~ONNXEngine() override = default;
+    ~ONNXEngine() override;
 
     Result<std::unique_ptr<IModelHandle>> load_model(const std::string& model_id, 
                                                      const std::string& model_path) override;
 
+    BackendCapabilities get_capabilities() const override;
+
+    Result<uint64_t> submit(InferenceRequest request) override;
+    Result<InferenceStatus> poll(uint64_t request_id) override;
+    Result<InferenceResult> wait(uint64_t request_id, 
+                                 std::chrono::milliseconds timeout = std::chrono::milliseconds::max()) override;
+    Result<void> cancel(uint64_t request_id) override;
+    Result<InferenceResult> get_result(uint64_t request_id) override;
+
     Result<void> infer(IModelHandle* active_handle, 
                        std::span<const Tensor> inputs, 
-                       std::span<Tensor> outputs) override;
+                               std::span<Tensor> outputs) override;
 
 private:
+    void worker_loop();
+
+    struct RequestItem {
+        InferenceRequest request;
+        InferenceStatus status{InferenceStatus::Pending};
+        InferenceResult result;
+        bool cancelled{false};
+        std::condition_variable cv;
+    };
+
     Ort::Env env_;
     Ort::SessionOptions session_options_;
     Ort::MemoryInfo memory_info_;
+
+    std::atomic<uint64_t> next_request_id_{1};
+    mutable std::mutex queue_mutex_;
+    std::condition_variable queue_cv_;
+    std::vector<std::shared_ptr<RequestItem>> request_queue_;
+    std::unordered_map<uint64_t, std::shared_ptr<RequestItem>> all_requests_;
+
+    std::atomic<bool> worker_running_{true};
+    std::thread worker_thread_;
 };
 
 } // namespace backend

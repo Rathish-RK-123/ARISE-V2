@@ -51,13 +51,18 @@ add_executable(arised
   src/calibration.cpp
   src/logger.cpp
   src/inference_manager.cpp
+  src/backend/llama_engine.cpp
   src/policy_engine.cpp
   src/telemetry.cpp
   src/wal/plugin_manager.cpp
-  src/sensors/sensor_provider.cpp)
+  src/sensors/sensor_provider.cpp
+  src/action_executor.cpp
+  src/linux_sensor_provider.cpp
+  src/ina219_provider.cpp)
 
 add_library(arise_plugin_cv SHARED src/plugins/cv/cv_plugin.cpp)
 target_include_directories(arise_plugin_cv PRIVATE include)
+target_compile_features(arise_plugin_cv PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_cv PROPERTIES PREFIX "")
 
 if(ARISE_USE_OPENCV)

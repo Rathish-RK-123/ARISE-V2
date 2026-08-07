@@ -54,7 +54,7 @@ bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state, co
 CResourceProfile* arise_plugin_get_resources(ARISEPluginHandle* plugin) { return nullptr; }
 void arise_plugin_free_resources(CResourceProfile* profile) {}
 void arise_plugin_run_calibration(ARISEPluginHandle* plugin) {}
-void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const void* payload, size_t payload_size) {}
+void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {}
 size_t arise_plugin_get_telemetry_keys(ARISEPluginHandle* plugin, const char*** out_keys) { *out_keys = nullptr; return 0; }
 void arise_plugin_free_telemetry_keys(const char** keys) {}
 size_t arise_plugin_get_default_qos_hints(ARISEPluginHandle* plugin, CQoSHint** out_hints) { *out_hints = nullptr; return 0; }

@@ -4,7 +4,8 @@
 #include "arise/policy_engine.hpp"
 #include "arise/backend/inference_manager.hpp"
 #include "arise/telemetry.hpp"
-#include "arise/camera_pipeline.hpp"
+// Removed camera_pipeline.hpp include
+class CameraPipeline;
 #include <thread>
 #include <atomic>
 #include <memory>

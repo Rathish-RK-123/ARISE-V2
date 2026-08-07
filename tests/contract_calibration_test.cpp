@@ -37,9 +37,9 @@ arise_contract:
   mission: test_mission
   version: '2.0'
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
-    min_accuracy_mAP50: 0.18
+    min_quality_score: 0.18
     max_power_w: 8.0
     max_temp_c: 78
   priority_order: [latency, accuracy, fps, power]
@@ -47,12 +47,12 @@ arise_contract:
     - id: heavy
       path: test_models/heavy.tflite
       backend: tflite
-      accuracy_mAP50: 0.232
+      quality_score: 0.232
       input_shape: [300, 300, 3]
     - id: light
       path: test_models/light.tflite
       backend: tflite
-      accuracy_mAP50: 0.181
+      quality_score: 0.181
       input_shape: [300, 300, 3]
   degradation_steps:
     - action: switch_model
@@ -109,7 +109,7 @@ TEST_F(ContractParserTest, ParsesValidContract) {
 
     EXPECT_EQ(contract.mission, "test_mission");
     EXPECT_EQ(contract.version, "2.0");
-    EXPECT_DOUBLE_EQ(contract.constraints.min_fps, 25.0);
+    EXPECT_DOUBLE_EQ(contract.constraints.min_rate, 25.0);
     EXPECT_DOUBLE_EQ(contract.constraints.max_latency_p99_ms, 80.0);
     EXPECT_EQ(contract.models.size(), 2u);
     EXPECT_EQ(contract.models[0].id, "heavy");
@@ -129,16 +129,16 @@ TEST_F(ContractParserTest, RejectsMissingMission) {
 arise_contract:
   version: '2.0'
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
-    min_accuracy_mAP50: 0.18
+    min_quality_score: 0.18
     max_power_w: 8.0
     max_temp_c: 78
   priority_order: [latency]
   models:
     - id: m1
       path: test_models/heavy.tflite
-      accuracy_mAP50: 0.23
+      quality_score: 0.23
       input_shape: [300, 300, 3]
   degradation_steps:
     - action: switch_model
@@ -153,9 +153,9 @@ arise_contract:
   mission: test
   version: '2.0'
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
-    min_accuracy_mAP50: 0.18
+    min_quality_score: 0.18
     max_power_w: 8.0
     max_temp_c: 78
   priority_order: [latency]
@@ -173,16 +173,16 @@ arise_contract:
   mission: test
   version: '2.0'
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
-    min_accuracy_mAP50: 0.18
+    min_quality_score: 0.18
     max_power_w: 8.0
     max_temp_c: 78
   priority_order: [latency]
   models:
     - id: m1
       path: test_models/nonexistent.tflite
-      accuracy_mAP50: 0.23
+      quality_score: 0.23
       input_shape: [300, 300, 3]
   degradation_steps:
     - action: switch_model
@@ -204,16 +204,16 @@ arise_contract:
   mission: test
   version: '2.0'
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
-    min_accuracy_mAP50: 0.18
+    min_quality_score: 0.18
     max_power_w: 8.0
     max_temp_c: 78
   priority_order: [latency]
   models:
     - id: m1
       path: test_models/heavy.tflite
-      accuracy_mAP50: 0.23
+      quality_score: 0.23
       input_shape: [300, 300, 3]
   degradation_steps:
     - action: switch_model
@@ -242,16 +242,16 @@ arise_contract:
   mission: test
   version: '2.0'
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
-    min_accuracy_mAP50: 0.18
+    min_quality_score: 0.18
     max_power_w: 8.0
     max_temp_c: 82
   priority_order: [latency]
   models:
     - id: m1
       path: test_models/heavy.tflite
-      accuracy_mAP50: 0.23
+      quality_score: 0.23
       input_shape: [300, 300, 3]
   degradation_steps:
     - action: switch_model
@@ -265,6 +265,115 @@ arise_contract:
         EXPECT_TRUE(msg.find("max_temp_c") != std::string::npos)
             << "Error should name max_temp_c. Got: " << msg;
     }
+}
+
+TEST_F(ContractParserTest, Accepts1DInputShape) {
+    // LLM / Speech / NLP workloads use 1D or 2D shapes, not [H, W, C]
+    std::string yaml = R"(
+arise_contract:
+  mission: llm_mission
+  version: '2.0'
+  constraints:
+    min_rate: 1
+    max_latency_p99_ms: 500
+    min_quality_score: 0.5
+    max_power_w: 15.0
+    max_temp_c: 78
+  priority_order: [latency]
+  models:
+    - id: llm_small
+      path: test_models/heavy.tflite
+      backend: onnx
+      quality_score: 0.8
+      input_shape: [512]
+  degradation_steps:
+    - action: switch_model
+)";
+    auto path = write_temp_yaml(yaml, "1d_shape");
+    auto contract = ContractParser::parse(path);
+    ASSERT_EQ(contract.models.size(), 1u);
+    ASSERT_EQ(contract.models[0].input_shape.size(), 1u);
+    EXPECT_EQ(contract.models[0].input_shape[0], 512);
+}
+
+TEST_F(ContractParserTest, Accepts4DInputShape) {
+    // Batched image or video shapes: [N, H, W, C]
+    std::string yaml = R"(
+arise_contract:
+  mission: batch_mission
+  version: '2.0'
+  constraints:
+    min_rate: 10
+    max_latency_p99_ms: 200
+    min_quality_score: 0.3
+    max_power_w: 10.0
+    max_temp_c: 78
+  priority_order: [latency]
+  models:
+    - id: batched_cv
+      path: test_models/heavy.tflite
+      backend: onnx
+      quality_score: 0.7
+      input_shape: [1, 640, 640, 3]
+  degradation_steps:
+    - action: switch_model
+)";
+    auto path = write_temp_yaml(yaml, "4d_shape");
+    auto contract = ContractParser::parse(path);
+    ASSERT_EQ(contract.models.size(), 1u);
+    ASSERT_EQ(contract.models[0].input_shape.size(), 4u);
+    EXPECT_EQ(contract.models[0].input_shape[0], 1);
+    EXPECT_EQ(contract.models[0].input_shape[3], 3);
+}
+
+TEST_F(ContractParserTest, RejectsEmptyInputShape) {
+    std::string yaml = R"(
+arise_contract:
+  mission: bad_shape
+  version: '2.0'
+  constraints:
+    min_rate: 10
+    max_latency_p99_ms: 200
+    min_quality_score: 0.3
+    max_power_w: 10.0
+    max_temp_c: 78
+  priority_order: [latency]
+  models:
+    - id: empty_shape_model
+      path: test_models/heavy.tflite
+      backend: onnx
+      quality_score: 0.7
+      input_shape: []
+  degradation_steps:
+    - action: switch_model
+)";
+    auto path = write_temp_yaml(yaml, "empty_shape");
+    EXPECT_THROW(ContractParser::parse(path), Error);
+}
+
+TEST_F(ContractParserTest, RejectsNonPositiveDimension) {
+    std::string yaml = R"(
+arise_contract:
+  mission: bad_dim
+  version: '2.0'
+  constraints:
+    min_rate: 10
+    max_latency_p99_ms: 200
+    min_quality_score: 0.3
+    max_power_w: 10.0
+    max_temp_c: 78
+  priority_order: [latency]
+  models:
+    - id: zero_dim_model
+      path: test_models/heavy.tflite
+      backend: onnx
+      quality_score: 0.7
+      input_shape: [512, 0, 3]
+  degradation_steps:
+    - action: switch_model
+)";
+    auto path = write_temp_yaml(yaml, "zero_dim");
+    EXPECT_THROW(ContractParser::parse(path), Error);
 }
 
 // ===========================================================================

@@ -53,7 +53,7 @@ TEST_F(PluginManagerTest, LoadValidDummyPlugin) {
     // Might have loaded bad plugins too, but DummyPlugin should be there
     bool found = false;
     for (auto info : infos) {
-        if (std::string(info->name) == "DummyPlugin") found = true;
+        if (std::string(info->plugin_name) == "DummyPlugin") found = true;
     }
     EXPECT_TRUE(found);
 

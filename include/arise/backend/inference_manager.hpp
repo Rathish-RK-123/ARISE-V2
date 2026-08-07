@@ -25,11 +25,23 @@ public:
     // O(1) context switch to another loaded model. Should take < 10us.
     Result<void> switch_model(const std::string& model_id);
 
-    // Run inference on the currently active model
+    // Submit asynchronous inference request on active model
+    Result<uint64_t> submit_async(std::vector<Tensor> inputs, 
+                                  int priority = 0, 
+                                  StreamCallback stream_callback = nullptr);
+
+    // Run synchronous inference on the currently active model
     Result<void> infer(std::span<const Tensor> inputs, std::span<Tensor> outputs);
+
+    // Wait for an async inference request to complete
+    Result<InferenceResult> wait_request(uint64_t request_id, 
+                                         std::chrono::milliseconds timeout = std::chrono::milliseconds::max());
 
     // Get the currently active model ID
     std::string get_active_model_id() const;
+
+    // Get underlying backend engine
+    std::shared_ptr<IBackendEngine> get_engine() const { return engine_; }
 
 private:
     std::shared_ptr<IBackendEngine> engine_;

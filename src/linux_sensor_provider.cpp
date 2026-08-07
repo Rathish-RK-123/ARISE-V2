@@ -145,4 +145,8 @@ std::string LinuxSensorProvider::get_metadata() const {
     return meta;
 }
 
+bool LinuxSensorProvider::has_temperature_sensor() const {
+    return !thermal_zone_path_.empty();
+}
+
 } // namespace arise
