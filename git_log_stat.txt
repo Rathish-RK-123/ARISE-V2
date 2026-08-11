@@ -1,0 +1,243 @@
+commit de7101713142fb44a82c322ae25accd3c8c40957
+Author: RK <rk99kvp@gmail.com>
+Date:   Fri Aug 7 10:27:32 2026 +0530
+
+    feat: complete backend engines, non-CV plugin support, safety FSM, and comprehensive test suite
+
+ CMakeLists.txt                              |   7 +-
+ include/arise/action_executor.hpp           |   3 +-
+ include/arise/backend/backend_interface.hpp | 121 +++++++++++-
+ include/arise/backend/inference_manager.hpp |  14 +-
+ include/arise/backend/llama_engine.hpp      |  56 ++++--
+ include/arise/backend/onnx_engine.hpp       |  32 ++-
+ include/arise/backend/tensor.hpp            |   6 +-
+ include/arise/contract.hpp                  |   2 +-
+ include/arise/core/error.hpp                |  10 +-
+ include/arise/linux_sensor_provider.hpp     |   1 +
+ include/arise/policy_engine.hpp             |   5 +-
+ include/arise/safety.hpp                    |  12 +-
+ include/arise/sensors/sensor_provider.hpp   |   5 +
+ include/arise/telemetry.hpp                 |   1 +
+ include/arise/wal/plugin_abi.h              |   7 +-
+ include/arise/wal/plugin_manager.hpp        |   4 +-
+ include/arise/wal/workload_plugin.hpp       |   2 +-
+ scripts/init/arised.openrc                  |  11 +-
+ scripts/init/arised.sysv                    |   9 +-
+ src/action_executor.cpp                     |  16 +-
+ src/backend/llama_engine.cpp                | 234 ++++++++++++++++++++++
+ src/calibration.cpp                         |   6 +-
+ src/contract.cpp                            |   8 +-
+ src/inference_manager.cpp                   |  26 +++
+ src/linux_sensor_provider.cpp               |   4 +
+ src/main.cpp                                |  65 ++++--
+ src/onnx_engine.cpp                         | 297 +++++++++++++++++++++++-----
+ src/plugins/cv/cv_plugin.cpp                |  14 ++
+ src/policy_engine.cpp                       |  16 +-
+ src/safety.cpp                              |  63 +++---
+ src/sensors/sensor_provider.cpp             |   7 +
+ src/wal/plugin_manager.cpp                  | 121 ++++++++++--
+ tests/CMakeLists.txt                        |  27 ++-
+ tests/backend_test.cpp                      | 129 +++++++++++-
+ tests/contract_calibration_test.cpp         | 147 ++++++++++++--
+ tests/dummy_plugin.cpp                      |   2 +-
+ tests/fsm_safety_test.cpp                   | 152 ++++++++++++++
+ tests/non_cv_plugin.cpp                     | 186 +++++++++++++++++
+ tests/non_cv_validation_test.cpp            | 167 ++++++++++++++++
+ tests/plugin_manager_test.cpp               |   2 +-
+ tests/policy_test.cpp                       |  14 +-
+ tests/wal_test.cpp                          |   8 +-
+ 42 files changed, 1821 insertions(+), 198 deletions(-)
+
+commit e0c7803f4dd264c1d583d2258b35e3dff17e68aa
+Author: RK <rk99kvp@gmail.com>
+Date:   Thu Aug 6 10:22:19 2026 +0530
+
+    feat: ARISE development progress
+
+ include/arise/wal/plugin_abi.h | 31 ++++++++++++++++++++-
+ src/plugins/cv/cv_plugin.cpp   | 26 +++++++++++++++++-
+ src/wal/plugin_manager.cpp     | 62 ++++++++++++++++++++++++++++++++++++++++++
+ tests/wal_test.cpp             | 41 ++++++++++++++++++++++++++++
+ 4 files changed, 158 insertions(+), 2 deletions(-)
+
+commit 0ef9951f87a896a56fc384280b75aff8f6013cc0
+Author: RK <rk99kvp@gmail.com>
+Date:   Wed Aug 5 23:59:06 2026 +0530
+
+    feat: implement ARISE v1 core runtime platform
+    
+    - Complete core runtime infrastructure
+    - Implement Mission FSM
+    - Implement Safety Layer
+    - Implement Contract Parser
+    - Implement Calibration Module
+    - Implement Backend Abstraction Layer
+    - Implement Inference Manager
+    - Implement Policy Engine
+    - Implement Telemetry Engine
+    - Integrate Linux sensor provider
+    - Improve daemon orchestration
+    - Add runtime bug fixes and optimizations
+    - Update tests, documentation, and build system
+
+ ARCHITECTURE.md                             |   13 +
+ ARISE_PROGRESS_REPORT.md                    |  426 +++
+ ARISE_Status_Report.md                      | 4864 +++++++++++++++++++++++++++
+ CMakeLists.txt                              |   60 +-
+ PROJECT_STATUS.md                           |   62 +
+ configs/arise.yaml                          |   50 +-
+ generate_report.py                          |   96 +
+ include/arise/action_executor.hpp           |   53 +
+ include/arise/adapters/cv_adapter.hpp       |   48 +
+ include/arise/adapters/llm_adapter.hpp      |   67 +
+ include/arise/backend/inference_manager.hpp |    2 +
+ include/arise/backend/llama_engine.hpp      |   51 +
+ include/arise/backend/onnx_engine.hpp       |   48 +
+ include/arise/calibration.hpp               |    3 +
+ include/arise/camera_pipeline.hpp           |   39 +
+ include/arise/contract.hpp                  |    8 +-
+ include/arise/daemon.hpp                    |    1 +
+ include/arise/fsm.hpp                       |   87 +-
+ include/arise/ina219_provider.hpp           |   23 +
+ include/arise/policy_engine.hpp             |    2 +-
+ include/arise/sensors/sensor_provider.hpp   |   67 +
+ include/arise/wal/plugin_abi.h              |  131 +
+ include/arise/wal/plugin_manager.hpp        |  110 +
+ include/arise/wal/workload_plugin.hpp       |   98 +
+ include/arise/workload_adapter.hpp          |   57 +
+ scripts/init/arised.openrc                  |    7 +
+ scripts/init/arised.sysv                    |    6 +
+ src/action_executor.cpp                     |  149 +
+ src/arbiter/arbiterd_main.cpp               |   36 +
+ src/calibration.cpp                         |   46 +-
+ src/camera_pipeline.cpp                     |  107 +
+ src/contract.cpp                            |   62 +-
+ src/fsm.cpp                                 |  124 +-
+ src/ina219_provider.cpp                     |   51 +
+ src/inference_manager.cpp                   |   18 +-
+ src/linux_sensor_provider.cpp               |   35 +-
+ src/main.cpp                                |  201 +-
+ src/onnx_engine.cpp                         |  103 +
+ src/plugins/cv/cv_plugin.cpp                |  254 ++
+ src/policy_engine.cpp                       |   57 +-
+ src/safety.cpp                              |   10 +
+ src/sensors/sensor_provider.cpp             |  199 ++
+ src/wal/plugin_manager.cpp                  |  436 +++
+ tests/CMakeLists.txt                        |   47 +
+ tests/bad_plugin_abi.cpp                    |   26 +
+ tests/bad_plugin_symbols.cpp                |    9 +
+ tests/bad_plugin_version.cpp                |   26 +
+ tests/contract_calibration_test.cpp         |   26 +
+ tests/dummy_plugin.cpp                      |   70 +
+ tests/duplicate_plugin.cpp                  |   27 +
+ tests/fsm_safety_test.cpp                   |    5 +-
+ tests/mock_cv_graph.hpp                     |   59 +
+ tests/plugin_manager_test.cpp               |  119 +
+ tests/policy_test.cpp                       |   34 +-
+ tests/sensor_discovery_test.cpp             |  107 +
+ tests/wal_test.cpp                          |  108 +
+ 56 files changed, 8766 insertions(+), 264 deletions(-)
+
+commit 96dc33d3b13dafd5be889a822b6d1257ce85c802
+Author: RK <rk99kvp@gmail.com>
+Date:   Tue Aug 4 01:23:31 2026 +0530
+
+    feat: implement Phase 7 Telemetry Engine
+    
+    - Added TelemetryEngine with 200ms sampling loop
+    - Introduced TelemetrySnapshot API
+    - Added ISensorProvider abstraction
+    - Implemented LinuxSensorProvider
+    - Integrated telemetry with Policy Engine
+    - Added comprehensive GoogleTest coverage
+    - All 60 unit tests passing
+
+ ARCHITECTURE.md                             |    0
+ ARISE_Research_Specification_v4.docx        |  Bin 0 -> 45863 bytes
+ ARISE_v4_Reconstructed_Specification.pdf    |  Bin 0 -> 133422 bytes
+ CMakeLists.txt                              |   21 +-
+ PROJECT_STATUS.md                           |    0
+ agents.md                                   |   58 ++
+ arise_research.txt                          |    1 +
+ arise_spec.txt                              | 1206 +++++++++++++++++++++++++++
+ cmake/Dependencies.cmake                    |   50 ++
+ configs/arise.yaml                          |   60 ++
+ include/arise/backend/backend_interface.hpp |   39 +
+ include/arise/backend/inference_manager.hpp |   45 +
+ include/arise/backend/tensor.hpp            |   26 +
+ include/arise/calibration.hpp               |  107 +++
+ include/arise/configuration.hpp             |    2 +
+ include/arise/contract.hpp                  |   98 +++
+ include/arise/core/config.hpp               |   43 +
+ include/arise/core/error.hpp                |   27 +
+ include/arise/core/event_bus.hpp            |   73 ++
+ include/arise/core/logger.hpp               |   29 +
+ include/arise/core/result.hpp               |   37 +
+ include/arise/core/sqlite_handle.hpp        |   29 +
+ include/arise/core/utility.hpp              |   31 +
+ include/arise/daemon.hpp                    |   57 ++
+ include/arise/error.hpp                     |    2 +
+ include/arise/event_bus.hpp                 |    2 +
+ include/arise/fsm.hpp                       |   86 ++
+ include/arise/linux_sensor_provider.hpp     |   29 +
+ include/arise/logger.hpp                    |    2 +
+ include/arise/phase1.hpp                    |   10 +
+ include/arise/policy_engine.hpp             |   43 +
+ include/arise/safety.hpp                    |   55 ++
+ include/arise/telemetry.hpp                 |   60 ++
+ include/arise/types.hpp                     |    2 +
+ include/arise/utility.hpp                   |    2 +
+ scripts/init/arised.openrc                  |   41 +
+ scripts/init/arised.sysv                    |   97 +++
+ scripts/install.sh                          |  103 +++
+ src/calibration.cpp                         |  453 ++++++++++
+ src/contract.cpp                            |  306 +++++++
+ src/fsm.cpp                                 |  123 +++
+ src/inference_manager.cpp                   |   74 ++
+ src/linux_sensor_provider.cpp               |  125 +++
+ src/logger.cpp                              |   76 ++
+ src/main.cpp                                |   49 +-
+ src/policy_engine.cpp                       |  113 +++
+ src/safety.cpp                              |   88 ++
+ src/telemetry.cpp                           |   95 +++
+ systemd/arised.service.in                   |    1 +
+ tests/CMakeLists.txt                        |   63 +-
+ tests/backend_test.cpp                      |  118 +++
+ tests/contract_calibration_test.cpp         |  399 +++++++++
+ tests/fsm_safety_test.cpp                   |  480 +++++++++++
+ tests/phase1_test.cpp                       |    3 +
+ tests/policy_test.cpp                       |   95 +++
+ tests/telemetry_test.cpp                    |  124 +++
+ 56 files changed, 5353 insertions(+), 5 deletions(-)
+
+commit ce93f1d9856b337283428409e85a2bec3545c2f4
+Author: RK <rk99kvp@gmail.com>
+Date:   Mon Aug 3 12:38:52 2026 +0530
+
+    Initial C++20 project infrastructure
+
+ .clang-format              |   6 ++
+ .clang-tidy                |  15 ++++
+ .gitignore                 |  21 ++++++
+ CMakeLists.txt             |  64 +++++++++++++++++
+ CONTRIBUTING.md            |   7 ++
+ LICENSE                    | 173 +++++++++++++++++++++++++++++++++++++++++++++
+ README.md                  |  35 +++++++++
+ cmake/ARISEConfig.cmake.in |   4 ++
+ cmake/Dependencies.cmake   |  15 ++++
+ cmake/Documentation.cmake  |  13 ++++
+ cmake/Packaging.cmake      |  12 ++++
+ cmake/ProjectOptions.cmake |  14 ++++
+ cmake/StaticAnalysis.cmake |  27 +++++++
+ configs/arise.env          |   2 +
+ docs/architecture.md       |   7 ++
+ docs/building.md           |   7 ++
+ examples/README.md         |   3 +
+ include/arise/version.hpp  |   9 +++
+ scripts/verify.sh          |   9 +++
+ src/main.cpp               |   5 ++
+ systemd/arised.service.in  |  22 ++++++
+ tests/CMakeLists.txt       |  10 +++
+ tests/version_test.cpp     |   7 ++
+ third_party/README.md      |   3 +
+ 24 files changed, 490 insertions(+)

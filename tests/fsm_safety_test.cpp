@@ -627,7 +627,25 @@ TEST_F(SafetyTestFixture, NormalSensorReading_NoShutdown) {
 
     safety.start();
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
-    safety.stop();
+    EXPECT_FALSE(shutdown_called.load());
+}
+
+TEST_F(SafetyTestFixture, JThreadCleanShutdown) {
+    // Verifies that std::jthread + std::stop_token joins cleanly on stop/destruction without hangs or leaks
+    std::atomic<bool> shutdown_called{false};
+    std::vector<std::optional<double>> sequence = { 40.0 };
+    auto provider = std::make_unique<MockTestSensorProvider>(true, sequence);
+
+    {
+        SafetyLayer safety(
+            bus_, logger_,
+            std::move(provider),
+            [&](int /*code*/) { shutdown_called.store(true); });
+
+        safety.start();
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        safety.stop(); // Explicit stop calling request_stop() and join()
+    }
 
     EXPECT_FALSE(shutdown_called.load());
 }

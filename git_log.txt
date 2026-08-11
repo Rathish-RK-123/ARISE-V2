@@ -1,0 +1,5 @@
+* de71017 (HEAD -> main) feat: complete backend engines, non-CV plugin support, safety FSM, and comprehensive test suite
+* e0c7803 (origin/main) feat: ARISE development progress
+* 0ef9951 feat: implement ARISE v1 core runtime platform
+* 96dc33d feat: implement Phase 7 Telemetry Engine
+* ce93f1d Initial C++20 project infrastructure

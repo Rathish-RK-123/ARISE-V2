@@ -1,0 +1,22 @@
+[Unit]
+Description=ARISE Edge Inference Continuity Runtime Daemon
+Documentation=https://github.com/Rathish-RK-123/ARISE-VERSION-2-C-
+After=network.target local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/arised /etc/arise/arise.yaml
+WorkingDirectory=/var/lib/arise
+Restart=on-failure
+RestartSec=5s
+RestartPreventExitStatus=100
+RuntimeDirectory=arise
+StateDirectory=arise
+ConfigurationDirectory=arise
+Environment=ARISE_PLUGIN_DIR=/etc/arise/plugins
+Environment=ARISE_RUN_DIR=/run/arise
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

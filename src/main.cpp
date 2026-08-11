@@ -106,7 +106,9 @@ int main(int argc, char** argv) {
         std::string plugin_dir = "/etc/arise/plugins";
         if (const char* env_dir = std::getenv("ARISE_PLUGIN_DIR")) {
             plugin_dir = env_dir;
-        } else if (std::filesystem::exists("./libarise_plugin_cv.so") || std::filesystem::exists("./arise_plugin_cv.so")) {
+        } else if (std::filesystem::exists("./build/arise_plugin_cv.so") || std::filesystem::exists("./build/libarise_plugin_cv.so")) {
+            plugin_dir = "./build";
+        } else if (std::filesystem::exists("./arise_plugin_cv.so") || std::filesystem::exists("./libarise_plugin_cv.so")) {
             plugin_dir = ".";
         }
         plugin_manager.discover_plugins(plugin_dir);
@@ -117,9 +119,13 @@ int main(int argc, char** argv) {
         }
 
         // Use plugin to create backend engine (backend name is hardcoded in contract parsing for now, or just default to ONNX)
-        auto backend_engine = plugin->create_backend("ONNX");
+        const char* backend_name = "ONNX";
+        if (!contract.models.empty() && !contract.models.front().backend.empty()) {
+            backend_name = contract.models.front().backend.c_str();
+        }
+        auto backend_engine = plugin->create_backend(backend_name);
         if (!backend_engine) {
-            throw std::runtime_error("Plugin failed to create backend engine");
+            throw std::runtime_error(std::string("Plugin failed to create backend engine: ") + backend_name);
         }
 
         auto inference_manager = std::make_shared<arise::backend::InferenceManager>(backend_engine, logger);
@@ -135,7 +141,6 @@ int main(int argc, char** argv) {
         if (camera->initialize(0)) {
             camera->start();
             camera_active = true;
-            // Wait for first frame
             std::this_thread::sleep_for(std::chrono::milliseconds(500)); 
         } else {
             logger->log(arise::LogLevel::warning, "main", "Camera init failed. Running in DEGRADED/MOCK mode for calibration frame.");
@@ -145,8 +150,8 @@ int main(int argc, char** argv) {
         arise::CalibrationModule calibration(contract, logger, daemon_bus);
         
         for (const auto& m : contract.models) {
-            calibration.set_inference_fn(m.id, [&, m_id = m.id]() -> double {
-                inference_manager->switch_model(m_id);
+            calibration.set_inference_fn(m.id, [&, m_spec = m]() -> double {
+                inference_manager->switch_model(m_spec.id);
                 
 #ifdef HAS_OPENCV
                 auto frame_res = camera_active ? camera->get_latest_frame_normalized() : arise::Result<std::vector<float>>(arise::Error(arise::ErrorCode::not_found, ""));
@@ -155,32 +160,40 @@ int main(int argc, char** argv) {
 #endif
                 
                 std::vector<int64_t> shape;
-                if (m_id.find("320") != std::string::npos) shape = {1, 320, 320, 3};
-                else if (m_id.find("480") != std::string::npos) shape = {1, 480, 480, 3};
-                else shape = {1, 640, 640, 3};
-                
-                std::vector<float> synthetic_frame;
-                if (!frame_res) {
-                    // Synthetic frame if no camera
-                    synthetic_frame.resize(static_cast<std::size_t>(shape[1] * shape[2] * shape[3]), 0.5f);
+                if (!m_spec.input_shape.empty()) {
+                    shape.assign(m_spec.input_shape.begin(), m_spec.input_shape.end());
+                } else {
+                    shape = {1};
                 }
                 
-                auto& active_frame = frame_res ? frame_res.value() : synthetic_frame;
+                size_t num_elements = 1;
+                for (auto dim : shape) {
+                    if (dim > 0) num_elements *= static_cast<size_t>(dim);
+                }
                 
-                arise::backend::Tensor input_tensor{"images", shape, arise::backend::DataType::Float32, 
-                    std::span<uint8_t>(reinterpret_cast<uint8_t*>(active_frame.data()), active_frame.size() * sizeof(float))};
+                std::vector<float> synthetic_buffer;
+                if (!frame_res) {
+                    synthetic_buffer.resize(num_elements, 0.5f);
+                }
+                
+                auto& active_buffer = frame_res ? frame_res.value() : synthetic_buffer;
+                if (active_buffer.size() != num_elements) {
+                    active_buffer.resize(num_elements, 0.5f);
+                }
+                
+                arise::backend::Tensor input_tensor{"input", shape, arise::backend::DataType::Float32, 
+                    std::span<uint8_t>(reinterpret_cast<uint8_t*>(active_buffer.data()), active_buffer.size() * sizeof(float))};
                 std::vector<arise::backend::Tensor> inputs = {input_tensor};
-                
-                std::vector<float> out_data(84 * 8400); 
-                arise::backend::Tensor output_tensor{"output0", {1, 84, 8400}, arise::backend::DataType::Float32, 
-                    std::span<uint8_t>(reinterpret_cast<uint8_t*>(out_data.data()), out_data.size() * sizeof(float))};
-                std::vector<arise::backend::Tensor> outputs = {output_tensor};
+                std::vector<arise::backend::Tensor> outputs;
                 
                 auto start = std::chrono::steady_clock::now();
                 auto res = inference_manager->infer(inputs, outputs);
                 auto end = std::chrono::steady_clock::now();
                 
-                if (!res) return 1000.0; // Fail high if inference fails
+                if (!res) {
+                    logger->log(arise::LogLevel::error, "main", "Inference failed during calibration for model " + m_spec.id + ": " + res.error().what());
+                    return 1000.0;
+                }
                 return std::chrono::duration<double, std::milli>(end - start).count();
             });
             
@@ -210,10 +223,10 @@ int main(int argc, char** argv) {
         // Plugin was already loaded and activated before inference_manager
         
         auto fsm = std::make_shared<arise::MissionFSM>(std::make_shared<arise::EventBus<arise::FSMEvent>>(), logger, plugin->state_graph());
-        auto policy_engine = std::make_shared<arise::PolicyEngine>(contract, calibration.profiles(), calibration.rc_params(), fsm);
+        auto policy_engine = std::make_shared<arise::PolicyEngine>(contract, calibration.profiles(), calibration.rc_params(), fsm, logger);
 
         auto inference_bus = std::make_shared<arise::EventBus<arise::InferenceEvent>>();
-        auto action_executor = std::make_unique<arise::ActionExecutor>(daemon_bus, inference_bus, logger, policy_engine, inference_manager, telemetry, camera);
+        auto action_executor = std::make_unique<arise::ActionExecutor>(daemon_bus, inference_bus, logger, policy_engine, inference_manager, telemetry, camera, plugin);
         action_executor->start();
 
         while (!g_shutdown_requested.load(std::memory_order_relaxed)) {

@@ -1,0 +1,232 @@
+Internal ctest changing into directory: /home/rk/ARISE_VERSION_2/build
+Test project /home/rk/ARISE_VERSION_2/build
+        Start   1: Version.IsDefined
+  1/113 Test   #1: Version.IsDefined .............................................................   Passed    0.00 sec
+        Start   2: PhaseOne.InfrastructureModules
+  2/113 Test   #2: PhaseOne.InfrastructureModules ................................................   Passed    0.00 sec
+        Start   3: FSMTestFixture.StartsInNominal
+  3/113 Test   #3: FSMTestFixture.StartsInNominal ................................................   Passed    0.00 sec
+        Start   4: FSMTestFixture.NominalToModelAdapted_AtTWarn
+  4/113 Test   #4: FSMTestFixture.NominalToModelAdapted_AtTWarn ..................................   Passed    0.01 sec
+        Start   5: FSMTestFixture.NominalToLightModel_AtTAction
+  5/113 Test   #5: FSMTestFixture.NominalToLightModel_AtTAction ..................................   Passed    0.01 sec
+        Start   6: FSMTestFixture.NominalToRateReduced_AtTCrit
+  6/113 Test   #6: FSMTestFixture.NominalToRateReduced_AtTCrit ...................................   Passed    0.01 sec
+        Start   7: FSMTestFixture.NominalToEmergency_AtTHard
+  7/113 Test   #7: FSMTestFixture.NominalToEmergency_AtTHard .....................................   Passed    0.01 sec
+        Start   8: FSMTestFixture.NominalToShutdown_AtTShutdown
+  8/113 Test   #8: FSMTestFixture.NominalToShutdown_AtTShutdown ..................................   Passed    0.01 sec
+        Start   9: FSMTestFixture.MultiStepEscalation_SkipsIntermediateStates
+  9/113 Test   #9: FSMTestFixture.MultiStepEscalation_SkipsIntermediateStates ....................   Passed    0.00 sec
+        Start  10: FSMTestFixture.EscalationFromModelAdaptedToRateReduced
+ 10/113 Test  #10: FSMTestFixture.EscalationFromModelAdaptedToRateReduced ........................   Passed    0.01 sec
+        Start  11: FSMTestFixture.EscalationFromLightModelToEmergency
+ 11/113 Test  #11: FSMTestFixture.EscalationFromLightModelToEmergency ............................   Passed    0.01 sec
+        Start  12: FSMTestFixture.AnyStateToShutdown_Immediate
+ 12/113 Test  #12: FSMTestFixture.AnyStateToShutdown_Immediate ...................................   Passed    0.00 sec
+        Start  13: FSMTestFixture.ShutdownIsTerminal_IgnoresAllUpdates
+ 13/113 Test  #13: FSMTestFixture.ShutdownIsTerminal_IgnoresAllUpdates ...........................   Passed    0.01 sec
+        Start  14: FSMTestFixture.NoTransitionInHysteresisZone_BetweenSafeAndWarn
+ 14/113 Test  #14: FSMTestFixture.NoTransitionInHysteresisZone_BetweenSafeAndWarn ................   Passed    0.00 sec
+        Start  15: FSMTestFixture.StaysInCurrentState_WhenTempBelowNextThreshold
+ 15/113 Test  #15: FSMTestFixture.StaysInCurrentState_WhenTempBelowNextThreshold .................   Passed    0.01 sec
+        Start  16: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_ModelAdapted
+ 16/113 Test  #16: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_ModelAdapted ...................   Passed    0.00 sec
+        Start  17: FSMTestFixture.RecoverySucceeds_AfterDwellTime_ModelAdaptedToNominal
+ 17/113 Test  #17: FSMTestFixture.RecoverySucceeds_AfterDwellTime_ModelAdaptedToNominal ..........   Passed    0.01 sec
+        Start  18: FSMTestFixture.RecoveryBlocked_TempNotLowEnough_ModelAdapted
+ 18/113 Test  #18: FSMTestFixture.RecoveryBlocked_TempNotLowEnough_ModelAdapted ..................   Passed    0.01 sec
+        Start  19: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_LightModel
+ 19/113 Test  #19: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_LightModel .....................   Passed    0.00 sec
+        Start  20: FSMTestFixture.RecoverySucceeds_AfterDwellTime_LightModelToModelAdapted
+ 20/113 Test  #20: FSMTestFixture.RecoverySucceeds_AfterDwellTime_LightModelToModelAdapted .......   Passed    0.01 sec
+        Start  21: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_RateReduced
+ 21/113 Test  #21: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_RateReduced ....................   Passed    0.01 sec
+        Start  22: FSMTestFixture.RecoverySucceeds_AfterDwellTime_RateReducedToLightModel
+ 22/113 Test  #22: FSMTestFixture.RecoverySucceeds_AfterDwellTime_RateReducedToLightModel ........   Passed    0.01 sec
+        Start  23: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_Emergency
+ 23/113 Test  #23: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_Emergency ......................   Passed    0.01 sec
+        Start  24: FSMTestFixture.RecoverySucceeds_AfterDwellTime_EmergencyToRateReduced
+ 24/113 Test  #24: FSMTestFixture.RecoverySucceeds_AfterDwellTime_EmergencyToRateReduced .........   Passed    0.01 sec
+        Start  25: FSMTestFixture.RecoveryStepsDownOneLevel_NotMultiple
+ 25/113 Test  #25: FSMTestFixture.RecoveryStepsDownOneLevel_NotMultiple ..........................   Passed    0.01 sec
+        Start  26: FSMTestFixture.FullRecoverySequence_TotalDwellTime_85Seconds
+ 26/113 Test  #26: FSMTestFixture.FullRecoverySequence_TotalDwellTime_85Seconds ..................   Passed    0.01 sec
+        Start  27: FSMTestFixture.EventEmitted_ForEveryTransition
+ 27/113 Test  #27: FSMTestFixture.EventEmitted_ForEveryTransition ................................   Passed    0.01 sec
+        Start  28: FSMTestFixture.NoEvent_WhenNoTransition
+ 28/113 Test  #28: FSMTestFixture.NoEvent_WhenNoTransition .......................................   Passed    0.00 sec
+        Start  29: FSMTestFixture.ExactlyAtTSafe_NoRecovery
+ 29/113 Test  #29: FSMTestFixture.ExactlyAtTSafe_NoRecovery ......................................   Passed    0.01 sec
+        Start  30: FSMTestFixture.JustBelowTSafe_RecoveryAllowed
+ 30/113 Test  #30: FSMTestFixture.JustBelowTSafe_RecoveryAllowed .................................   Passed    0.01 sec
+        Start  31: FSMTestFixture.ExactlyAtTWarn_Escalation
+ 31/113 Test  #31: FSMTestFixture.ExactlyAtTWarn_Escalation ......................................   Passed    0.01 sec
+        Start  32: FSMTestFixture.JustBelowTWarn_NoEscalation
+ 32/113 Test  #32: FSMTestFixture.JustBelowTWarn_NoEscalation ....................................   Passed    0.01 sec
+        Start  33: SafetyTestFixture.ForcesShutdown_At85C_EvenWithNoFSM
+ 33/113 Test  #33: SafetyTestFixture.ForcesShutdown_At85C_EvenWithNoFSM ..........................   Passed    0.21 sec
+        Start  34: SafetyTestFixture.DoesNotShutdown_Below85C
+ 34/113 Test  #34: SafetyTestFixture.DoesNotShutdown_Below85C ....................................   Passed    0.21 sec
+        Start  35: SafetyTestFixture.ForcesShutdown_WithNullFSM_NullPolicyEngine
+ 35/113 Test  #35: SafetyTestFixture.ForcesShutdown_WithNullFSM_NullPolicyEngine .................   Passed    0.21 sec
+        Start  36: SafetyTestFixture.ForcesShutdown_WithNullBus
+ 36/113 Test  #36: SafetyTestFixture.ForcesShutdown_WithNullBus ..................................   Passed    0.21 sec
+        Start  37: SafetyTestFixture.ExitCode100_IsCorrectValue
+ 37/113 Test  #37: SafetyTestFixture.ExitCode100_IsCorrectValue ..................................   Passed    0.01 sec
+        Start  38: SafetyTestFixture.WritesLastExitCodeFileOnShutdown
+ 38/113 Test  #38: SafetyTestFixture.WritesLastExitCodeFileOnShutdown ............................   Passed    0.21 sec
+        Start  39: SafetyTestFixture.UsesUniversalSensorProviderDiscovery
+ 39/113 Test  #39: SafetyTestFixture.UsesUniversalSensorProviderDiscovery ........................   Passed    0.02 sec
+        Start  40: SafetyTestFixture.ZeroSensorEnvironment_NoShutdown
+ 40/113 Test  #40: SafetyTestFixture.ZeroSensorEnvironment_NoShutdown ............................   Passed    0.21 sec
+        Start  41: SafetyTestFixture.DiscoveredSensorReadFailure_TriggersShutdown
+ 41/113 Test  #41: SafetyTestFixture.DiscoveredSensorReadFailure_TriggersShutdown ................   Passed    2.21 sec
+        Start  42: SafetyTestFixture.NormalSensorReading_NoShutdown
+ 42/113 Test  #42: SafetyTestFixture.NormalSensorReading_NoShutdown ..............................   Passed    0.21 sec
+        Start  43: SafetyTestFixture.JThreadCleanShutdown
+ 43/113 Test  #43: SafetyTestFixture.JThreadCleanShutdown ........................................   Passed    0.11 sec
+        Start  44: ContractParserTest.ParsesValidContract
+ 44/113 Test  #44: ContractParserTest.ParsesValidContract ........................................   Passed    0.01 sec
+        Start  45: ContractParserTest.RejectsMissingFile
+ 45/113 Test  #45: ContractParserTest.RejectsMissingFile .........................................   Passed    0.00 sec
+        Start  46: ContractParserTest.RejectsMissingMission
+ 46/113 Test  #46: ContractParserTest.RejectsMissingMission ......................................   Passed    0.00 sec
+        Start  47: ContractParserTest.RejectsEmptyModels
+ 47/113 Test  #47: ContractParserTest.RejectsEmptyModels .........................................   Passed    0.00 sec
+        Start  48: ContractParserTest.RejectsMissingModelPath
+ 48/113 Test  #48: ContractParserTest.RejectsMissingModelPath ....................................   Passed    0.01 sec
+        Start  49: ContractParserTest.RejectsInvertedThresholds
+ 49/113 Test  #49: ContractParserTest.RejectsInvertedThresholds ..................................   Passed    0.01 sec
+        Start  50: ContractParserTest.RejectsMaxTempAboveTHard
+ 50/113 Test  #50: ContractParserTest.RejectsMaxTempAboveTHard ...................................   Passed    0.01 sec
+        Start  51: ContractParserTest.Accepts1DInputShape
+ 51/113 Test  #51: ContractParserTest.Accepts1DInputShape ........................................   Passed    0.01 sec
+        Start  52: ContractParserTest.Accepts4DInputShape
+ 52/113 Test  #52: ContractParserTest.Accepts4DInputShape ........................................   Passed    0.01 sec
+        Start  53: ContractParserTest.RejectsEmptyInputShape
+ 53/113 Test  #53: ContractParserTest.RejectsEmptyInputShape .....................................   Passed    0.01 sec
+        Start  54: ContractParserTest.RejectsNonPositiveDimension
+ 54/113 Test  #54: ContractParserTest.RejectsNonPositiveDimension ................................   Passed    0.01 sec
+        Start  55: CalibrationTest.CalibratesModelsAndProducesProfiles
+ 55/113 Test  #55: CalibrationTest.CalibratesModelsAndProducesProfiles ...........................   Passed    0.01 sec
+        Start  56: CalibrationTest.ValidatesAgainstContract
+ 56/113 Test  #56: CalibrationTest.ValidatesAgainstContract ......................................   Passed    0.01 sec
+        Start  57: CalibrationTest.PersistsToSQLite
+ 57/113 Test  #57: CalibrationTest.PersistsToSQLite ..............................................   Passed    0.02 sec
+        Start  58: CalibrationTest.RefuseStartPolicyPublishesFatalError
+ 58/113 Test  #58: CalibrationTest.RefuseStartPolicyPublishesFatalError ..........................   Passed    0.01 sec
+        Start  59: CalibrationTest.RCFitProducesReasonableParams
+ 59/113 Test  #59: CalibrationTest.RCFitProducesReasonableParams .................................   Passed    0.02 sec
+        Start  60: InferenceManagerTest.InitializesAndPreloadsModels
+ 60/113 Test  #60: InferenceManagerTest.InitializesAndPreloadsModels .............................   Passed    0.01 sec
+        Start  61: InferenceManagerTest.O1ContextSwitchingIsFast
+ 61/113 Test  #61: InferenceManagerTest.O1ContextSwitchingIsFast .................................   Passed    0.13 sec
+        Start  62: InferenceManagerTest.RoutesInferenceToActiveModel
+ 62/113 Test  #62: InferenceManagerTest.RoutesInferenceToActiveModel .............................   Passed    0.01 sec
+        Start  63: LlamaEngineTest.CapabilityDiscovery
+ 63/113 Test  #63: LlamaEngineTest.CapabilityDiscovery ...........................................   Passed    0.00 sec
+        Start  64: LlamaEngineTest.AsyncSubmitWaitAndStreaming
+ 64/113 Test  #64: LlamaEngineTest.AsyncSubmitWaitAndStreaming ...................................   Passed    0.05 sec
+        Start  65: LlamaEngineTest.CancellationHandling
+ 65/113 Test  #65: LlamaEngineTest.CancellationHandling ..........................................   Passed    0.00 sec
+        Start  66: LlamaEngineTest.ConcurrentRequests
+ 66/113 Test  #66: LlamaEngineTest.ConcurrentRequests ............................................   Passed    0.26 sec
+        Start  67: ONNXEngineTest.LoadsRealModelAndExecutesInference
+ 67/113 Test  #67: ONNXEngineTest.LoadsRealModelAndExecutesInference .............................   Passed    0.02 sec
+        Start  68: PolicyEngineTest.NominalExecution
+ 68/113 Test  #68: PolicyEngineTest.NominalExecution .............................................   Passed    0.01 sec
+        Start  69: PolicyEngineTest.AccurateModelSharpRiseNotSuppressed
+ 69/113 Test  #69: PolicyEngineTest.AccurateModelSharpRiseNotSuppressed ..........................   Passed    0.01 sec
+        Start  70: PolicyEngineTest.InaccurateModelTriggersFallbackAndRecalibrationFlag
+ 70/113 Test  #70: PolicyEngineTest.InaccurateModelTriggersFallbackAndRecalibrationFlag ..........   Passed    0.01 sec
+        Start  71: PolicyEngineTest.HardCeilingExceededTriggersFallbackAndRecalibrationFlag
+ 71/113 Test  #71: PolicyEngineTest.HardCeilingExceededTriggersFallbackAndRecalibrationFlag ......   Passed    0.01 sec
+        Start  72: PolicyEngineTest.TickDrivenPendingPredictionsQueueAndRollingError
+ 72/113 Test  #72: PolicyEngineTest.TickDrivenPendingPredictionsQueueAndRollingError .............   Passed    0.01 sec
+        Start  73: PolicyEngineTest.HardThermalViolation
+ 73/113 Test  #73: PolicyEngineTest.HardThermalViolation .........................................   Passed    0.01 sec
+        Start  74: PolicyEngineTest.RateReducedAndEmergency
+ 74/113 Test  #74: PolicyEngineTest.RateReducedAndEmergency ......................................   Passed    0.01 sec
+        Start  75: PolicyEngineTest.EmergencyFPSFormulaParameterized
+ 75/113 Test  #75: PolicyEngineTest.EmergencyFPSFormulaParameterized .............................   Passed    0.01 sec
+        Start  76: TelemetryTest.NormalSnapshot
+ 76/113 Test  #76: TelemetryTest.NormalSnapshot ..................................................   Passed    0.41 sec
+        Start  77: TelemetryTest.MissingTemperature
+ 77/113 Test  #77: TelemetryTest.MissingTemperature ..............................................   Passed    0.41 sec
+        Start  78: TelemetryTest.MissingPower
+ 78/113 Test  #78: TelemetryTest.MissingPower ....................................................   Passed    0.41 sec
+        Start  79: TelemetryTest.ThrottleDetection
+ 79/113 Test  #79: TelemetryTest.ThrottleDetection ...............................................   Passed    0.41 sec
+        Start  80: TelemetryTest.CleanStopStartBehavior
+ 80/113 Test  #80: TelemetryTest.CleanStopStartBehavior ..........................................   Passed    0.81 sec
+        Start  81: SensorDiscoveryTest.NonRPiThermalZoneLayout
+ 81/113 Test  #81: SensorDiscoveryTest.NonRPiThermalZoneLayout ...................................   Passed    0.02 sec
+        Start  82: SensorDiscoveryTest.HwmonOnlySystem
+ 82/113 Test  #82: SensorDiscoveryTest.HwmonOnlySystem ...........................................   Passed    0.01 sec
+        Start  83: SensorDiscoveryTest.ZeroSensors
+ 83/113 Test  #83: SensorDiscoveryTest.ZeroSensors ...............................................   Passed    0.01 sec
+        Start  84: SensorDiscoveryTest.FallbackToHighestReading
+ 84/113 Test  #84: SensorDiscoveryTest.FallbackToHighestReading ..................................   Passed    0.01 sec
+        Start  85: WALTest.ActionRegistryExecution
+ 85/113 Test  #85: WALTest.ActionRegistryExecution ...............................................   Passed    0.00 sec
+        Start  86: WALTest.SyntheticFSMExecution
+ 86/113 Test  #86: WALTest.SyntheticFSMExecution .................................................   Passed    0.01 sec
+        Start  87: WALTest.CVPluginActionPayloads
+ 87/113 Test  #87: WALTest.CVPluginActionPayloads ................................................   Passed    0.01 sec
+        Start  88: PluginManagerTest.InvalidDirectory
+ 88/113 Test  #88: PluginManagerTest.InvalidDirectory ............................................   Passed    0.01 sec
+        Start  89: PluginManagerTest.LoadValidDummyPlugin
+ 89/113 Test  #89: PluginManagerTest.LoadValidDummyPlugin ........................................   Passed    0.01 sec
+        Start  90: PluginManagerTest.HandleMissingSymbols
+ 90/113 Test  #90: PluginManagerTest.HandleMissingSymbols ........................................   Passed    0.01 sec
+        Start  91: PluginManagerTest.HandleAPIMismatch
+ 91/113 Test  #91: PluginManagerTest.HandleAPIMismatch ...........................................   Passed    0.01 sec
+        Start  92: PluginManagerTest.HandleABIMismatch
+ 92/113 Test  #92: PluginManagerTest.HandleABIMismatch ...........................................   Passed    0.01 sec
+        Start  93: PluginManagerTest.HandleDuplicateUUID
+ 93/113 Test  #93: PluginManagerTest.HandleDuplicateUUID .........................................   Passed    0.01 sec
+        Start  94: PluginManagerTest.SurviveAllFailures
+ 94/113 Test  #94: PluginManagerTest.SurviveAllFailures ..........................................   Passed    0.01 sec
+        Start  95: NonCVValidationTest.ContractParserLoadsNon3DInputShapeForTimeSeriesWorkload
+ 95/113 Test  #95: NonCVValidationTest.ContractParserLoadsNon3DInputShapeForTimeSeriesWorkload ...   Passed    0.02 sec
+        Start  96: NonCVValidationTest.PolicyEngineAndFSMProcessCustomTelemetryKeys
+ 96/113 Test  #96: NonCVValidationTest.PolicyEngineAndFSMProcessCustomTelemetryKeys ..............   Passed    0.01 sec
+        Start  97: NonCVValidationTest.PluginManagerLoadsAndActivatesNonCVPlugin
+ 97/113 Test  #97: NonCVValidationTest.PluginManagerLoadsAndActivatesNonCVPlugin .................   Passed    0.01 sec
+        Start  98: NonCVValidationTest.InferenceManagerProvidesGenericModelSpec
+ 98/113 Test  #98: NonCVValidationTest.InferenceManagerProvidesGenericModelSpec ..................   Passed    0.01 sec
+        Start  99: IntegrationRuntimeLoopTest.ContinuousInferenceLoopExecutesAndAdapts
+ 99/113 Test  #99: IntegrationRuntimeLoopTest.ContinuousInferenceLoopExecutesAndAdapts ...........   Passed    4.98 sec
+        Start 100: SyntheticPluginFSMTest.MissionFSMWalksNonCVGraphByCustomMetric
+100/113 Test #100: SyntheticPluginFSMTest.MissionFSMWalksNonCVGraphByCustomMetric ................   Passed    0.01 sec
+        Start 101: WhisperEngineTest.CapabilityDiscovery
+101/113 Test #101: WhisperEngineTest.CapabilityDiscovery .........................................   Passed    0.00 sec
+        Start 102: WhisperEngineTest.RealAudioInferenceAndTranscription
+102/113 Test #102: WhisperEngineTest.RealAudioInferenceAndTranscription ..........................   Passed    0.05 sec
+        Start 103: ASRPluginTest.ManifestAndMetrics
+103/113 Test #103: ASRPluginTest.ManifestAndMetrics ..............................................   Passed    0.01 sec
+        Start 104: TTSEngineTest.SynthesizesAudioFromTextFixture
+104/113 Test #104: TTSEngineTest.SynthesizesAudioFromTextFixture .................................   Passed    0.02 sec
+        Start 105: TTSPluginTest.ManifestAndMetrics
+105/113 Test #105: TTSPluginTest.ManifestAndMetrics ..............................................   Passed    0.01 sec
+        Start 106: NLPEngineTest.RunsBERTInferenceAndClassificationLogits
+106/113 Test #106: NLPEngineTest.RunsBERTInferenceAndClassificationLogits ........................   Passed    0.02 sec
+        Start 107: NLPPluginTest.ManifestAndMetrics
+107/113 Test #107: NLPPluginTest.ManifestAndMetrics ..............................................   Passed    0.01 sec
+        Start 108: TimeSeriesEngineTest.ForecastsSequentialData
+108/113 Test #108: TimeSeriesEngineTest.ForecastsSequentialData ..................................   Passed    0.02 sec
+        Start 109: TimeSeriesPluginTest.ManifestAndMetrics
+109/113 Test #109: TimeSeriesPluginTest.ManifestAndMetrics .......................................   Passed    0.01 sec
+        Start 110: AnomalyEngineTest.DetectsAnomaliesInFeatureVector
+110/113 Test #110: AnomalyEngineTest.DetectsAnomaliesInFeatureVector .............................   Passed    0.02 sec
+        Start 111: AnomalyPluginTest.ManifestAndMetrics
+111/113 Test #111: AnomalyPluginTest.ManifestAndMetrics ..........................................   Passed    0.01 sec
+        Start 112: CGroupManagerTest.CreatesAndSetsCGroupLimits
+112/113 Test #112: CGroupManagerTest.CreatesAndSetsCGroupLimits ..................................   Passed    0.00 sec
+        Start 113: ResourceArbiterTest.MultiWorkloadArbitrationAndPriorityThrottling
+113/113 Test #113: ResourceArbiterTest.MultiWorkloadArbitrationAndPriorityThrottling .............   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 113
+
+Total Test time (real) =  12.46 sec

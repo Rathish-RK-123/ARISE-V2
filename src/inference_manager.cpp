@@ -20,6 +20,9 @@ Result<void> InferenceManager::initialize(const QoSContract& contract) {
 
     logger_->log(LogLevel::info, "InferenceManager", "Preloading " + std::to_string(contract.models.size()) + " models");
 
+    preloaded_models_.clear();
+    model_specs_.clear();
+
     for (const auto& model_spec : contract.models) {
         auto res = engine_->load_model(model_spec.id, model_spec.path);
         if (!res) {
@@ -27,6 +30,7 @@ Result<void> InferenceManager::initialize(const QoSContract& contract) {
         }
         
         preloaded_models_[model_spec.id] = std::move(res.value());
+        model_specs_[model_spec.id] = model_spec;
         logger_->log(LogLevel::info, "InferenceManager", "Successfully preloaded model: " + model_spec.id);
     }
 
@@ -94,6 +98,15 @@ std::string InferenceManager::get_active_model_id() const {
         return handle->get_id();
     }
     return "";
+}
+
+std::optional<ModelSpec> InferenceManager::get_model_spec(const std::string& model_id) const {
+    std::lock_guard<std::mutex> lock(switch_mutex_);
+    auto it = model_specs_.find(model_id);
+    if (it != model_specs_.end()) {
+        return it->second;
+    }
+    return std::nullopt;
 }
 
 } // namespace backend

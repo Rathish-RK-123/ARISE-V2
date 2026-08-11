@@ -43,7 +43,7 @@ public:
     double read_temperature_sysfs() const;
 
 private:
-    void monitor_loop();
+    void monitor_loop(std::stop_token stoken);
 
     std::shared_ptr<EventBus<DaemonEvent>> daemon_bus_;
     std::shared_ptr<Logger> logger_;
@@ -52,8 +52,7 @@ private:
     ShutdownFn shutdown_fn_;
 
     mutable bool logged_no_sensor_{false};
-    std::atomic<bool> running_{false};
-    std::thread monitor_thread_;
+    std::jthread monitor_thread_;
 };
 
 } // namespace arise

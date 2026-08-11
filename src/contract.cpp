@@ -131,6 +131,12 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
         ModelSpec model;
         model.id = get_field<std::string>(mn, "id", ctx);
         model.path = get_field<std::string>(mn, "path", ctx);
+        if (!std::filesystem::exists(model.path) && std::filesystem::path(model.path).is_relative()) {
+            auto parent = std::filesystem::path(yaml_path).parent_path();
+            if (!parent.empty() && std::filesystem::exists(parent / model.path)) {
+                model.path = (parent / model.path).string();
+            }
+        }
         model.backend = get_field_or<std::string>(mn, "backend", "tflite");
         model.quality_score = get_field<double>(mn, "quality_score", ctx);
 

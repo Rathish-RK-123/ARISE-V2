@@ -34,7 +34,7 @@ void MissionFSM::update_telemetry(const wal::TelemetrySnapshot& snap) {
     // Evaluate Escalations first
     for (const auto& esc : node.escalations) {
         if (esc.escalation_condition && esc.escalation_condition(snap)) {
-            transition_to(esc.target_state, snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0);
+            transition_to(esc.target_state, snap);
             return; // Only take highest priority valid transition
         }
     }
@@ -46,29 +46,43 @@ void MissionFSM::update_telemetry(const wal::TelemetrySnapshot& snap) {
     for (const auto& rec : node.recoveries) {
         if (rec.recovery_condition && rec.recovery_condition(snap)) {
             if (elapsed >= rec.dwell_time_s) {
-                transition_to(rec.target_state, snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0);
+                transition_to(rec.target_state, snap);
                 return;
             }
         }
     }
 }
 
-void MissionFSM::transition_to(const std::string& new_state, double temp) {
+void MissionFSM::transition_to(const std::string& new_state, const wal::TelemetrySnapshot& snap) {
     FSMState old_state = current_state_;
     current_state_ = FSMState(new_state);
     last_transition_time_ = clock_();
 
+    std::string detail;
+    if (snap.count("temp_cpu")) {
+        detail = " (Temp: " + std::to_string(snap.at("temp_cpu")) + "C)";
+    } else if (!snap.empty()) {
+        detail = " (";
+        bool first = true;
+        for (const auto& [k, v] : snap) {
+            if (!first) detail += ", ";
+            detail += k + ": " + std::to_string(v);
+            first = false;
+        }
+        detail += ")";
+    }
+
     logger_->log(LogLevel::warning, "MissionFSM",
                  std::string("Transition: ") + old_state.val +
-                 " -> " + new_state +
-                 " (Temp: " + std::to_string(temp) + "C)");
+                 " -> " + new_state + detail);
 
+    double temp_val = snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0;
     if (event_bus_) {
         event_bus_->publish(FSMEvent{
             FSMEvent::Type::StateChanged,
             old_state,
             current_state_,
-            temp});
+            temp_val});
     }
 }
 

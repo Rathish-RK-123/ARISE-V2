@@ -1,0 +1,239 @@
+./build/_deps/yaml-cpp-src/src/parser.cpp:93:  // TODO: warning on major == 1, minor > 2?
+./build/_deps/yaml-cpp-src/src/tag.cpp:43:      // TODO:
+./build/_deps/yaml-cpp-src/src/emitterutils.cpp:202:  // TODO: check for non-printable characters?
+./build/_deps/yaml-cpp-src/src/emitterutils.cpp:215:  // TODO: check for non-printable characters?
+./build/_deps/yaml-cpp-src/src/emitter.cpp:316:      // TODO: if we were writing null, and
+./build/_deps/yaml-cpp-src/src/emitterstate.cpp:139:  // TODO: Create move constructors for settings types to simplify transfer
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:240:// TODO: 2.19 - 2.22 schema tags
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:395:// TODO: 5.1 - 5.2 BOM
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:428:              "value");  // TODO: assert tag
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:446:// TODO: 5.9 directive
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:447:// TODO: 5.10 reserved indicator
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:679:  // TODO: check tags (but we probably will say these are valid, I think)
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:680:  FAIL() << "not implemented yet";
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:698:// TODO: should we reject this one (since !h! is not declared)?
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:701:  FAIL() << "not implemented yet";
+./build/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:707:  EXPECT_EQ("12", doc[0].as<std::string>());  // TODO: check tags. How?
+./build/_deps/yaml-cpp-src/test/integration/handler_test.cpp:5:#include "gmock/gmock.h"
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:5:#include "gmock/gmock.h"
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:639:// TODO: 5.1 - 5.2 BOM
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:720:// TODO: 5.9 directive
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:721:// TODO: 5.10 reserved indicator
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1002:// TODO: Implement
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1005:  FAIL() << "not implemented yet";
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1025:// TODO: should we reject this one (since !h! is not declared)?
+./build/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1028:  FAIL() << "not implemented yet";
+./build/_deps/yaml-cpp-src/test/integration/gen_emitter_test.cpp:3:#include "gmock/gmock.h"
+./build/_deps/yaml-cpp-src/test/integration/emitter_test.cpp:1276:// TODO: Fix this test.
+./build/_deps/yaml-cpp-src/test/node/node_test.cpp:9:#include "gmock/gmock.h"
+./build/_deps/yaml-cpp-src/test/parser_test.cpp:4:#include "mock_event_handler.h"
+./src/fsm_cascade_demo.cpp:5:#include "../tests/mock_cv_graph.hpp"
+./src/fsm_cascade_demo.cpp:20:    // Build synthetic QoS contract
+./src/fsm_cascade_demo.cpp:35:    wal::StateGraph graph = tests::get_mock_cv_graph();
+./src/main.cpp:8:// Removed hardcoded ONNX engine include
+./src/main.cpp:121:        // Use plugin to create backend engine (backend name is hardcoded in contract parsing for now, or just default to ONNX)
+./src/main.cpp:174:                std::vector<float> synthetic_buffer;
+./src/main.cpp:176:                    synthetic_buffer.resize(num_elements, 0.5f);
+./src/main.cpp:179:                auto& active_buffer = frame_res ? frame_res.value() : synthetic_buffer;
+./src/wal/plugin_manager.cpp:444:    // It's safer to pass a dummy shared_ptr or require enable_shared_from_this. Let's just use raw pointers for now 
+./src/sensors/sensor_provider.cpp:137:    // Basic RAPL or fallback reading (stubbed)
+./src/onnx_engine.cpp:275:            // Fallback synthetic execution when compiled without ONNX runtime binary dependencies
+./src/action_executor.cpp:109:            std::vector<float> synthetic_buffer;
+./src/action_executor.cpp:111:                synthetic_buffer.resize(num_elements, 0.5f);
+./src/action_executor.cpp:113:            auto& active_buffer = frame_res ? frame_res.value() : synthetic_buffer;
+./src/safety.cpp:92:            return; // In case shutdown_fn_ doesn't actually exit (test mock)
+./build-tsan/_deps/yaml-cpp-src/src/parser.cpp:93:  // TODO: warning on major == 1, minor > 2?
+./build-tsan/_deps/yaml-cpp-src/src/tag.cpp:43:      // TODO:
+./build-tsan/_deps/yaml-cpp-src/src/emitterutils.cpp:202:  // TODO: check for non-printable characters?
+./build-tsan/_deps/yaml-cpp-src/src/emitterutils.cpp:215:  // TODO: check for non-printable characters?
+./build-tsan/_deps/yaml-cpp-src/src/emitter.cpp:316:      // TODO: if we were writing null, and
+./build-tsan/_deps/yaml-cpp-src/src/emitterstate.cpp:139:  // TODO: Create move constructors for settings types to simplify transfer
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:240:// TODO: 2.19 - 2.22 schema tags
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:395:// TODO: 5.1 - 5.2 BOM
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:428:              "value");  // TODO: assert tag
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:446:// TODO: 5.9 directive
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:447:// TODO: 5.10 reserved indicator
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:679:  // TODO: check tags (but we probably will say these are valid, I think)
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:680:  FAIL() << "not implemented yet";
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:698:// TODO: should we reject this one (since !h! is not declared)?
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:701:  FAIL() << "not implemented yet";
+./build-tsan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:707:  EXPECT_EQ("12", doc[0].as<std::string>());  // TODO: check tags. How?
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_test.cpp:5:#include "gmock/gmock.h"
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:5:#include "gmock/gmock.h"
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:639:// TODO: 5.1 - 5.2 BOM
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:720:// TODO: 5.9 directive
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:721:// TODO: 5.10 reserved indicator
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1002:// TODO: Implement
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1005:  FAIL() << "not implemented yet";
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1025:// TODO: should we reject this one (since !h! is not declared)?
+./build-tsan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1028:  FAIL() << "not implemented yet";
+./build-tsan/_deps/yaml-cpp-src/test/integration/gen_emitter_test.cpp:3:#include "gmock/gmock.h"
+./build-tsan/_deps/yaml-cpp-src/test/integration/emitter_test.cpp:1276:// TODO: Fix this test.
+./build-tsan/_deps/yaml-cpp-src/test/node/node_test.cpp:9:#include "gmock/gmock.h"
+./build-tsan/_deps/yaml-cpp-src/test/parser_test.cpp:4:#include "mock_event_handler.h"
+./include/arise/safety.hpp:14:// Callback type for reading temperature. Defaults to sysfs; tests inject fakes.
+./include/arise/adapters/cv_adapter.hpp:39:        sample.data.resize(640 * 640 * 3, 128); // dummy image
+./include/arise/arbiter/cgroup_manager.hpp:21:                    root_path_ = "/tmp/cgroup_mock/arise";
+./include/arise/arbiter/cgroup_manager.hpp:26:            root_path_ = "/tmp/cgroup_mock/arise";
+./include/arise/calibration.hpp:42:// Production: real inference engine + sensors. Tests: mocks.
+./build-asan/_deps/yaml-cpp-src/src/parser.cpp:93:  // TODO: warning on major == 1, minor > 2?
+./build-asan/_deps/yaml-cpp-src/src/tag.cpp:43:      // TODO:
+./build-asan/_deps/yaml-cpp-src/src/emitterutils.cpp:202:  // TODO: check for non-printable characters?
+./build-asan/_deps/yaml-cpp-src/src/emitterutils.cpp:215:  // TODO: check for non-printable characters?
+./build-asan/_deps/yaml-cpp-src/src/emitter.cpp:316:      // TODO: if we were writing null, and
+./build-asan/_deps/yaml-cpp-src/src/emitterstate.cpp:139:  // TODO: Create move constructors for settings types to simplify transfer
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:240:// TODO: 2.19 - 2.22 schema tags
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:395:// TODO: 5.1 - 5.2 BOM
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:428:              "value");  // TODO: assert tag
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:446:// TODO: 5.9 directive
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:447:// TODO: 5.10 reserved indicator
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:679:  // TODO: check tags (but we probably will say these are valid, I think)
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:680:  FAIL() << "not implemented yet";
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:698:// TODO: should we reject this one (since !h! is not declared)?
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:701:  FAIL() << "not implemented yet";
+./build-asan/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:707:  EXPECT_EQ("12", doc[0].as<std::string>());  // TODO: check tags. How?
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_test.cpp:5:#include "gmock/gmock.h"
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:5:#include "gmock/gmock.h"
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:639:// TODO: 5.1 - 5.2 BOM
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:720:// TODO: 5.9 directive
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:721:// TODO: 5.10 reserved indicator
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1002:// TODO: Implement
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1005:  FAIL() << "not implemented yet";
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1025:// TODO: should we reject this one (since !h! is not declared)?
+./build-asan/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1028:  FAIL() << "not implemented yet";
+./build-asan/_deps/yaml-cpp-src/test/integration/gen_emitter_test.cpp:3:#include "gmock/gmock.h"
+./build-asan/_deps/yaml-cpp-src/test/integration/emitter_test.cpp:1276:// TODO: Fix this test.
+./build-asan/_deps/yaml-cpp-src/test/node/node_test.cpp:9:#include "gmock/gmock.h"
+./build-asan/_deps/yaml-cpp-src/test/parser_test.cpp:4:#include "mock_event_handler.h"
+./build-onnx/_deps/yaml-cpp-src/src/parser.cpp:93:  // TODO: warning on major == 1, minor > 2?
+./build-onnx/_deps/yaml-cpp-src/src/tag.cpp:43:      // TODO:
+./build-onnx/_deps/yaml-cpp-src/src/emitterutils.cpp:202:  // TODO: check for non-printable characters?
+./build-onnx/_deps/yaml-cpp-src/src/emitterutils.cpp:215:  // TODO: check for non-printable characters?
+./build-onnx/_deps/yaml-cpp-src/src/emitter.cpp:316:      // TODO: if we were writing null, and
+./build-onnx/_deps/yaml-cpp-src/src/emitterstate.cpp:139:  // TODO: Create move constructors for settings types to simplify transfer
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:240:// TODO: 2.19 - 2.22 schema tags
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:395:// TODO: 5.1 - 5.2 BOM
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:428:              "value");  // TODO: assert tag
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:446:// TODO: 5.9 directive
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:447:// TODO: 5.10 reserved indicator
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:679:  // TODO: check tags (but we probably will say these are valid, I think)
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:680:  FAIL() << "not implemented yet";
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:698:// TODO: should we reject this one (since !h! is not declared)?
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:701:  FAIL() << "not implemented yet";
+./build-onnx/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:707:  EXPECT_EQ("12", doc[0].as<std::string>());  // TODO: check tags. How?
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_test.cpp:5:#include "gmock/gmock.h"
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:5:#include "gmock/gmock.h"
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:639:// TODO: 5.1 - 5.2 BOM
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:720:// TODO: 5.9 directive
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:721:// TODO: 5.10 reserved indicator
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1002:// TODO: Implement
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1005:  FAIL() << "not implemented yet";
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1025:// TODO: should we reject this one (since !h! is not declared)?
+./build-onnx/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1028:  FAIL() << "not implemented yet";
+./build-onnx/_deps/yaml-cpp-src/test/integration/gen_emitter_test.cpp:3:#include "gmock/gmock.h"
+./build-onnx/_deps/yaml-cpp-src/test/integration/emitter_test.cpp:1276:// TODO: Fix this test.
+./build-onnx/_deps/yaml-cpp-src/test/node/node_test.cpp:9:#include "gmock/gmock.h"
+./build-onnx/_deps/yaml-cpp-src/test/parser_test.cpp:4:#include "mock_event_handler.h"
+./build-arm64/_deps/yaml-cpp-src/src/parser.cpp:93:  // TODO: warning on major == 1, minor > 2?
+./build-arm64/_deps/yaml-cpp-src/src/tag.cpp:43:      // TODO:
+./build-arm64/_deps/yaml-cpp-src/src/emitterutils.cpp:202:  // TODO: check for non-printable characters?
+./build-arm64/_deps/yaml-cpp-src/src/emitterutils.cpp:215:  // TODO: check for non-printable characters?
+./build-arm64/_deps/yaml-cpp-src/src/emitter.cpp:316:      // TODO: if we were writing null, and
+./build-arm64/_deps/yaml-cpp-src/src/emitterstate.cpp:139:  // TODO: Create move constructors for settings types to simplify transfer
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:240:// TODO: 2.19 - 2.22 schema tags
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:395:// TODO: 5.1 - 5.2 BOM
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:428:              "value");  // TODO: assert tag
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:446:// TODO: 5.9 directive
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:447:// TODO: 5.10 reserved indicator
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:679:  // TODO: check tags (but we probably will say these are valid, I think)
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:680:  FAIL() << "not implemented yet";
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:698:// TODO: should we reject this one (since !h! is not declared)?
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:701:  FAIL() << "not implemented yet";
+./build-arm64/_deps/yaml-cpp-src/test/integration/node_spec_test.cpp:707:  EXPECT_EQ("12", doc[0].as<std::string>());  // TODO: check tags. How?
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_test.cpp:5:#include "gmock/gmock.h"
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:5:#include "gmock/gmock.h"
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:639:// TODO: 5.1 - 5.2 BOM
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:720:// TODO: 5.9 directive
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:721:// TODO: 5.10 reserved indicator
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1002:// TODO: Implement
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1005:  FAIL() << "not implemented yet";
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1025:// TODO: should we reject this one (since !h! is not declared)?
+./build-arm64/_deps/yaml-cpp-src/test/integration/handler_spec_test.cpp:1028:  FAIL() << "not implemented yet";
+./build-arm64/_deps/yaml-cpp-src/test/integration/gen_emitter_test.cpp:3:#include "gmock/gmock.h"
+./build-arm64/_deps/yaml-cpp-src/test/integration/emitter_test.cpp:1276:// TODO: Fix this test.
+./build-arm64/_deps/yaml-cpp-src/test/node/node_test.cpp:9:#include "gmock/gmock.h"
+./build-arm64/_deps/yaml-cpp-src/test/parser_test.cpp:4:#include "mock_event_handler.h"
+./tests/wal_test.cpp:21:    std::string plugin_name() const override { return "synthetic"; }
+./tests/backend_test.cpp:10:#include <gmock/gmock.h>
+./tests/backend_test.cpp:49:        mock_engine_ = std::make_shared<NiceMock<MockBackendEngine>>();
+./tests/backend_test.cpp:50:        manager_ = std::make_unique<InferenceManager>(mock_engine_, logger_);
+./tests/backend_test.cpp:52:        // Setup a dummy contract
+./tests/backend_test.cpp:62:    std::shared_ptr<NiceMock<MockBackendEngine>> mock_engine_;
+./tests/backend_test.cpp:68:    EXPECT_CALL(*mock_engine_, load_model("heavy", "heavy.tflite"))
+./tests/backend_test.cpp:74:    EXPECT_CALL(*mock_engine_, load_model("light", "light.tflite"))
+./tests/backend_test.cpp:86:    ON_CALL(*mock_engine_, load_model(_, _))
+./tests/backend_test.cpp:112:    ON_CALL(*mock_engine_, load_model(_, _))
+./tests/backend_test.cpp:121:    EXPECT_CALL(*mock_engine_, submit(_))
+./tests/backend_test.cpp:127:    InferenceResult mock_res;
+./tests/backend_test.cpp:128:    mock_res.request_id = 42ULL;
+./tests/backend_test.cpp:129:    mock_res.status = InferenceStatus::Completed;
+./tests/backend_test.cpp:130:    EXPECT_CALL(*mock_engine_, wait(42ULL, _))
+./tests/backend_test.cpp:131:        .WillOnce(Return(mock_res));
+./tests/arbiter_test.cpp:8:    CGroupManager mgr("/tmp/cgroup_test_mock");
+./tests/arbiter_test.cpp:15:    auto cgroup_mgr = std::make_unique<CGroupManager>("/tmp/cgroup_test_mock");
+./tests/fsm_safety_test.cpp:3:#include "mock_cv_graph.hpp"
+./tests/fsm_safety_test.cpp:19:// Controllable fake clock for deterministic dwell-time testing
+./tests/fsm_safety_test.cpp:55:            arise::tests::get_mock_cv_graph());
+./tests/fsm_safety_test.cpp:514:    // Set up a mock sysfs directory with thermal_zone1 containing 86C
+./tests/integration_runtime_loop_test.cpp:110:    auto mock_sensor = std::make_unique<MockInjectableSensorProvider>();
+./tests/integration_runtime_loop_test.cpp:111:    auto* sensor_ptr = mock_sensor.get();
+./tests/integration_runtime_loop_test.cpp:113:    auto telemetry = std::make_shared<TelemetryEngine>(std::move(mock_sensor), logger_);
+./tests/non_cv_validation_test.cpp:54:    void create_dummy_file(const std::string& path) {
+./tests/non_cv_validation_test.cpp:57:        f << "dummy";
+./tests/non_cv_validation_test.cpp:66:    create_dummy_file("test_models/ts_heavy.onnx");
+./tests/non_cv_validation_test.cpp:67:    create_dummy_file("test_models/ts_light.onnx");
+./tests/non_cv_validation_test.cpp:199:    create_dummy_file("test_models/llm_heavy.onnx");
+./tests/non_cv_validation_test.cpp:216:      backend: mock
+./tests/sensor_discovery_test.cpp:12:        test_root_ = fs::temp_directory_path() / "arise_sensor_test_XXXXXX";
+./tests/contract_calibration_test.cpp:17:// Helper: write a YAML string to a temporary file and return the path
+./tests/contract_calibration_test.cpp:26:// Helper: create dummy model files
+./tests/contract_calibration_test.cpp:27:void create_dummy_model(const std::string& path) {
+./tests/contract_calibration_test.cpp:30:    f << "dummy_model_data";
+./tests/contract_calibration_test.cpp:90:        create_dummy_model("test_models/heavy.tflite");
+./tests/contract_calibration_test.cpp:91:        create_dummy_model("test_models/light.tflite");
+./tests/contract_calibration_test.cpp:380:// CalibrationModule Tests (with mock functions)
+./tests/contract_calibration_test.cpp:386:        create_dummy_model("test_models/heavy.tflite");
+./tests/contract_calibration_test.cpp:387:        create_dummy_model("test_models/light.tflite");
+./tests/contract_calibration_test.cpp:518:    // We'll just ensure the fit produces reasonable results with synthetic data
+./tests/contract_calibration_test.cpp:525:    // Just calibrate models (thermal will use defaults since test is synthetic)
+./tests/mock_cv_graph.hpp:7:inline wal::StateGraph get_mock_cv_graph() {
+./tests/plugin_manager_test.cpp:19:        copy_if_exists("dummy_plugin.so");
+./tests/telemetry_test.cpp:3:#include <gmock/gmock.h>
+./tests/telemetry_test.cpp:26:        auto mock = std::make_unique<NiceMock<MockSensorProvider>>();
+./tests/telemetry_test.cpp:27:        mock_provider_ = mock.get();
+./tests/telemetry_test.cpp:29:        ON_CALL(*mock_provider_, get_metadata()).WillByDefault(Return("MockProvider"));
+./tests/telemetry_test.cpp:31:        engine_ = std::make_unique<TelemetryEngine>(std::move(mock), logger_);
+./tests/telemetry_test.cpp:39:    MockSensorProvider* mock_provider_;
+./tests/telemetry_test.cpp:44:    EXPECT_CALL(*mock_provider_, read_temperature()).WillRepeatedly(Return(45.5));
+./tests/telemetry_test.cpp:45:    EXPECT_CALL(*mock_provider_, read_power()).WillRepeatedly(Return(5.2));
+./tests/telemetry_test.cpp:46:    EXPECT_CALL(*mock_provider_, read_cpu_freq()).WillRepeatedly(Return(1500.0));
+./tests/telemetry_test.cpp:47:    EXPECT_CALL(*mock_provider_, read_throttle_status()).WillRepeatedly(Return(false));
+./tests/telemetry_test.cpp:61:    EXPECT_CALL(*mock_provider_, read_temperature()).WillRepeatedly(Return(std::nullopt));
+./tests/telemetry_test.cpp:62:    EXPECT_CALL(*mock_provider_, read_power()).WillRepeatedly(Return(5.2));
+./tests/telemetry_test.cpp:63:    EXPECT_CALL(*mock_provider_, read_cpu_freq()).WillRepeatedly(Return(1500.0));
+./tests/telemetry_test.cpp:64:    EXPECT_CALL(*mock_provider_, read_throttle_status()).WillRepeatedly(Return(false));
+./tests/telemetry_test.cpp:76:    EXPECT_CALL(*mock_provider_, read_temperature()).WillRepeatedly(Return(45.5));
+./tests/telemetry_test.cpp:77:    EXPECT_CALL(*mock_provider_, read_power()).WillRepeatedly(Return(std::nullopt));
+./tests/telemetry_test.cpp:78:    EXPECT_CALL(*mock_provider_, read_cpu_freq()).WillRepeatedly(Return(1500.0));
+./tests/telemetry_test.cpp:79:    EXPECT_CALL(*mock_provider_, read_throttle_status()).WillRepeatedly(Return(false));
+./tests/telemetry_test.cpp:91:    EXPECT_CALL(*mock_provider_, read_temperature()).WillRepeatedly(Return(80.0));
+./tests/telemetry_test.cpp:92:    EXPECT_CALL(*mock_provider_, read_power()).WillRepeatedly(Return(6.0));
+./tests/telemetry_test.cpp:93:    EXPECT_CALL(*mock_provider_, read_cpu_freq()).WillRepeatedly(Return(600.0));
+./tests/telemetry_test.cpp:94:    EXPECT_CALL(*mock_provider_, read_throttle_status()).WillRepeatedly(Return(true));
+./tests/telemetry_test.cpp:105:    EXPECT_CALL(*mock_provider_, read_temperature()).WillRepeatedly(Return(45.5));
+./tests/telemetry_test.cpp:106:    EXPECT_CALL(*mock_provider_, read_power()).WillRepeatedly(Return(5.2));
+./tests/telemetry_test.cpp:107:    EXPECT_CALL(*mock_provider_, read_cpu_freq()).WillRepeatedly(Return(1500.0));
+./tests/policy_test.cpp:2:#include "mock_cv_graph.hpp"
+./tests/policy_test.cpp:31:        // Steady state for P=5 is T = (0.5+0.5) / 0.1 = 10. (Just dummy params)
+./tests/policy_test.cpp:41:        fsm_ = std::make_shared<MissionFSM>(event_bus, logger, arise::tests::get_mock_cv_graph());
+./tests/policy_test.cpp:162:    // Prove that EMERGENCY target_rate is parameterically derived, not hardcoded

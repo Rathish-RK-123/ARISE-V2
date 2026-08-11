@@ -7,8 +7,9 @@ namespace arise {
 PolicyEngine::PolicyEngine(const QoSContract& contract,
                            const std::vector<ModelProfile>& profiles,
                            const RCParams& rc_params,
-                           std::shared_ptr<MissionFSM> fsm)
-    : contract_(contract), rc_params_(rc_params), fsm_(std::move(fsm)) {
+                           std::shared_ptr<MissionFSM> fsm,
+                           std::shared_ptr<Logger> logger)
+    : contract_(contract), rc_params_(rc_params), fsm_(std::move(fsm)), logger_(std::move(logger)) {
 
     // Store ordered models based on contract's model_degradation_order
     for (const auto& pid : contract.model_degradation_order) {
@@ -30,6 +31,23 @@ PolicyEngine::PolicyEngine(const QoSContract& contract,
     if (!ordered_models_.empty()) {
         lightest_model_ = ordered_models_.back();
     }
+}
+
+void PolicyEngine::record_prediction_eval(double actual_temp, double predicted_temp) {
+    double err = std::abs(actual_temp - predicted_temp);
+    rolling_errors_.push_back(err);
+    if (rolling_errors_.size() > 5) {
+        rolling_errors_.pop_front();
+    }
+}
+
+double PolicyEngine::get_mean_prediction_error() const noexcept {
+    if (rolling_errors_.empty()) return 0.0;
+    double sum = 0.0;
+    for (double e : rolling_errors_) {
+        sum += e;
+    }
+    return sum / static_cast<double>(rolling_errors_.size());
 }
 
 double PolicyEngine::predict_temperature(const wal::TelemetrySnapshot& snap) const {
@@ -58,7 +76,42 @@ double PolicyEngine::predict_temperature(const wal::TelemetrySnapshot& snap) con
 
 PolicyDecision PolicyEngine::evaluate_tick(const wal::TelemetrySnapshot& snap) {
     double current_temp = snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0;
-    double t_pred = predict_temperature(snap);
+    
+    // Evaluate past predictions when they mature at horizon h
+    int h = std::max(1, contract_.policy.prediction_horizon_steps);
+    if (pending_predictions_.size() >= static_cast<size_t>(h)) {
+        double past_pred = pending_predictions_.front();
+        pending_predictions_.pop();
+        record_prediction_eval(current_temp, past_pred);
+    }
+
+    double raw_pred = predict_temperature(snap);
+    pending_predictions_.push(raw_pred);
+
+    // Spec §8.4 Prediction Health Check:
+    // 1. Hard physical implausibility ceiling: T_pred > 120.0C
+    // 2. Rolling mean error threshold: mean(|T_actual - T_pred|) > 3.0C over last 5 evaluations
+    constexpr double MAX_PLAUSIBLE_TEMP_C = 120.0;
+    constexpr double MEAN_ERROR_THRESHOLD_C = 3.0;
+
+    bool hard_ceiling_exceeded = (raw_pred > MAX_PLAUSIBLE_TEMP_C);
+    double mean_err = get_mean_prediction_error();
+    bool mean_error_exceeded = (!rolling_errors_.empty() && mean_err > MEAN_ERROR_THRESHOLD_C);
+
+    double t_pred = raw_pred;
+    if (hard_ceiling_exceeded || mean_error_exceeded) {
+        recalibration_needed_ = true;
+        t_pred = current_temp + 5.0; // Conservative fallback T_now + 5.0C
+
+        if (logger_) {
+            logger_->log(LogLevel::warning, "PolicyEngine",
+                         "Prediction health check failed (Hard ceiling > 120C: " +
+                         std::string(hard_ceiling_exceeded ? "true" : "false") +
+                         ", Mean error: " + std::to_string(mean_err) + "C > 3.0C). " +
+                         "Using conservative fallback T_now + 5C and flagging recalibration needed.");
+        }
+    }
+
     double worst_case_temp = std::max(current_temp, t_pred);
 
     // Update FSM with the worst-case telemetry

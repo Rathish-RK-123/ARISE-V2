@@ -3,6 +3,7 @@
 #include "arise/policy_engine.hpp"
 #include "arise/fsm.hpp"
 #include "arise/wal/plugin_manager.hpp"
+#include "arise/backend/inference_manager.hpp"
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -18,10 +19,17 @@ protected:
         test_dir_ = fs::current_path() / "non_cv_test_dir";
         fs::create_directories(test_dir_);
 
-        // Copy non_cv_plugin.so into test_dir_ if compiled in current build dir
-        fs::path src_plugin = fs::current_path() / "non_cv_plugin.so";
-        if (fs::exists(src_plugin)) {
-            fs::copy_file(src_plugin, test_dir_ / "non_cv_plugin.so", fs::copy_options::overwrite_existing);
+        // Copy non_cv_plugin.so into test_dir_ if compiled in build dir
+        std::vector<fs::path> candidates = {
+            fs::current_path() / "non_cv_plugin.so",
+            fs::current_path() / "build" / "tests" / "non_cv_plugin.so",
+            fs::current_path() / "build" / "non_cv_plugin.so"
+        };
+        for (const auto& p : candidates) {
+            if (fs::exists(p)) {
+                fs::copy_file(p, test_dir_ / "non_cv_plugin.so", fs::copy_options::overwrite_existing);
+                break;
+            }
         }
     }
 
@@ -164,4 +172,74 @@ TEST_F(NonCVValidationTest, PluginManagerLoadsAndActivatesNonCVPlugin) {
     EXPECT_TRUE(graph.nodes.count("NOMINAL") > 0);
     EXPECT_TRUE(graph.nodes.count("LIGHT_MODEL") > 0);
     EXPECT_TRUE(graph.nodes.count("SHUTDOWN") > 0);
+}
+
+class DummyModelHandle : public backend::IModelHandle {
+public:
+    DummyModelHandle(const std::string& id) : id_(id) {}
+    const std::string& get_id() const override { return id_; }
+private:
+    std::string id_;
+};
+
+class MockBackendEngine : public backend::IBackendEngine {
+public:
+    backend::BackendCapabilities get_capabilities() const override { return {}; }
+    Result<std::unique_ptr<backend::IModelHandle>> load_model(const std::string& model_id, const std::string& /*model_path*/) override {
+        return Result<std::unique_ptr<backend::IModelHandle>>(std::make_unique<DummyModelHandle>(model_id));
+    }
+    Result<uint64_t> submit(backend::InferenceRequest /*request*/) override { return 1u; }
+    Result<backend::InferenceStatus> poll(uint64_t /*request_id*/) override { return backend::InferenceStatus::Completed; }
+    Result<backend::InferenceResult> wait(uint64_t /*request_id*/, std::chrono::milliseconds /*timeout*/) override { return backend::InferenceResult{}; }
+    Result<void> cancel(uint64_t /*request_id*/) override { return {}; }
+    Result<backend::InferenceResult> get_result(uint64_t /*request_id*/) override { return backend::InferenceResult{}; }
+};
+
+TEST_F(NonCVValidationTest, InferenceManagerProvidesGenericModelSpec) {
+    create_dummy_file("test_models/llm_heavy.onnx");
+
+    std::string yaml = R"(
+arise_contract:
+  mission: llm_inference
+  workload_type: LLM
+  version: '2.0'
+  constraints:
+    min_rate: 5
+    max_latency_p99_ms: 200
+    min_quality_score: 0.8
+    max_power_w: 15.0
+    max_temp_c: 78
+  priority_order: [latency, power]
+  models:
+    - id: llm_heavy
+      path: test_models/llm_heavy.onnx
+      backend: mock
+      quality_score: 0.95
+      input_shape: [1, 128]
+  degradation_steps:
+    - action: switch_model
+  thermal_thresholds:
+    t_safe: 65
+    t_warn: 70
+    t_action: 74
+    t_crit: 77
+    t_hard: 80
+    t_shutdown: 85
+)";
+    auto path = write_temp_yaml(yaml, "llm_contract");
+    auto contract = ContractParser::parse(path);
+
+    auto backend_engine = std::make_shared<MockBackendEngine>();
+    backend::InferenceManager im(backend_engine, logger_);
+    auto init_res = im.initialize(contract);
+    ASSERT_TRUE(bool(init_res));
+
+    auto spec_opt = im.get_model_spec("llm_heavy");
+    ASSERT_TRUE(spec_opt.has_value());
+    EXPECT_EQ(spec_opt->id, "llm_heavy");
+    ASSERT_EQ(spec_opt->input_shape.size(), 2u);
+    EXPECT_EQ(spec_opt->input_shape[0], 1);
+    EXPECT_EQ(spec_opt->input_shape[1], 128);
+
+    fs::remove_all("test_models");
 }

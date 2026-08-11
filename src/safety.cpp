@@ -38,22 +38,21 @@ SafetyLayer::~SafetyLayer() {
 }
 
 void SafetyLayer::start() {
-    if (running_) return;
-    running_ = true;
-    monitor_thread_ = std::thread(&SafetyLayer::monitor_loop, this);
+    if (monitor_thread_.joinable()) return;
     logger_->log(LogLevel::info, "SafetyLayer",
                  "Independent thermal safety monitor started");
+    monitor_thread_ = std::jthread(&SafetyLayer::monitor_loop, this);
 }
 
 void SafetyLayer::stop() {
-    running_ = false;
     if (monitor_thread_.joinable()) {
+        monitor_thread_.request_stop();
         monitor_thread_.join();
     }
 }
 
-void SafetyLayer::monitor_loop() {
-    while (running_) {
+void SafetyLayer::monitor_loop(std::stop_token stoken) {
+    while (!stoken.stop_requested()) {
         double temp = temp_reader_();
         if (temp >= T_SHUTDOWN) {
             logger_->log(LogLevel::critical, "SafetyLayer",
@@ -70,6 +69,16 @@ void SafetyLayer::monitor_loop() {
             std::string run_dir = "/run/arise";
             if (const char* env = std::getenv("ARISE_RUN_DIR")) {
                 run_dir = env;
+            } else {
+                std::error_code ec;
+                std::filesystem::create_directories("/run/arise", ec);
+                std::ofstream test_file("/run/arise/.perm_test");
+                if (test_file.is_open()) {
+                    test_file.close();
+                    std::filesystem::remove("/run/arise/.perm_test", ec);
+                } else {
+                    run_dir = "/tmp/arise";
+                }
             }
             std::error_code ec;
             std::filesystem::create_directories(run_dir, ec);
@@ -83,7 +92,11 @@ void SafetyLayer::monitor_loop() {
             return; // In case shutdown_fn_ doesn't actually exit (test mock)
         }
 
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        // Sleep in 50ms intervals checking for stop_requested for responsive clean shutdown
+        for (int i = 0; i < 20; ++i) {
+            if (stoken.stop_requested()) return;
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
     }
 }
 

@@ -1,8 +1,6 @@
 #include "arise/wal/plugin_abi.h"
 #include "arise/backend/backend_interface.hpp"
-#ifdef HAS_ONNX
 #include "arise/backend/onnx_engine.hpp"
-#endif
 #include <span>
 #include <cstdlib>
 #include <cstring>
@@ -227,34 +225,26 @@ size_t arise_plugin_get_default_qos_hints(ARISEPluginHandle* plugin, CQoSHint** 
 void arise_plugin_free_qos_hints(CQoSHint* hints) { delete[] hints; }
 
 // Backend implementation
-ARISEBackendHandle* arise_plugin_create_backend(ARISEPluginHandle* plugin, const char* backend_name) {
-    if (std::string(backend_name) == "ONNX") {
-#ifdef HAS_ONNX
+ARISEBackendHandle* arise_plugin_create_backend(ARISEPluginHandle* /*plugin*/, const char* backend_name) {
+    if (std::string(backend_name) == "ONNX" || std::string(backend_name) == "onnx" || std::string(backend_name).empty()) {
         return reinterpret_cast<ARISEBackendHandle*>(new arise::backend::ONNXEngine());
-#endif
     }
     return nullptr;
 }
 
 void arise_plugin_destroy_backend(ARISEBackendHandle* backend) {
-#ifdef HAS_ONNX
     auto* eng = reinterpret_cast<arise::backend::ONNXEngine*>(backend);
     delete eng;
-#endif
 }
 
 ARISEModelHandle* arise_plugin_backend_load_model(ARISEBackendHandle* backend, const char* model_id, const char* model_path) {
-#ifdef HAS_ONNX
     auto* eng = reinterpret_cast<arise::backend::ONNXEngine*>(backend);
     auto res = eng->load_model(model_id, model_path);
     if (!res) return nullptr;
     return reinterpret_cast<ARISEModelHandle*>(res.value().release());
-#else
-    return nullptr;
-#endif
 }
 
-void arise_plugin_backend_unload_model(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+void arise_plugin_backend_unload_model(ARISEBackendHandle* /*backend*/, ARISEModelHandle* model) {
     auto* mh = reinterpret_cast<arise::backend::IModelHandle*>(model);
     delete mh;
 }
@@ -262,7 +252,6 @@ void arise_plugin_backend_unload_model(ARISEBackendHandle* backend, ARISEModelHa
 int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* model, 
                                const CTensor* inputs, size_t num_inputs,
                                CTensor* outputs, size_t num_outputs) {
-#ifdef HAS_ONNX
     auto* eng = reinterpret_cast<arise::backend::ONNXEngine*>(backend);
     auto* mh = reinterpret_cast<arise::backend::IModelHandle*>(model);
 
@@ -282,9 +271,6 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
 
     auto res = eng->infer(mh, cpp_inputs, cpp_outputs);
     return res ? 0 : 1;
-#else
-    return 1;
-#endif
 }
 
 #ifdef __cplusplus

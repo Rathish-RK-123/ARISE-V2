@@ -9,9 +9,15 @@
 namespace arise {
 
 LinuxSensorProvider::LinuxSensorProvider() {
-    // 1. Probe for thermal zone
-    if (file_exists("/sys/class/thermal/thermal_zone0/temp")) {
-        thermal_zone_path_ = "/sys/class/thermal/thermal_zone0/temp";
+    // 1. Probe for thermal zone dynamically
+    if (std::filesystem::exists("/sys/class/thermal")) {
+        for (const auto& entry : std::filesystem::directory_iterator("/sys/class/thermal")) {
+            std::string p = entry.path().string();
+            if (p.find("thermal_zone") != std::string::npos && file_exists(p + "/temp")) {
+                thermal_zone_path_ = p + "/temp";
+                break;
+            }
+        }
     }
 
     // 2. Probe for CPU Frequency

@@ -40,22 +40,29 @@ fi
 
 # Deploy default configs if they don't exist
 if [ ! -f "$CONF_DIR/arise.env" ]; then
-    echo "# ARISE Environment Variables" > "$CONF_DIR/arise.env"
+    if [ -f "configs/arise.env" ]; then
+        cp configs/arise.env "$CONF_DIR/arise.env"
+    else
+        echo "# ARISE Environment Variables" > "$CONF_DIR/arise.env"
+    fi
     chmod 644 "$CONF_DIR/arise.env"
 fi
 
-if [ ! -f "$CONF_DIR/qos_contract.json" ]; then
-    echo "{ \"models\": [] }" > "$CONF_DIR/qos_contract.json"
-    chmod 644 "$CONF_DIR/qos_contract.json"
+if [ ! -f "$CONF_DIR/arise.yaml" ]; then
+    if [ -f "configs/arise.yaml" ]; then
+        cp configs/arise.yaml "$CONF_DIR/arise.yaml"
+    fi
 fi
 
 # Init system detection and setup
 if [ -d /run/systemd/system ] || command -v systemctl >/dev/null 2>&1; then
     echo "Detected systemd."
-    if [ -f "arised.service" ]; then
+    if [ -f "systemd/arised.service" ]; then
+        cp systemd/arised.service /etc/systemd/system/
+    elif [ -f "arised.service" ]; then
         cp arised.service /etc/systemd/system/
-    elif [ -f "../build/arised.service" ]; then
-        cp ../build/arised.service /etc/systemd/system/
+    elif [ -f "../build/systemd/arised.service" ]; then
+        cp ../build/systemd/arised.service /etc/systemd/system/
     else
         echo "Warning: arised.service not found."
     fi

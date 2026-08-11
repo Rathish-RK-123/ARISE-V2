@@ -6,6 +6,8 @@
 #include "arise/wal/workload_plugin.hpp"
 #include <string>
 #include <vector>
+#include <deque>
+#include <queue>
 #include <memory>
 #include <optional>
 
@@ -23,22 +25,35 @@ public:
     PolicyEngine(const QoSContract& contract,
                  const std::vector<ModelProfile>& profiles,
                  const RCParams& rc_params,
-                 std::shared_ptr<MissionFSM> fsm);
+                 std::shared_ptr<MissionFSM> fsm,
+                 std::shared_ptr<Logger> logger = nullptr);
 
     // Run the control loop logic
     PolicyDecision evaluate_tick(const wal::TelemetrySnapshot& snap);
 
-    // Predicts temperature h steps into the future
+    // Predicts temperature h steps into the future (raw model calculation)
     double predict_temperature(const wal::TelemetrySnapshot& snap) const;
+
+    // Spec §8.4 Prediction Health Check methods
+    void record_prediction_eval(double actual_temp, double predicted_temp);
+    [[nodiscard]] double get_mean_prediction_error() const noexcept;
+    [[nodiscard]] bool is_recalibration_needed() const noexcept { return recalibration_needed_; }
+    void reset_recalibration_flag() noexcept { recalibration_needed_ = false; }
 
 private:
     const QoSContract& contract_;
     RCParams rc_params_;
     std::shared_ptr<MissionFSM> fsm_;
+    std::shared_ptr<Logger> logger_;
 
     // Sorted by priority/power efficiency from the contract
     std::vector<std::string> ordered_models_;
     std::string lightest_model_;
+
+    // Spec §8.4 Prediction Health Check state
+    std::deque<double> rolling_errors_;
+    std::queue<double> pending_predictions_;
+    bool recalibration_needed_{false};
 };
 
 } // namespace arise

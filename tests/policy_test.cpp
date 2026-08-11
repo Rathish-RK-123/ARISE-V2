@@ -40,7 +40,7 @@ protected:
         auto event_bus = std::make_shared<EventBus<FSMEvent>>();
         fsm_ = std::make_shared<MissionFSM>(event_bus, logger, arise::tests::get_mock_cv_graph());
 
-        engine_ = std::make_unique<PolicyEngine>(contract_, profiles_, rc_params_, fsm_);
+        engine_ = std::make_unique<PolicyEngine>(contract_, profiles_, rc_params_, fsm_, logger);
     }
 
     QoSContract contract_;
@@ -58,18 +58,80 @@ TEST_F(PolicyEngineTest, NominalExecution) {
     EXPECT_FALSE(decision.shutdown_requested);
 }
 
-TEST_F(PolicyEngineTest, PredictiveDegradation) {
-    // Current temp is safe (60C).
-    // Power is very high (20W).
-    // Steady state = (1*20 + 1) / 0.1 = 210C.
-    // Prediction over 10 steps will easily exceed 74C (T_ACTION -> LIGHT_MODEL).
-    // T_pred = 0.9^10 * 60 + (1 - 0.9^10) * 210 = 0.348 * 60 + 0.651 * 210 = 20.88 + 136.71 = 157C > 85C!
-    // It should jump to SHUTDOWN predictively!
-    
-    auto decision = engine_->evaluate_tick({{"temp_cpu", 60.0}, {"power_total", 20.0}});
-    EXPECT_EQ(decision.state, FSMState::SHUTDOWN);
-    EXPECT_EQ(decision.target_model_id, "light_model"); // Lightest model in shutdown state
-    EXPECT_TRUE(decision.shutdown_requested);
+TEST_F(PolicyEngineTest, AccurateModelSharpRiseNotSuppressed) {
+    // Spec §8.4 Test: Historically ACCURATE model predicts a genuine sharp rise.
+    // Seed rolling window with 5 highly accurate predictions (error = 0.5C <= 3.0C threshold).
+    for (int i = 0; i < 5; ++i) {
+        engine_->record_prediction_eval(60.0, 60.5);
+    }
+    EXPECT_NEAR(engine_->get_mean_prediction_error(), 0.5, 1e-4);
+    EXPECT_FALSE(engine_->is_recalibration_needed());
+
+    // Current temp is safe (60.0C < T_WARN=70.0C).
+    // Genuine high power event (P = 7.5W, steady state = 85.0C).
+    // Prediction over 10 steps = 76.28C (> T_ACTION 74.0C).
+    // Since mean error (0.5C) <= 3.0C and T_pred (76.28C) <= 120.0C,
+    // the REAL prediction is used directly (NOT conservative fallback)!
+    auto decision = engine_->evaluate_tick({{"temp_cpu", 60.0}, {"power_total", 7.5}});
+
+    EXPECT_EQ(decision.state, FSMState::LIGHT_MODEL);
+    EXPECT_EQ(decision.target_model_id, "light_model");
+    EXPECT_FALSE(decision.shutdown_requested);
+    EXPECT_FALSE(engine_->is_recalibration_needed());
+}
+
+TEST_F(PolicyEngineTest, InaccurateModelTriggersFallbackAndRecalibrationFlag) {
+    // Spec §8.4 Test: Historically INACCURATE model (mean error > 3.0C).
+    // Seed rolling window with 5 inaccurate predictions (error = 4.0C > 3.0C threshold).
+    for (int i = 0; i < 5; ++i) {
+        engine_->record_prediction_eval(60.0, 64.0);
+    }
+    EXPECT_NEAR(engine_->get_mean_prediction_error(), 4.0, 1e-4);
+
+    // Call evaluate_tick. Since mean error (4.0C) > 3.0C threshold, health check fails!
+    // System falls back to conservative estimate T_now + 5.0C = 65.0C.
+    // 65.0C < T_WARN (70.0C), so state remains NOMINAL, and recalibration flag is set!
+    auto decision = engine_->evaluate_tick({{"temp_cpu", 60.0}, {"power_total", 7.5}});
+
+    EXPECT_EQ(decision.state, FSMState::NOMINAL);
+    EXPECT_EQ(decision.target_model_id, "heavy_model");
+    EXPECT_TRUE(engine_->is_recalibration_needed());
+}
+
+TEST_F(PolicyEngineTest, HardCeilingExceededTriggersFallbackAndRecalibrationFlag) {
+    // Spec §8.4 Test: Physical implausibility ceiling (T_pred > 120.0C).
+    // Seed accurate rolling window (error = 0.2C).
+    for (int i = 0; i < 5; ++i) {
+        engine_->record_prediction_eval(60.0, 60.2);
+    }
+
+    // Implausible power input (200W) results in raw prediction ~1300C > 120C ceiling.
+    // Triggers fallback to T_now + 5.0C = 65.0C and sets recalibration flag!
+    auto decision = engine_->evaluate_tick({{"temp_cpu", 60.0}, {"power_total", 200.0}});
+
+    EXPECT_EQ(decision.state, FSMState::NOMINAL);
+    EXPECT_EQ(decision.target_model_id, "heavy_model");
+    EXPECT_TRUE(engine_->is_recalibration_needed());
+}
+
+TEST_F(PolicyEngineTest, TickDrivenPendingPredictionsQueueAndRollingError) {
+    // Contract prediction_horizon_steps is h = 10.
+    // Drive 10 initial ticks at temp_cpu = 60.0C, power = 1.0W (steady state = 20.0C).
+    // For each tick 0..9, raw_pred = 0.9^10 * 60 + (1 - 0.9^10) * 20 = 20.92 + 13.03 = 33.95C.
+    // The pending_predictions_ queue fills up to size 10.
+    for (int tick = 0; tick < 10; ++tick) {
+        engine_->evaluate_tick({{"temp_cpu", 60.0}, {"power_total", 1.0}});
+        // Until tick 10 arrives, no prediction has matured yet.
+        EXPECT_EQ(engine_->get_mean_prediction_error(), 0.0);
+    }
+
+    // Tick 10: Actual temperature arrives as 60.0C.
+    // The prediction matured from tick 0 (raw_pred_0 = 33.95C).
+    // Error computed by evaluate_tick: |60.0 - 33.95| = 26.05C > 3.0C threshold!
+    auto decision = engine_->evaluate_tick({{"temp_cpu", 60.0}, {"power_total", 1.0}});
+
+    EXPECT_NEAR(engine_->get_mean_prediction_error(), 26.05, 0.1);
+    EXPECT_TRUE(engine_->is_recalibration_needed());
 }
 
 TEST_F(PolicyEngineTest, HardThermalViolation) {

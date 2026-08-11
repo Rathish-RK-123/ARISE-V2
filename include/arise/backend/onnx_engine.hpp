@@ -1,7 +1,44 @@
 #pragma once
 
 #include "arise/backend/backend_interface.hpp"
+#ifdef HAS_ONNX
 #include <onnxruntime_cxx_api.h>
+#else
+namespace Ort {
+    enum OrtLoggingLevel { ORT_LOGGING_LEVEL_WARNING_STUB = 0 };
+    enum OrtAllocatorType { OrtArenaAllocator_STUB = 0 };
+    enum OrtMemType { OrtMemTypeDefault_STUB = 0 };
+    enum GraphOptimizationLevel { ORT_ENABLE_ALL = 0 };
+
+    struct Env {
+        Env(int, const char*) {}
+    };
+    struct SessionOptions {
+        void SetIntraOpNumThreads(int) {}
+        void SetGraphOptimizationLevel(GraphOptimizationLevel) {}
+    };
+    struct Session {
+        Session() = default;
+    };
+    struct MemoryInfo {
+        static MemoryInfo CreateCpu(int, int) { return {}; }
+    };
+}
+using Ort::GraphOptimizationLevel;
+#ifndef ORT_LOGGING_LEVEL_WARNING
+#define ORT_LOGGING_LEVEL_WARNING 0
+#endif
+#ifndef OrtArenaAllocator
+#define OrtArenaAllocator 1
+#endif
+#ifndef OrtMemTypeDefault
+#define OrtMemTypeDefault 0
+#endif
+#endif
+#include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <string>
 #include <vector>
 #include <memory>

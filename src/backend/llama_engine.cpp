@@ -126,6 +126,10 @@ Result<void> LlamaEngine::cancel(uint64_t request_id) {
         if (q_it != request_queue_.end()) {
             request_queue_.erase(q_it);
         }
+    } else if (item->status == InferenceStatus::Running) {
+        item->status = InferenceStatus::Cancelled;
+        item->result.status = InferenceStatus::Cancelled;
+        item->result.error = Error(ErrorCode::cancelled, "LLM token generation cancelled");
     }
     item->cv.notify_all();
     return {};

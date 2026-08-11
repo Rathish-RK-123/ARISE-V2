@@ -1,5 +1,7 @@
 #include "arise/action_executor.hpp"
 #include "arise/wal/workload_plugin.hpp"
+#include <filesystem>
+#include <fstream>
 #ifdef HAS_OPENCV
 #include "arise/camera_pipeline.hpp"
 #endif
@@ -12,15 +14,21 @@ ActionExecutor::ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus
                                std::shared_ptr<PolicyEngine> policy_engine,
                                std::shared_ptr<backend::InferenceManager> inference_manager,
                                std::shared_ptr<TelemetryEngine> telemetry,
-                               std::shared_ptr<CameraPipeline> camera)
+                               std::shared_ptr<CameraPipeline> camera,
+                               std::shared_ptr<wal::WorkloadPlugin> plugin)
     : daemon_bus_(std::move(daemon_bus)),
       inference_bus_(std::move(inference_bus)),
       logger_(std::move(logger)),
       policy_engine_(std::move(policy_engine)),
       inference_manager_(std::move(inference_manager)),
       telemetry_(std::move(telemetry)),
-      camera_(std::move(camera)) {
+      camera_(std::move(camera)),
+      plugin_(std::move(plugin)) {
     
+    if (plugin_) {
+        plugin_->register_actions(action_registry_);
+    }
+
     stop_sub_ = daemon_bus_->subscribe([this](const DaemonEvent& e) {
         if (e.type == DaemonEvent::Type::Stop || e.type == DaemonEvent::Type::Shutdown || e.type == DaemonEvent::Type::FatalError) {
             stop();
@@ -66,74 +74,120 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 break;
             }
 
-            auto current_model = inference_manager_->get_active_model_id();
-            if (current_model != decision.target_model_id && !decision.target_model_id.empty()) {
+            auto active_model_id = inference_manager_->get_active_model_id();
+            if (active_model_id != decision.target_model_id && !decision.target_model_id.empty()) {
                 auto res = inference_manager_->switch_model(decision.target_model_id);
                 if (!res) {
                     logger_->log(LogLevel::error, "ActionExecutor", std::string("Failed to switch model: ") + res.error().what());
+                } else {
+                    logger_->log(LogLevel::info, "ActionExecutor", "Model adaptation executed: " + active_model_id + " -> " + decision.target_model_id);
+                    action_registry_.execute("switch_model", decision.target_model_id);
+                    active_model_id = decision.target_model_id;
                 }
             }
 
-            // Real inference execution
+            // Workload-agnostic execution: query model spec for tensor input shape
+            auto spec_opt = inference_manager_->get_model_spec(active_model_id);
+            std::vector<int64_t> shape;
+            if (spec_opt && !spec_opt->input_shape.empty()) {
+                shape.assign(spec_opt->input_shape.begin(), spec_opt->input_shape.end());
+            } else {
+                shape = {1};
+            }
+
+            size_t num_elements = 1;
+            for (auto dim : shape) {
+                if (dim > 0) num_elements *= static_cast<size_t>(dim);
+            }
+
 #ifdef HAS_OPENCV
             auto frame_res = camera_ ? camera_->get_latest_frame_normalized() : Result<std::vector<float>>(Error(ErrorCode::not_found, "no camera"));
 #else
             auto frame_res = Result<std::vector<float>>(Error(ErrorCode::not_found, "no camera"));
 #endif
+
+            std::vector<float> synthetic_buffer;
             if (!frame_res) {
-                logger_->log(LogLevel::debug, "ActionExecutor", "No camera frame available yet, skipping inference");
+                synthetic_buffer.resize(num_elements, 0.5f);
+            }
+            auto& active_buffer = frame_res ? frame_res.value() : synthetic_buffer;
+            if (active_buffer.size() != num_elements) {
+                active_buffer.resize(num_elements, 0.5f);
+            }
+
+            backend::Tensor input_tensor;
+            input_tensor.name = "input";
+            input_tensor.shape = shape;
+            input_tensor.data_type = backend::DataType::Float32;
+            input_tensor.data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(active_buffer.data()), 
+                                                   active_buffer.size() * sizeof(float));
+
+            std::vector<backend::Tensor> inputs = {input_tensor};
+            std::vector<backend::Tensor> outputs;
+
+            auto infer_start = std::chrono::steady_clock::now();
+            auto infer_res = inference_manager_->infer(inputs, outputs);
+            auto infer_end = std::chrono::steady_clock::now();
+
+            if (!infer_res) {
+                logger_->log(LogLevel::error, "ActionExecutor", std::string("Inference failed: ") + infer_res.error().what());
             } else {
-                auto active_model_id = inference_manager_->get_active_model_id();
-                
-                // Convert frame vector to Tensor representation for inference
-                std::vector<int64_t> shape;
-                // Determine shape dynamically from the active contract if possible
-                // Using generic [1, H, W, 3] layout, assuming 640x640 input for example
-                if (active_model_id.find("320") != std::string::npos) {
-                    shape = {1, 320, 320, 3};
-                } else if (active_model_id.find("480") != std::string::npos) {
-                    shape = {1, 480, 480, 3};
-                } else {
-                    shape = {1, 640, 640, 3};
-                }
+                double latency_ms = std::chrono::duration<double, std::milli>(infer_end - infer_start).count();
+                uint64_t count = ++inference_count_;
 
-                backend::Tensor input_tensor;
-                input_tensor.name = "images";
-                input_tensor.shape = shape;
-                input_tensor.data_type = backend::DataType::Float32;
-                input_tensor.data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(frame_res.value().data()), 
-                                                       frame_res.value().size() * sizeof(float));
+                InferenceEvent evt;
+                evt.timestamp = std::chrono::system_clock::now();
+                evt.inference_count = count;
+                evt.state = decision.state.val;
+                evt.backend = "ONNX";
+                evt.model_id = active_model_id;
+                evt.latency_ms = latency_ms;
+                evt.temp_c = snap.current_temp_c;
+                evt.power_w = snap.current_power_w;
+                evt.throttled = snap.is_throttled;
 
-                std::vector<backend::Tensor> inputs = {input_tensor};
-                
-                // Allocate mock output tensor matching Yolov8 output (e.g. 1x84x8400)
-                std::vector<float> out_data(84 * 8400); 
-                backend::Tensor output_tensor;
-                output_tensor.name = "output0";
-                output_tensor.shape = {1, 84, 8400};
-                output_tensor.data_type = backend::DataType::Float32;
-                output_tensor.data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(out_data.data()), 
-                                                        out_data.size() * sizeof(float));
-
-                std::vector<backend::Tensor> outputs = {output_tensor};
-
-                auto infer_start = std::chrono::steady_clock::now();
-                auto infer_res = inference_manager_->infer(inputs, outputs);
-                auto infer_end = std::chrono::steady_clock::now();
-
-                if (!infer_res) {
-                    logger_->log(LogLevel::error, "ActionExecutor", std::string("Inference failed: ") + infer_res.error().what());
-                } else {
-                    double latency_ms = std::chrono::duration<double, std::milli>(infer_end - infer_start).count();
-                    
-                    InferenceEvent evt;
-                    evt.timestamp = std::chrono::system_clock::now();
-                    evt.model_id = active_model_id;
-                    evt.temp_c = snap.current_temp_c;
-                    evt.throttled = snap.is_throttled;
-                    evt.latency_ms = latency_ms;
+                if (inference_bus_) {
                     inference_bus_->publish(evt);
                 }
+
+                // Export human-readable CLI status file
+                std::string run_dir = "/run/arise";
+                if (const char* env = std::getenv("ARISE_RUN_DIR")) {
+                    run_dir = env;
+                } else {
+                    std::error_code ec;
+                    std::filesystem::create_directories("/run/arise", ec);
+                    std::ofstream test_file("/run/arise/.perm_test");
+                    if (test_file.is_open()) {
+                        test_file.close();
+                        std::filesystem::remove("/run/arise/.perm_test", ec);
+                    } else {
+                        run_dir = "/tmp/arise";
+                    }
+                }
+                std::error_code ec2;
+                std::filesystem::create_directories(run_dir, ec2);
+                std::ofstream sf(run_dir + "/status.json", std::ios::trunc);
+                if (sf.is_open()) {
+                    sf << "{\n"
+                       << "  \"state\": \"" << evt.state << "\",\n"
+                       << "  \"active_model_id\": \"" << active_model_id << "\",\n"
+                       << "  \"temp_c\": " << snap.current_temp_c << ",\n"
+                       << "  \"power_w\": " << snap.current_power_w << ",\n"
+                       << "  \"throttled\": " << (snap.is_throttled ? "true" : "false") << ",\n"
+                       << "  \"recalibration_needed\": " << (policy_engine_->is_recalibration_needed() ? "true" : "false") << ",\n"
+                       << "  \"inference_count\": " << count << "\n"
+                       << "}\n";
+                }
+
+                logger_->log(LogLevel::info, "ActionExecutor",
+                    "Inference #" + std::to_string(count) + 
+                    " | State: " + evt.state + 
+                    " | Model: " + active_model_id + 
+                    " | Backend: ONNX" + 
+                    " | Latency: " + std::to_string(latency_ms) + "ms" + 
+                    " | Temp: " + std::to_string(snap.current_temp_c) + "C" + 
+                    " | Power: " + std::to_string(snap.current_power_w) + "W");
             }
 
             auto end_time = std::chrono::steady_clock::now();

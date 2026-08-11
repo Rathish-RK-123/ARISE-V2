@@ -70,7 +70,7 @@ public:
     [[nodiscard]] FSMState current_state() const noexcept { return current_state_; }
 
 private:
-    void transition_to(const std::string& new_state, double temp);
+    void transition_to(const std::string& new_state, const wal::TelemetrySnapshot& snap);
 
     std::shared_ptr<EventBus<FSMEvent>> event_bus_;
     std::shared_ptr<Logger> logger_;

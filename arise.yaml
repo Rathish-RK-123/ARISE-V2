@@ -1,0 +1,48 @@
+arise_contract:
+  mission: cv_surveillance
+  version: '2.0'
+  workload_type: ComputerVision
+  constraints:
+    min_rate: 1.0
+    max_latency_p99_ms: 1000.0
+    min_quality_score: 0.1
+    max_power_w: 10.0
+    max_temp_c: 78.0
+  priority_order: [latency, accuracy, fps, power]
+  models:
+    - id: heavy
+      path: tests/fixtures/heavy.onnx
+      backend: onnx
+      quality_score: 0.95
+      input_shape: [1, 3, 640, 640]
+    - id: medium
+      path: tests/fixtures/medium.onnx
+      backend: onnx
+      quality_score: 0.75
+      input_shape: [1, 3, 480, 480]
+    - id: light
+      path: tests/fixtures/light.onnx
+      backend: onnx
+      quality_score: 0.50
+      input_shape: [1, 3, 320, 320]
+  degradation_steps:
+    - action: switch_model
+    - action: reduce_fps
+  thermal_thresholds:
+    t_safe: 65.0
+    t_warn: 70.0
+    t_action: 74.0
+    t_crit: 77.0
+    t_hard: 80.0
+    t_shutdown: 85.0
+  calibration:
+    n_warmup: 2
+    n_measure: 5
+    thermal_test_duration_s: 1
+  policy:
+    control_interval_ms: 200
+    prediction_horizon_steps: 25
+  safety:
+    hardware_trip_c: 85
+    register_kernel_trip: false
+  contract_infeasible_policy: warn_and_use_lightest

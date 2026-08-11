@@ -1,4 +1,5 @@
 #include "arise/wal/plugin_abi.h"
+#include "arise/backend/onnx_engine.hpp"
 #include <string>
 
 #ifdef __cplusplus
@@ -175,11 +176,22 @@ void arise_plugin_free_telemetry_keys(const char** keys) {
 
 size_t arise_plugin_get_default_qos_hints(ARISEPluginHandle* plugin, CQoSHint** out_hints) { *out_hints = nullptr; return 0; }
 void arise_plugin_free_qos_hints(CQoSHint* hints) {}
-ARISEBackendHandle* arise_plugin_create_backend(ARISEPluginHandle* plugin, const char* backend_name) { return nullptr; }
-void arise_plugin_destroy_backend(ARISEBackendHandle* backend) {}
-ARISEModelHandle* arise_plugin_backend_load_model(ARISEBackendHandle* backend, const char* model_id, const char* model_path) { return nullptr; }
-void arise_plugin_backend_unload_model(ARISEBackendHandle* backend, ARISEModelHandle* model) {}
-int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* model, const CTensor* inputs, size_t num_inputs, CTensor* outputs, size_t num_outputs) { return 0; }
+ARISEBackendHandle* arise_plugin_create_backend(ARISEPluginHandle* /*plugin*/, const char* /*backend_name*/) {
+    return reinterpret_cast<ARISEBackendHandle*>(new arise::backend::ONNXEngine());
+}
+void arise_plugin_destroy_backend(ARISEBackendHandle* backend) {
+    delete reinterpret_cast<arise::backend::ONNXEngine*>(backend);
+}
+ARISEModelHandle* arise_plugin_backend_load_model(ARISEBackendHandle* backend, const char* model_id, const char* model_path) {
+    auto* eng = reinterpret_cast<arise::backend::ONNXEngine*>(backend);
+    auto res = eng->load_model(model_id, model_path);
+    if (!res) return nullptr;
+    return reinterpret_cast<ARISEModelHandle*>(res.value().release());
+}
+void arise_plugin_backend_unload_model(ARISEBackendHandle* /*backend*/, ARISEModelHandle* model) {
+    delete reinterpret_cast<arise::backend::IModelHandle*>(model);
+}
+int arise_plugin_backend_infer(ARISEBackendHandle* /*backend*/, ARISEModelHandle* /*model*/, const CTensor* /*inputs*/, size_t /*num_inputs*/, CTensor* /*outputs*/, size_t /*num_outputs*/) { return 0; }
 
 #ifdef __cplusplus
 }

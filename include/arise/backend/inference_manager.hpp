@@ -37,6 +37,9 @@ public:
     Result<InferenceResult> wait_request(uint64_t request_id, 
                                          std::chrono::milliseconds timeout = std::chrono::milliseconds::max());
 
+    // Get model specification for a preloaded model
+    std::optional<ModelSpec> get_model_spec(const std::string& model_id) const;
+
     // Get the currently active model ID
     std::string get_active_model_id() const;
 
@@ -48,6 +51,7 @@ private:
     std::shared_ptr<Logger> logger_;
 
     std::unordered_map<std::string, std::unique_ptr<IModelHandle>> preloaded_models_;
+    std::unordered_map<std::string, ModelSpec> model_specs_;
     
     // Fast pointer for O(1) context switching
     IModelHandle* active_model_{nullptr};

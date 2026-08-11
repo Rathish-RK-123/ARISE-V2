@@ -1,0 +1,74 @@
+On branch main
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	deleted:    ARISE_PROGRESS_REPORT.md
+	modified:   CMakeLists.txt
+	modified:   include/arise/action_executor.hpp
+	modified:   include/arise/backend/inference_manager.hpp
+	modified:   include/arise/backend/onnx_engine.hpp
+	modified:   include/arise/fsm.hpp
+	modified:   include/arise/policy_engine.hpp
+	modified:   include/arise/safety.hpp
+	modified:   scripts/install.sh
+	modified:   src/action_executor.cpp
+	modified:   src/arbiter/arbiterd_main.cpp
+	modified:   src/backend/llama_engine.cpp
+	modified:   src/contract.cpp
+	modified:   src/fsm.cpp
+	modified:   src/inference_manager.cpp
+	modified:   src/linux_sensor_provider.cpp
+	modified:   src/main.cpp
+	modified:   src/onnx_engine.cpp
+	modified:   src/plugins/cv/cv_plugin.cpp
+	modified:   src/policy_engine.cpp
+	modified:   src/safety.cpp
+	modified:   tests/CMakeLists.txt
+	modified:   tests/backend_test.cpp
+	modified:   tests/fsm_safety_test.cpp
+	modified:   tests/non_cv_plugin.cpp
+	modified:   tests/non_cv_validation_test.cpp
+	modified:   tests/policy_test.cpp
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	arise.log
+	arise.yaml
+	audit.py
+	audit_results.md
+	build-arm64/
+	build-asan/
+	build-onnx/
+	build-tsan/
+	build_arm64/
+	cmake/aarch64-toolchain.cmake
+	git_status.txt
+	include/arise/arbiter/
+	include/arise/backend/whisper_engine.hpp
+	include/sqlite3.h
+	install.sh
+	packaging/
+	scripts/smoke_test.sh
+	src/backend/whisper_engine.cpp
+	src/cli_status.cpp
+	src/fsm_cascade_demo.cpp
+	src/plugins/anomaly/
+	src/plugins/asr/
+	src/plugins/nlp/
+	src/plugins/timeseries/
+	src/plugins/tts/
+	src/third_party/
+	tests/anomaly_test.cpp
+	tests/arbiter_test.cpp
+	tests/asr_test.cpp
+	tests/fixtures/
+	tests/integration_runtime_loop_test.cpp
+	tests/nlp_test.cpp
+	tests/synthetic_plugin_fsm_test.cpp
+	tests/timeseries_test.cpp
+	tests/tts_test.cpp
+
+no changes added to commit (use "git add" and/or "git commit -a")

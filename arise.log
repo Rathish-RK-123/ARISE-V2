@@ -1,0 +1,2 @@
+[2026-08-10 11:40:27.803] [arise] [info] [9074] [main] ARISE edge daemon starting
+[2026-08-10 11:40:27.803] [arise] [critical] [9074] [main] Fatal exception: Contract file not found: /etc/arise/arise.yaml
