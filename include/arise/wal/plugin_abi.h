@@ -160,6 +160,8 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
                                const CTensor* inputs, size_t num_inputs,
                                CTensor* outputs, size_t num_outputs);
 
+void arise_plugin_free_output(void* ptr);
+
 #ifdef __cplusplus
 }
 #endif

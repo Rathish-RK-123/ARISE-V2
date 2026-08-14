@@ -573,7 +573,7 @@ private:
 TEST_F(SafetyTestFixture, ZeroSensorEnvironment_NoShutdown) {
     // Case A: No thermal sensor discovered (container, VM, workstation)
     std::atomic<bool> shutdown_called{false};
-    auto provider = std::make_unique<MockTestSensorProvider>(false, std::vector<std::optional<double>>{});
+    std::unique_ptr<sensors::ISensorProvider> provider = std::make_unique<MockTestSensorProvider>(false, std::vector<std::optional<double>>{});
 
     SafetyLayer safety(
         bus_, logger_,
@@ -594,7 +594,7 @@ TEST_F(SafetyTestFixture, DiscoveredSensorReadFailure_TriggersShutdown) {
 
     // Sequence: 45.0C initially, then read failure (nullopt)
     std::vector<std::optional<double>> sequence = { 45.0, std::nullopt };
-    auto provider = std::make_unique<MockTestSensorProvider>(true, sequence);
+    std::unique_ptr<sensors::ISensorProvider> provider = std::make_unique<MockTestSensorProvider>(true, sequence);
 
     SafetyLayer safety(
         bus_, logger_,
@@ -618,7 +618,7 @@ TEST_F(SafetyTestFixture, NormalSensorReading_NoShutdown) {
     std::atomic<bool> shutdown_called{false};
 
     std::vector<std::optional<double>> sequence = { 50.0 };
-    auto provider = std::make_unique<MockTestSensorProvider>(true, sequence);
+    std::unique_ptr<sensors::ISensorProvider> provider = std::make_unique<MockTestSensorProvider>(true, sequence);
 
     SafetyLayer safety(
         bus_, logger_,
@@ -634,7 +634,7 @@ TEST_F(SafetyTestFixture, JThreadCleanShutdown) {
     // Verifies that std::jthread + std::stop_token joins cleanly on stop/destruction without hangs or leaks
     std::atomic<bool> shutdown_called{false};
     std::vector<std::optional<double>> sequence = { 40.0 };
-    auto provider = std::make_unique<MockTestSensorProvider>(true, sequence);
+    std::unique_ptr<sensors::ISensorProvider> provider = std::make_unique<MockTestSensorProvider>(true, sequence);
 
     {
         SafetyLayer safety(

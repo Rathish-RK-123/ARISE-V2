@@ -6,6 +6,8 @@
 #include "arise/action_executor.hpp"
 #include "arise/backend/inference_manager.hpp"
 #include "arise/wal/plugin_manager.hpp"
+#include "arise/sensors/sensor_provider.hpp"
+#include "arise/backend/onnx_engine.hpp"
 
 #include <filesystem>
 #include <memory>
@@ -182,3 +184,79 @@ TEST_F(IntegrationRuntimeLoopTest, ContinuousInferenceLoopExecutesAndAdapts) {
         EXPECT_EQ(received_events.back().backend, "ONNX");
     }
 }
+
+TEST_F(IntegrationRuntimeLoopTest, ZeroMockEndToEndRealHardwareSensorsAndONNXInference) {
+    // 1. Real Hardware Telemetry Discovery
+    auto universal_sensor = std::make_unique<sensors::UniversalSensorProvider>();
+    std::string metadata = universal_sensor->get_metadata();
+    EXPECT_FALSE(metadata.empty());
+    
+    auto telemetry = std::make_shared<TelemetryEngine>(std::move(universal_sensor), logger_);
+    telemetry->start();
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    
+    auto snapshot = telemetry->get_latest_snapshot();
+    EXPECT_FALSE(snapshot.source_metadata.empty());
+    telemetry->stop();
+
+    // 2. Real FSM Mission Transition
+    auto fsm_bus = std::make_shared<EventBus<FSMEvent>>();
+    wal::StateGraph state_graph;
+    state_graph.initial_state = "NOMINAL";
+    state_graph.nodes["NOMINAL"] = wal::StateNode{};
+    MissionFSM fsm(fsm_bus, logger_, state_graph);
+    EXPECT_EQ(fsm.current_state(), "NOMINAL");
+
+    // 3. Real ONNX Runtime Inference Execution
+    std::string model_path = "tests/fixtures/tiny_add.onnx";
+    if (!fs::exists(model_path)) {
+        model_path = "../tests/fixtures/tiny_add.onnx";
+    }
+    if (!fs::exists(model_path)) {
+        model_path = "../../tests/fixtures/tiny_add.onnx";
+    }
+    ASSERT_TRUE(fs::exists(model_path)) << "tiny_add.onnx must exist for zero-mock test";
+
+    backend::ONNXEngine engine;
+    auto model_res = engine.load_model("tiny_add", model_path);
+    ASSERT_TRUE(bool(model_res)) << "Failed to load tiny_add.onnx: " << model_res.error().what();
+    auto handle = std::move(model_res.value());
+    ASSERT_NE(handle.get(), nullptr);
+
+    std::vector<float> input_vals = {10.0f, 20.0f, 30.0f};
+    backend::Tensor in_t;
+    in_t.name = "X";
+    in_t.shape = {1, 3};
+    in_t.data_type = backend::DataType::Float32;
+    in_t.data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(input_vals.data()), input_vals.size() * sizeof(float));
+
+    backend::InferenceRequest req;
+    req.model_handle = handle.get();
+    req.model_id = handle->get_id();
+    req.inputs = {in_t};
+
+    auto submit_res = engine.submit(std::move(req));
+    ASSERT_TRUE(bool(submit_res));
+
+    auto wait_res = engine.wait(submit_res.value(), std::chrono::seconds(5));
+    ASSERT_TRUE(bool(wait_res));
+    
+    const auto& result = wait_res.value();
+    EXPECT_EQ(result.status, backend::InferenceStatus::Completed);
+    ASSERT_FALSE(result.outputs.empty());
+    
+    const auto& out_tensor = result.outputs[0];
+    EXPECT_EQ(out_tensor.name, "Y");
+    EXPECT_EQ(out_tensor.shape, (std::vector<int64_t>{1, 3}));
+
+#ifdef HAS_ONNX
+    // Prove real execution: Y = X + [1.0, 2.0, 3.0] => [11.0, 22.0, 33.0]
+    ASSERT_EQ(out_tensor.data.size_bytes(), 3 * sizeof(float));
+    const float* out_data = reinterpret_cast<const float*>(out_tensor.data.data());
+    EXPECT_FLOAT_EQ(out_data[0], 11.0f);
+    EXPECT_FLOAT_EQ(out_data[1], 22.0f);
+    EXPECT_FLOAT_EQ(out_data[2], 33.0f);
+#endif
+}
+
+

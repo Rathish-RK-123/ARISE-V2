@@ -27,6 +27,7 @@ static ARISEPluginManifest g_manifest = {
 
 struct ARISEPluginHandle {
     bool initialized = false;
+    arise::backend::WhisperEngine* active_engine{nullptr};
 };
 
 const ARISEPluginManifest* arise_plugin_manifest(void) {
@@ -163,6 +164,112 @@ bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, 
     if (state == "REDUCE_BEAM_WIDTH" && target == "SWITCH_MODEL_SIZE") return t < 72.0;
     if (state == "SWITCH_MODEL_SIZE" && target == "NOMINAL") return t < 68.0;
     return false;
+}
+
+void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {
+    if (!plugin || !plugin->active_engine || !action_name) return;
+    std::string act(action_name);
+    if (act == "REDUCE_BEAM_WIDTH") {
+        plugin->active_engine->set_default_beam_size(2);
+    } else if (act == "INCREASE_CHUNK_LENGTH") {
+        plugin->active_engine->set_default_chunk_duration(5000);
+    } else if (act == "SWITCH_MODEL_SIZE") {
+        plugin->active_engine->switch_model_safe("ggml-tiny", "");
+    } else if (act == "EMERGENCY") {
+        plugin->active_engine->set_emergency_mode(true);
+    } else if (act == "RECOVER_BEAM_WIDTH") {
+        plugin->active_engine->set_default_beam_size(5);
+    } else if (act == "RECOVER_CHUNK_LENGTH") {
+        plugin->active_engine->set_default_chunk_duration(0);
+    } else if (act == "CLEAR_EMERGENCY") {
+        plugin->active_engine->set_emergency_mode(false);
+    } else if (act == "RESTORE_NOMINAL") {
+        plugin->active_engine->set_default_beam_size(5);
+        plugin->active_engine->set_default_chunk_duration(0);
+        plugin->active_engine->set_emergency_mode(false);
+    }
+}
+
+// C-ABI Backend Factory Implementation
+ARISEBackendHandle* arise_plugin_create_backend(ARISEPluginHandle* plugin, const char* backend_name) {
+    if (!backend_name) return nullptr;
+    std::string bname(backend_name);
+    if (bname == "Whisper" || bname == "whisper") {
+        auto* engine = new arise::backend::WhisperEngine();
+        if (plugin) {
+            plugin->active_engine = engine;
+        }
+        return reinterpret_cast<ARISEBackendHandle*>(engine);
+    }
+    return nullptr;
+}
+
+void arise_plugin_destroy_backend(ARISEBackendHandle* backend) {
+    if (backend) {
+        delete reinterpret_cast<arise::backend::WhisperEngine*>(backend);
+    }
+}
+
+ARISEModelHandle* arise_plugin_backend_load_model(ARISEBackendHandle* backend, const char* model_id, const char* model_path) {
+    if (!backend || !model_id || !model_path) return nullptr;
+    auto* engine = reinterpret_cast<arise::backend::WhisperEngine*>(backend);
+    auto res = engine->load_model(model_id, model_path);
+    if (!res) return nullptr;
+    return reinterpret_cast<ARISEModelHandle*>(res.value().release());
+}
+
+void arise_plugin_backend_unload_model(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+    if (model) {
+        delete reinterpret_cast<arise::backend::WhisperModelHandle*>(model);
+    }
+}
+
+int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* model, const CTensor* inputs, size_t num_inputs, CTensor* outputs, size_t num_outputs) {
+    if (!backend || !model) return -1;
+    auto* engine = reinterpret_cast<arise::backend::WhisperEngine*>(backend);
+    arise::backend::InferenceRequest req;
+    req.model_handle = reinterpret_cast<arise::backend::IModelHandle*>(model);
+    if (req.model_handle) {
+        req.model_id = req.model_handle->get_id();
+    }
+    for (size_t i = 0; i < num_inputs; ++i) {
+        arise::backend::Tensor t;
+        t.name = inputs[i].name ? inputs[i].name : "input";
+        if (inputs[i].shape && inputs[i].num_dims > 0) {
+            t.shape.assign(inputs[i].shape, inputs[i].shape + inputs[i].num_dims);
+        }
+        t.data_type = static_cast<arise::backend::DataType>(inputs[i].data_type);
+        t.data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(inputs[i].data), inputs[i].data_size);
+        req.inputs.push_back(t);
+    }
+    auto sub_res = engine->submit(req);
+    if (!sub_res) return -1;
+    auto wait_res = engine->wait(sub_res.value(), std::chrono::seconds(60));
+    if (!wait_res || wait_res.value().status != arise::backend::InferenceStatus::Completed) return -1;
+
+    const auto& res = wait_res.value();
+    if (outputs && num_outputs > 0 && !res.outputs.empty()) {
+        const auto& out_t = res.outputs[0];
+        size_t n_bytes = out_t.data.size_bytes();
+        if (outputs[0].data && outputs[0].data_size >= n_bytes) {
+            std::memcpy(outputs[0].data, out_t.data.data(), n_bytes);
+            outputs[0].data_size = n_bytes;
+        } else {
+            void* buf = std::malloc(n_bytes);
+            if (buf) {
+                std::memcpy(buf, out_t.data.data(), n_bytes);
+                outputs[0].data = buf;
+                outputs[0].data_size = n_bytes;
+            }
+        }
+    }
+    return 0;
+}
+
+void arise_plugin_free_output(void* ptr) {
+    if (ptr) {
+        std::free(ptr);
+    }
 }
 
 #ifdef __cplusplus

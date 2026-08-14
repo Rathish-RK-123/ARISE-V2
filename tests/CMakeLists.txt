@@ -30,6 +30,16 @@ if(TARGET GTest::gtest_main)
   arise_enable_static_analysis(arise_contract_cal_test)
   gtest_discover_tests(arise_contract_cal_test)
 
+  add_executable(arise_config_resolution_test
+    config_resolution_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/contract.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_config_resolution_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main
+    yaml-cpp::yaml-cpp spdlog::spdlog pthread)
+  arise_enable_static_analysis(arise_config_resolution_test)
+  gtest_discover_tests(arise_config_resolution_test)
+
   add_executable(arise_backend_test
     backend_test.cpp
     ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
@@ -158,6 +168,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/action_executor.cpp
     ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
+    ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/linux_sensor_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/ina219_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
@@ -189,9 +200,16 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/backend/whisper_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_include_directories(arise_asr_test PRIVATE 
+    ${PROJECT_SOURCE_DIR}/include 
+    ${PROJECT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/include
+    ${PROJECT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/ggml/include)
   target_link_libraries(arise_asr_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog pthread dl)
+  target_link_libraries(arise_asr_test PRIVATE 
+    ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/src/libwhisper.so
+    ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/ggml/src/libggml.so)
   arise_enable_static_analysis(arise_asr_test)
   gtest_discover_tests(arise_asr_test)
 

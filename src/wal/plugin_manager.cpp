@@ -82,6 +82,25 @@ public:
                                             c_outputs.data(), c_outputs.size());
         
         if (res != 0) return Error(ErrorCode::io_failure, "Plugin inference failed with code " + std::to_string(res));
+
+        for (size_t i = 0; i < outputs.size(); ++i) {
+            if (c_outputs[i].data && c_outputs[i].data != outputs[i].data.data()) {
+                // Plugin allocated output buffer (fallback path when input outputs[i].data == nullptr)
+                auto buf = std::make_shared<std::vector<uint8_t>>(
+                    reinterpret_cast<const uint8_t*>(c_outputs[i].data),
+                    reinterpret_cast<const uint8_t*>(c_outputs[i].data) + c_outputs[i].data_size
+                );
+                outputs[i].owning_buffer = buf;
+                outputs[i].data = std::span<uint8_t>(buf->data(), buf->size());
+                if (plugin_->fn_free_output) {
+                    plugin_->fn_free_output(c_outputs[i].data);
+                } else {
+                    std::free(c_outputs[i].data);
+                }
+            } else if (c_outputs[i].data) {
+                outputs[i].data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(c_outputs[i].data), c_outputs[i].data_size);
+            }
+        }
         return {};
     }
 
@@ -209,6 +228,7 @@ PluginWrapper::PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginM
     fn_backend_load = reinterpret_cast<decltype(fn_backend_load)>(dlsym(raw_handle, "arise_plugin_backend_load_model"));
     fn_backend_unload = reinterpret_cast<decltype(fn_backend_unload)>(dlsym(raw_handle, "arise_plugin_backend_unload_model"));
     fn_backend_infer = BIND_SYM(raw_handle, backend_infer);
+    fn_free_output = reinterpret_cast<decltype(fn_free_output)>(dlsym(raw_handle, "arise_plugin_free_output"));
 
     if (!fn_create || !fn_destroy || !fn_initialize) {
         throw std::runtime_error("Plugin is missing required C ABI symbols");

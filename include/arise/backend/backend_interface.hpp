@@ -23,7 +23,8 @@ enum class InferenceStatus {
     Completed,
     Failed,
     Cancelled,
-    Timeout
+    Timeout,
+    Cancelling
 };
 
 // Declarative capability discovery for backend engines

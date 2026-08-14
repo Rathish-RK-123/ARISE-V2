@@ -1,2 +1,7 @@
-[2026-08-10 11:40:27.803] [arise] [info] [9074] [main] ARISE edge daemon starting
-[2026-08-10 11:40:27.803] [arise] [critical] [9074] [main] Fatal exception: Contract file not found: /etc/arise/arise.yaml
+[2026-08-13 23:46:19.745] [arise] [info] [114863] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-08-13 23:46:19.745] [arise] [info] [114863] [PluginManager] Discovered plugin: SpeechRecognition Reference Plugin v1.0.0 (Workload: SpeechRecognition)
+[2026-08-13 23:46:19.746] [arise] [info] [114863] [PluginManager] Discovered plugin: TimeSeriesForecasting Reference Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-08-13 23:46:19.746] [arise] [info] [114863] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-08-13 23:46:19.747] [arise] [info] [114863] [PluginManager] Discovered plugin: AnomalyDetection Reference Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-08-13 23:46:19.747] [arise] [info] [114863] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-08-13 23:46:19.747] [arise] [info] [114863] [PluginManager] Activated plugin for workload: SpeechRecognition

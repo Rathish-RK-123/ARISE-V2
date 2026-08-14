@@ -77,6 +77,7 @@ private:
     decltype(&arise_plugin_backend_load_model) fn_backend_load = nullptr;
     decltype(&arise_plugin_backend_unload_model) fn_backend_unload = nullptr;
     decltype(&arise_plugin_backend_infer) fn_backend_infer = nullptr;
+    decltype(&arise_plugin_free_output) fn_free_output = nullptr;
 
     friend class PluginBackendWrapper;
 };

@@ -23,3 +23,6 @@ compile_commands.json
 # Ignore large files and build directories
 build*/
 tests/fixtures/*.onnx
+
+# Ignore large model files
+models/*.bin

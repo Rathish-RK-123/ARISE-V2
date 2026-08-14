@@ -21,7 +21,11 @@ include(Packaging)
 option(ARISE_USE_OPENCV "Build with OpenCV support (CV workloads)" OFF)
 option(ARISE_USE_ONNX "Build with ONNX Runtime backend" ON)
 option(ARISE_USE_LLAMACPP "Build with llama.cpp backend" OFF)
-option(ARISE_USE_WHISPER "Build with whisper.cpp ASR backend" ON)
+option(ARISE_USE_WHISPERCPP "Build with whisper.cpp ASR backend" OFF)
+option(ARISE_USE_WHISPER "Backward compatibility alias for ARISE_USE_WHISPERCPP" OFF)
+if(ARISE_USE_WHISPER)
+  set(ARISE_USE_WHISPERCPP ON)
+endif()
 option(ARISE_USE_RCLCPP "Build with ROS2/rclcpp support" OFF)
 
 if(ARISE_USE_OPENCV)
@@ -48,9 +52,41 @@ if(ARISE_USE_ONNX)
     set(ONNXRUNTIME_LIB "${onnxruntime_sdk_SOURCE_DIR}/lib/libonnxruntime.so")
   endif()
 endif()
+
 if(ARISE_USE_LLAMACPP)
-  find_library(LLAMACPP_LIB llama)
+  # Pinned release: tag b3600 (commit b3600)
+  message(STATUS "ARISE: Fetching llama.cpp (pinned tag b3600)...")
+  include(FetchContent)
+  set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+  set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+  FetchContent_Declare(
+    llamacpp_sdk
+    URL https://github.com/ggerganov/llama.cpp/archive/refs/tags/b3600.tar.gz
+  )
+  FetchContent_MakeAvailable(llamacpp_sdk)
+  set(LLAMACPP_INCLUDE "${llamacpp_sdk_SOURCE_DIR}/include" "${llamacpp_sdk_SOURCE_DIR}/ggml/include")
+  set(LLAMACPP_LIB llama)
 endif()
+
+if(ARISE_USE_WHISPERCPP)
+  # Pinned release: tag v1.7.1
+  message(STATUS "ARISE: Fetching whisper.cpp (pinned tag v1.7.1)...")
+  include(FetchContent)
+  set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+  FetchContent_Declare(
+    whispercpp_sdk
+    URL https://github.com/ggerganov/whisper.cpp/archive/refs/tags/v1.7.1.tar.gz
+  )
+  FetchContent_MakeAvailable(whispercpp_sdk)
+  if(TARGET whisper)
+    target_include_directories(whisper BEFORE PRIVATE "${whispercpp_sdk_SOURCE_DIR}/ggml/include" "${whispercpp_sdk_SOURCE_DIR}/include" "${whispercpp_sdk_SOURCE_DIR}")
+  endif()
+  set(WHISPERCPP_INCLUDE "${whispercpp_sdk_SOURCE_DIR}/include" "${whispercpp_sdk_SOURCE_DIR}")
+  set(WHISPERCPP_LIB whisper)
+endif()
+
 if(ARISE_USE_RCLCPP)
   find_package(rclcpp REQUIRED)
 endif()
@@ -90,9 +126,16 @@ target_compile_features(arise_plugin_cv PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_cv PROPERTIES PREFIX "")
 
 add_library(arise_plugin_asr SHARED src/plugins/asr/asr_plugin.cpp src/backend/whisper_engine.cpp)
-target_include_directories(arise_plugin_asr PRIVATE include)
+target_include_directories(arise_plugin_asr PRIVATE 
+  include 
+  ${CMAKE_CURRENT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/ggml/include)
 target_compile_features(arise_plugin_asr PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_asr PROPERTIES PREFIX "")
+target_link_libraries(arise_plugin_asr PRIVATE 
+  ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/src/libwhisper.so
+  ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/ggml/src/libggml.so)
+
 
 add_library(arise_plugin_tts SHARED src/plugins/tts/tts_plugin.cpp src/onnx_engine.cpp)
 target_include_directories(arise_plugin_tts PRIVATE include)
