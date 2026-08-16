@@ -1,0 +1,7 @@
+{
+  "workload": "ReinforcementLearning",
+  "model_id": "go1-velocity-ppo",
+  "policy_latency_ms": 0.022,
+  "policy_action_dimension": 12,
+  "custom_signal": "healthy"
+}

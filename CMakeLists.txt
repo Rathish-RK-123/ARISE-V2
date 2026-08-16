@@ -32,6 +32,10 @@ if(ARISE_USE_OPENCV)
   find_package(OpenCV REQUIRED)
 endif()
 if(ARISE_USE_ONNX)
+  # PatchTST is encoded as ONNX IR v10.  The previously bundled 1.17.3
+  # runtime rejects that container before it can validate the graph; keep the
+  # bundled runtime on this exact, integrity-pinned release instead.
+  set(ARISE_ONNXRUNTIME_VERSION "1.29.0")
   find_library(ONNXRUNTIME_LIB onnxruntime)
   find_path(ONNXRUNTIME_INCLUDE onnxruntime_cxx_api.h)
 
@@ -39,13 +43,16 @@ if(ARISE_USE_ONNX)
     message(STATUS "System ONNX Runtime not found. Fetching official ONNX Runtime C++ binaries...")
     include(FetchContent)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
-      set(ONNX_URL "https://github.com/microsoft/onnxruntime/releases/download/v1.17.3/onnxruntime-linux-aarch64-1.17.3.tgz")
+      set(ONNX_URL "https://github.com/microsoft/onnxruntime/releases/download/v${ARISE_ONNXRUNTIME_VERSION}/onnxruntime-linux-aarch64-${ARISE_ONNXRUNTIME_VERSION}.tgz")
+      set(ONNX_URL_HASH "SHA256=e1799098ebc054b370f6176a450f158720f297818c613e5dc99b92e2ec82346f")
     else()
-      set(ONNX_URL "https://github.com/microsoft/onnxruntime/releases/download/v1.17.3/onnxruntime-linux-x64-1.17.3.tgz")
+      set(ONNX_URL "https://github.com/microsoft/onnxruntime/releases/download/v${ARISE_ONNXRUNTIME_VERSION}/onnxruntime-linux-x64-${ARISE_ONNXRUNTIME_VERSION}.tgz")
+      set(ONNX_URL_HASH "SHA256=c3fddc4f139a045b0c4902c57410f0694f1c2fdf9b6939fbe38b1aeae7cd14ba")
     endif()
     FetchContent_Declare(
       onnxruntime_sdk
       URL ${ONNX_URL}
+      URL_HASH ${ONNX_URL_HASH}
     )
     FetchContent_MakeAvailable(onnxruntime_sdk)
     set(ONNXRUNTIME_INCLUDE "${onnxruntime_sdk_SOURCE_DIR}/include")
@@ -53,20 +60,11 @@ if(ARISE_USE_ONNX)
   endif()
 endif()
 
-if(ARISE_USE_LLAMACPP)
-  # Pinned release: tag b3600 (commit b3600)
-  message(STATUS "ARISE: Fetching llama.cpp (pinned tag b3600)...")
-  include(FetchContent)
-  set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-  set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-  set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
-  FetchContent_Declare(
-    llamacpp_sdk
-    URL https://github.com/ggerganov/llama.cpp/archive/refs/tags/b3600.tar.gz
-  )
-  FetchContent_MakeAvailable(llamacpp_sdk)
-  set(LLAMACPP_INCLUDE "${llamacpp_sdk_SOURCE_DIR}/include" "${llamacpp_sdk_SOURCE_DIR}/ggml/include")
-  set(LLAMACPP_LIB llama)
+if(BUILD_TESTING AND ARISE_USE_ONNX)
+  add_executable(arise_onnxruntime_lsan_repro tests/onnxruntime_lsan_repro.cpp)
+  target_compile_features(arise_onnxruntime_lsan_repro PRIVATE cxx_std_20)
+  target_include_directories(arise_onnxruntime_lsan_repro PRIVATE ${ONNXRUNTIME_INCLUDE})
+  target_link_libraries(arise_onnxruntime_lsan_repro PRIVATE ${ONNXRUNTIME_LIB})
 endif()
 
 if(ARISE_USE_WHISPERCPP)
@@ -83,8 +81,26 @@ if(ARISE_USE_WHISPERCPP)
   if(TARGET whisper)
     target_include_directories(whisper BEFORE PRIVATE "${whispercpp_sdk_SOURCE_DIR}/ggml/include" "${whispercpp_sdk_SOURCE_DIR}/include" "${whispercpp_sdk_SOURCE_DIR}")
   endif()
-  set(WHISPERCPP_INCLUDE "${whispercpp_sdk_SOURCE_DIR}/include" "${whispercpp_sdk_SOURCE_DIR}")
+  set(WHISPERCPP_INCLUDE "${whispercpp_sdk_SOURCE_DIR}/include" "${whispercpp_sdk_SOURCE_DIR}/ggml/include" "${whispercpp_sdk_SOURCE_DIR}")
   set(WHISPERCPP_LIB whisper)
+endif()
+
+if(ARISE_USE_LLAMACPP)
+  # Pinned release: tag b3800. whisper.cpp is configured
+  # first because both projects use a target named ggml; this lets llama.cpp
+  # consume the compatible ggml target instead of silently overriding it.
+  message(STATUS "ARISE: Fetching llama.cpp (pinned tag b3800)...")
+  include(FetchContent)
+  set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+  set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+  FetchContent_Declare(
+    llamacpp_sdk
+    URL https://github.com/ggerganov/llama.cpp/archive/refs/tags/b3800.tar.gz
+  )
+  FetchContent_MakeAvailable(llamacpp_sdk)
+  set(LLAMACPP_INCLUDE "${llamacpp_sdk_SOURCE_DIR}/include" "${llamacpp_sdk_SOURCE_DIR}/ggml/include")
+  set(LLAMACPP_LIB llama)
 endif()
 
 if(ARISE_USE_RCLCPP)
@@ -106,6 +122,10 @@ add_executable(arised
   src/safety.cpp
   src/contract.cpp
   src/calibration.cpp
+  src/runtime.cpp
+  src/thermal_predictor.cpp
+  src/backend/backend_registry.cpp
+  src/hardware/accelerator_inventory.cpp
   src/logger.cpp
   src/inference_manager.cpp
   src/backend/llama_engine.cpp
@@ -128,19 +148,21 @@ set_target_properties(arise_plugin_cv PROPERTIES PREFIX "")
 add_library(arise_plugin_asr SHARED src/plugins/asr/asr_plugin.cpp src/backend/whisper_engine.cpp)
 target_include_directories(arise_plugin_asr PRIVATE 
   include 
-  ${CMAKE_CURRENT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/include
-  ${CMAKE_CURRENT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/ggml/include)
+  ${WHISPERCPP_INCLUDE})
 target_compile_features(arise_plugin_asr PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_asr PROPERTIES PREFIX "")
-target_link_libraries(arise_plugin_asr PRIVATE 
-  ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/src/libwhisper.so
-  ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/ggml/src/libggml.so)
+if(TARGET whisper)
+  # Link targets, not an assumed FetchContent directory layout.  whisper
+  # carries its actual ggml dependency, which may be shared with llama.cpp.
+  target_link_libraries(arise_plugin_asr PRIVATE whisper)
+endif()
 
 
-add_library(arise_plugin_tts SHARED src/plugins/tts/tts_plugin.cpp src/onnx_engine.cpp)
+add_library(arise_plugin_tts SHARED src/plugins/tts/tts_plugin.cpp src/backend/espeak_engine.cpp)
 target_include_directories(arise_plugin_tts PRIVATE include)
 target_compile_features(arise_plugin_tts PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_tts PROPERTIES PREFIX "")
+target_link_libraries(arise_plugin_tts PRIVATE dl)
 
 add_library(arise_plugin_nlp SHARED src/plugins/nlp/nlp_plugin.cpp src/onnx_engine.cpp)
 target_include_directories(arise_plugin_nlp PRIVATE include)
@@ -157,14 +179,28 @@ target_include_directories(arise_plugin_anomaly PRIVATE include)
 target_compile_features(arise_plugin_anomaly PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_anomaly PROPERTIES PREFIX "")
 
+add_library(arise_plugin_rl SHARED src/plugins/rl/rl_plugin.cpp src/onnx_engine.cpp)
+target_include_directories(arise_plugin_rl PRIVATE include)
+target_compile_features(arise_plugin_rl PRIVATE cxx_std_20)
+set_target_properties(arise_plugin_rl PROPERTIES PREFIX "")
+
+# A declarative robotics workload profile.  This intentionally contains no
+# ROS 2/rclcpp/DDS implementation and therefore has no model/backend linkage.
+add_library(arise_plugin_robotics SHARED src/plugins/robotics/robotics_plugin.cpp)
+target_include_directories(arise_plugin_robotics PRIVATE include)
+target_compile_features(arise_plugin_robotics PRIVATE cxx_std_20)
+set_target_properties(arise_plugin_robotics PROPERTIES PREFIX "")
+
+add_library(arise_plugin_sensor_fusion SHARED src/plugins/sensor_fusion/sensor_fusion_plugin.cpp)
+target_include_directories(arise_plugin_sensor_fusion PRIVATE include)
+target_compile_features(arise_plugin_sensor_fusion PRIVATE cxx_std_20)
+set_target_properties(arise_plugin_sensor_fusion PROPERTIES PREFIX "")
+
 if(ARISE_USE_ONNX)
   target_compile_definitions(arise_plugin_cv PRIVATE HAS_ONNX)
   target_include_directories(arise_plugin_cv PRIVATE ${ONNXRUNTIME_INCLUDE})
   target_link_libraries(arise_plugin_cv PRIVATE ${ONNXRUNTIME_LIB})
 
-  target_compile_definitions(arise_plugin_tts PRIVATE HAS_ONNX)
-  target_include_directories(arise_plugin_tts PRIVATE ${ONNXRUNTIME_INCLUDE})
-  target_link_libraries(arise_plugin_tts PRIVATE ${ONNXRUNTIME_LIB})
 
   target_compile_definitions(arise_plugin_nlp PRIVATE HAS_ONNX)
   target_include_directories(arise_plugin_nlp PRIVATE ${ONNXRUNTIME_INCLUDE})
@@ -177,6 +213,10 @@ if(ARISE_USE_ONNX)
   target_compile_definitions(arise_plugin_anomaly PRIVATE HAS_ONNX)
   target_include_directories(arise_plugin_anomaly PRIVATE ${ONNXRUNTIME_INCLUDE})
   target_link_libraries(arise_plugin_anomaly PRIVATE ${ONNXRUNTIME_LIB})
+
+  target_compile_definitions(arise_plugin_rl PRIVATE HAS_ONNX)
+  target_include_directories(arise_plugin_rl PRIVATE ${ONNXRUNTIME_INCLUDE})
+  target_link_libraries(arise_plugin_rl PRIVATE ${ONNXRUNTIME_LIB})
 endif()
 
 if(ARISE_USE_OPENCV)
@@ -210,11 +250,23 @@ if(ARISE_USE_OPENCV)
   target_compile_definitions(arised PRIVATE HAS_OPENCV)
 endif()
 if(ARISE_USE_ONNX)
+  target_sources(arised PRIVATE src/onnx_engine.cpp)
+  target_compile_definitions(arised PRIVATE HAS_ONNX)
+  target_include_directories(arised PRIVATE ${ONNXRUNTIME_INCLUDE})
+  target_link_libraries(arised PRIVATE ${ONNXRUNTIME_LIB})
   target_sources(arise_plugin_cv PRIVATE src/onnx_engine.cpp)
   target_link_libraries(arise_plugin_cv PRIVATE ${ONNXRUNTIME_LIB})
   target_include_directories(arise_plugin_cv PRIVATE ${ONNXRUNTIME_INCLUDE})
   target_compile_definitions(arise_plugin_cv PRIVATE HAS_ONNX)
 endif()
+if(ARISE_USE_WHISPERCPP)
+  target_sources(arised PRIVATE src/backend/whisper_engine.cpp)
+  target_compile_definitions(arised PRIVATE HAS_WHISPER)
+  target_include_directories(arised PRIVATE ${WHISPERCPP_INCLUDE})
+  target_link_libraries(arised PRIVATE whisper)
+endif()
+target_sources(arised PRIVATE src/backend/espeak_engine.cpp)
+target_compile_definitions(arised PRIVATE HAS_ESPEAK)
 if(ARISE_USE_LLAMACPP)
   target_link_libraries(arised PRIVATE ${LLAMACPP_LIB})
   target_compile_definitions(arised PRIVATE HAS_LLAMACPP)

@@ -172,6 +172,13 @@ void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_n
     if (act == "REDUCE_BEAM_WIDTH") {
         plugin->active_engine->set_default_beam_size(2);
     } else if (act == "INCREASE_CHUNK_LENGTH") {
+        /*
+         * whisper.cpp v1.7.1 uses duration_ms to bound decoding's seek range, but
+         * still pads mel generation by WHISPER_CHUNK_SIZE and builds a fixed
+         * audio-context encoder input.  This action is therefore an audio-window
+         * control; it is not advertised as an encoder-compute reduction.  Model
+         * switching and beam-width reduction are the compute degradation levers.
+         */
         plugin->active_engine->set_default_chunk_duration(5000);
     } else if (act == "SWITCH_MODEL_SIZE") {
         plugin->active_engine->switch_model_safe("ggml-tiny", "");

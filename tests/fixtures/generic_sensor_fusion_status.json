@@ -1,0 +1,7 @@
+{
+  "workload": "SensorFusion",
+  "sensor_fusion_rate_hz": 2,
+  "sensor_fusion_active_sensor_count": 2,
+  "sensor_fusion_innovation_rms": 1.13,
+  "custom_signal": "gps-degraded"
+}

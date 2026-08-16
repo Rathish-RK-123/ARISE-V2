@@ -1,0 +1,7 @@
+{
+  "algorithm": "weighted_scalar_fusion",
+  "state_dimension": 3,
+  "imu_weight": 0.20,
+  "wheel_odometry_weight": 0.30,
+  "gps_weight": 0.50
+}

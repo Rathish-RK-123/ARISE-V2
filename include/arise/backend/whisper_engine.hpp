@@ -94,6 +94,7 @@ public:
     int get_current_beam_size() const;
     int get_current_chunk_duration() const;
     size_t get_process_rss_kb() const;
+    size_t get_all_requests_count() const;
 
 private:
     struct RequestItem {

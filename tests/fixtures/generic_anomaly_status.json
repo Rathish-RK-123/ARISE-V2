@@ -1,0 +1,7 @@
+{
+  "workload": "AnomalyDetection",
+  "model_id": "jena-isolation-forest",
+  "anomaly_decision_margin": -0.049533,
+  "anomaly_threshold": 0,
+  "custom_signal": "healthy"
+}

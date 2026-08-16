@@ -1,0 +1,11 @@
+# Three held-out, observed Jena Climate vectors used for ARISE Anomaly tests.
+# Source archive: https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip
+# Archive SHA-256: 63d757501e92284a7de7cdbef0337f03b24e13ead7ac2b5b8c86a18d8e38ba5b
+# Columns: p (mbar), T (degC), Tdew (degC), rh (%), VPmax (mbar), VPact (mbar), rho (g/m**3)
+# Each row is a real observation held out from the first 50,000 rows used to fit
+# models/anomaly/jena-isolation-forest.onnx.  The model's real decision margins
+# at export validation were respectively -0.0495325, 0.1911380, and 0.2554006.
+# timestamps: 27.01.2010 04:30:00, 03.01.2011 12:40:00, 16.05.2010 00:50:00
+1008.350000,-17.870000,-19.610000,86.100000,1.490000,1.280000,1375.300000
+994.500000,0.550000,-3.740000,72.800000,6.360000,4.630000,1263.520000
+983.180000,5.560000,2.450000,80.300000,9.080000,7.290000,1225.400000

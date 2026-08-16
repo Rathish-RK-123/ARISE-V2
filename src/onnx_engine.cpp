@@ -2,13 +2,18 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
+#include <stdexcept>
 
 namespace arise {
 namespace backend {
 
+static Ort::Env& get_shared_ort_env() {
+    static Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "ARISE_ONNX");
+    return env;
+}
+
 ONNXEngine::ONNXEngine()
-    : env_(ORT_LOGGING_LEVEL_WARNING, "ARISE_ONNX"),
-      memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)) {
+    : memory_info_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)) {
     session_options_.SetIntraOpNumThreads(4);
     session_options_.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
     worker_thread_ = std::thread(&ONNXEngine::worker_loop, this);
@@ -29,7 +34,7 @@ BackendCapabilities ONNXEngine::get_capabilities() const {
     caps.supports_batching = true;
     caps.supports_quantization = true;
     caps.supported_tensor_formats = {"NCHW", "NHWC", "1D"};
-    caps.supported_precisions = {DataType::Float32, DataType::Int8, DataType::UInt8, DataType::Int32};
+    caps.supported_precisions = {DataType::Float32, DataType::Int8, DataType::UInt8, DataType::Int32, DataType::Int64};
     caps.supported_devices = {"CPU"};
     return caps;
 }
@@ -37,7 +42,7 @@ BackendCapabilities ONNXEngine::get_capabilities() const {
 Result<std::unique_ptr<IModelHandle>> ONNXEngine::load_model(const std::string& model_id, const std::string& model_path) {
     try {
 #ifdef HAS_ONNX
-        Ort::Session session(env_, model_path.c_str(), session_options_);
+        Ort::Session session(get_shared_ort_env(), model_path.c_str(), session_options_);
         
         Ort::AllocatorWithDefaultOptions allocator;
         std::vector<std::string> input_names;
@@ -230,6 +235,7 @@ void ONNXEngine::worker_loop() {
                 if (t.data_type == DataType::Int8) type = ONNX_TENSOR_ELEMENT_DATA_TYPE_INT8;
                 else if (t.data_type == DataType::UInt8) type = ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8;
                 else if (t.data_type == DataType::Int32) type = ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32;
+                else if (t.data_type == DataType::Int64) type = ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64;
 
                 std::vector<int64_t> shape_int64(t.shape.begin(), t.shape.end());
                 input_tensors.push_back(Ort::Value::CreateTensor(memory_info_,
@@ -259,6 +265,10 @@ void ONNXEngine::worker_loop() {
                 else if (type == ONNX_TENSOR_ELEMENT_DATA_TYPE_INT8) { bytes = count * sizeof(int8_t); dt = DataType::Int8; }
                 else if (type == ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8) { bytes = count * sizeof(uint8_t); dt = DataType::UInt8; }
                 else if (type == ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32) { bytes = count * sizeof(int32_t); dt = DataType::Int32; }
+                else if (type == ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64) { bytes = count * sizeof(int64_t); dt = DataType::Int64; }
+                else {
+                    throw std::runtime_error("Unsupported ONNX output tensor type");
+                }
 
                 auto owning_vec = std::make_shared<std::vector<uint8_t>>(bytes);
                 std::memcpy(owning_vec->data(), output_tensors[i].GetTensorMutableData<void>(), bytes);

@@ -1,0 +1,62 @@
+{
+  "artifact": "jena-isolation-forest.onnx",
+  "archive_sha256": "63d757501e92284a7de7cdbef0337f03b24e13ead7ac2b5b8c86a18d8e38ba5b",
+  "feature_columns": [
+    "p (mbar)",
+    "T (degC)",
+    "Tdew (degC)",
+    "rh (%)",
+    "VPmax (mbar)",
+    "VPact (mbar)",
+    "rho (g/m**3)"
+  ],
+  "model": "sklearn.ensemble.IsolationForest",
+  "n_estimators": 128,
+  "max_samples": 256,
+  "contamination": 0.01,
+  "random_seed": 20260815,
+  "training_rows": 50000,
+  "training_status": "fit from the first 50,000 finite 10-minute Jena Climate observations",
+  "versions": {
+    "onnx": "1.16.2",
+    "onnxruntime_validation": "1.27.0",
+    "scikit_learn": "1.5.2",
+    "skl2onnx": "1.20.0"
+  },
+  "onnx_contract": {
+    "input": {
+      "name": "X",
+      "shape": [
+        "batch",
+        7
+      ],
+      "type": "float32"
+    },
+    "outputs": [
+      {
+        "name": "label",
+        "shape": [
+          "batch",
+          1
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "scores",
+        "shape": [
+          "batch",
+          1
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "score_samples",
+        "shape": [
+          "batch",
+          1
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  }
+}

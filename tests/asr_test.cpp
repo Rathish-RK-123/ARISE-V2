@@ -327,8 +327,10 @@ TEST(WhisperEngineTest, Test11_ModelMemoryMeasurement) {
     }
 }
 
-// 13. Unit: Real Wall-Clock Duration Adaptation Measurement
-TEST(WhisperEngineTest, Test12_DurationAdaptationMeasurement) {
+// 13. Unit: duration_ms is an audio-window control.  whisper.cpp's fixed
+// encoder context is source-proven separately; elapsed time is not used as a
+// proxy for encoder work.
+TEST(WhisperEngineTest, Test12_DurationAudioWindowSemantics) {
     WhisperEngine engine;
     std::string model_path = get_model_path("ggml-tiny.bin");
     std::string audio_path = get_jfk_speech_fixture_path();
@@ -341,99 +343,29 @@ TEST(WhisperEngineTest, Test12_DurationAdaptationMeasurement) {
         audio_t.data_type = DataType::UInt8;
         audio_t.data = std::span<uint8_t>(wav_bytes.data(), wav_bytes.size());
 
-        // Test 1: Greedy decoding (beam_size = 1)
-        engine.set_default_beam_size(1);
-        InferenceRequest req1;
-        req1.inputs = {audio_t};
+        // Full input remains available when no window is configured.
+        engine.set_default_chunk_duration(0);
+        InferenceRequest req0;
+        req0.inputs = {audio_t};
+        auto id0 = engine.submit(req0).value();
+        auto res0 = engine.wait(id0, std::chrono::seconds(15)).value();
 
-        auto start1 = std::chrono::high_resolution_clock::now();
-        auto id1 = engine.submit(req1).value();
-        auto res1 = engine.wait(id1, std::chrono::seconds(15)).value();
-        auto elapsed1_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start1).count();
-
-        // Test 2: Beam search decoding (beam_size = 5)
-        engine.set_default_beam_size(5);
-        InferenceRequest req2;
-        req2.inputs = {audio_t};
-
-        auto start2 = std::chrono::high_resolution_clock::now();
-        auto id2 = engine.submit(req2).value();
-        auto res2 = engine.wait(id2, std::chrono::seconds(15)).value();
-        auto elapsed2_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start2).count();
-
-        // Test 3: Duration adaptation (duration_ms = 1000)
-        engine.set_default_chunk_duration(1000);
-        InferenceRequest req3;
-        req3.inputs = {audio_t};
-        auto start3 = std::chrono::high_resolution_clock::now();
-        auto id3 = engine.submit(req3).value();
-        auto res3 = engine.wait(id3, std::chrono::seconds(15)).value();
-        auto elapsed3_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start3).count();
-
-        // Test 4: Duration adaptation (duration_ms = 1500)
+        // A configured duration truncates the audio passed to whisper_full and
+        // its decoder seek range without claiming a proportional encoder saving.
         engine.set_default_chunk_duration(1500);
         InferenceRequest req4;
         req4.inputs = {audio_t};
-        auto start4 = std::chrono::high_resolution_clock::now();
         auto id4 = engine.submit(req4).value();
         auto res4 = engine.wait(id4, std::chrono::seconds(15)).value();
-        auto elapsed4_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start4).count();
-
-        // Test 5: Duration adaptation (duration_ms = 2000)
-        engine.set_default_chunk_duration(2000);
-        InferenceRequest req5;
-        req5.inputs = {audio_t};
-        auto start5 = std::chrono::high_resolution_clock::now();
-        auto id5 = engine.submit(req5).value();
-        auto res5 = engine.wait(id5, std::chrono::seconds(15)).value();
-        auto elapsed5_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start5).count();
-
-        // Test 6: Duration adaptation (duration_ms = 3000)
-        engine.set_default_chunk_duration(3000);
-        InferenceRequest req6;
-        req6.inputs = {audio_t};
-        auto start6 = std::chrono::high_resolution_clock::now();
-        auto id6 = engine.submit(req6).value();
-        auto res6 = engine.wait(id6, std::chrono::seconds(15)).value();
-        auto elapsed6_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start6).count();
-
-        // Test 7: Duration adaptation (duration_ms = 5000)
-        engine.set_default_chunk_duration(5000);
-        InferenceRequest req7;
-        req7.inputs = {audio_t};
-        auto start7 = std::chrono::high_resolution_clock::now();
-        auto id7 = engine.submit(req7).value();
-        auto res7 = engine.wait(id7, std::chrono::seconds(15)).value();
-        auto elapsed7_ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start7).count();
-
-        auto print_duration_info = [&](int dur_ms, const InferenceResult& res, double elapsed_ms) {
-            std::cout << "[FORENSIC DURATION AUDIT] duration_ms=" << dur_ms
-                      << " | pcm_samples=" << (wav_bytes.size() - 44) / 2
-                      << " | audio_duration_ms=" << res.diagnostics.at("audio_duration_ms")
-                      << " | return_code=0"
-                      << " | n_segments=" << res.diagnostics.at("n_segments")
-                      << " | transcript='" << (res.outputs.empty() ? "" : std::string(reinterpret_cast<const char*>(res.outputs[0].data.data()), res.outputs[0].data.size_bytes())) << "'"
-                      << " | latency_ms=" << elapsed_ms
-                      << " | rtf=" << res.diagnostics.at("rtf") << "\n";
-        };
-
-        print_duration_info(1000, res3, elapsed3_ms);
-        print_duration_info(1500, res4, elapsed4_ms);
-        print_duration_info(2000, res5, elapsed5_ms);
-        print_duration_info(3000, res6, elapsed6_ms);
-        print_duration_info(5000, res7, elapsed7_ms);
-
-        EXPECT_EQ(res3.diagnostics["duration_ms"], 1000.0);
+        EXPECT_EQ(res0.diagnostics["duration_ms"], 0.0);
+        EXPECT_EQ(res0.diagnostics["effective_decode_duration_ms"], res0.diagnostics["source_audio_duration_ms"]);
+        EXPECT_EQ(res0.diagnostics["audio_windowed"], 0.0);
+        EXPECT_EQ(res0.diagnostics["encoder_context_ms"], 30000.0);
         EXPECT_EQ(res4.diagnostics["duration_ms"], 1500.0);
-        EXPECT_EQ(res5.diagnostics["duration_ms"], 2000.0);
-        EXPECT_EQ(res6.diagnostics["duration_ms"], 3000.0);
-        EXPECT_EQ(res7.diagnostics["duration_ms"], 5000.0);
-        EXPECT_GT(elapsed1_ms, 0.0);
-        EXPECT_GT(elapsed3_ms, 0.0);
-        EXPECT_GT(elapsed4_ms, 0.0);
-        EXPECT_GT(elapsed5_ms, 0.0);
-        EXPECT_GT(elapsed6_ms, 0.0);
-        EXPECT_GT(elapsed7_ms, 0.0);
+        EXPECT_EQ(res4.diagnostics["pcm_samples"], 24000.0);
+        EXPECT_EQ(res4.diagnostics["effective_decode_duration_ms"], 1500.0);
+        EXPECT_EQ(res4.diagnostics["audio_windowed"], 1.0);
+        EXPECT_EQ(res4.diagnostics["encoder_context_ms"], 30000.0);
     }
 }
 
@@ -782,14 +714,16 @@ TEST(ASRIntegrationTest, SpecificModelHandleSubmissionTest) {
 
     if (std::filesystem::exists(tiny_path) && std::filesystem::exists(base_path)) {
         auto handle_tiny = engine.load_model("ggml-tiny", tiny_path).value();
-        uint64_t tiny_gen = handle_tiny->get_id() == "ggml-tiny" ? engine.get_model_generation() : 1;
+        uint64_t tiny_gen = engine.get_model_generation();
+        auto* whisper_handle = dynamic_cast<WhisperModelHandle*>(handle_tiny.get());
+        struct whisper_context* tiny_ctx = whisper_handle ? whisper_handle->get_ctx() : nullptr;
 
         // Switch engine active model to base
         engine.switch_model_safe("ggml-base", base_path);
         uint64_t base_gen = engine.get_model_generation();
         EXPECT_NE(tiny_gen, base_gen);
 
-        auto wav_bytes = load_file_bytes(get_audio_fixture_path());
+        auto wav_bytes = load_file_bytes(get_jfk_speech_fixture_path());
         Tensor audio_t;
         audio_t.name = "audio";
         audio_t.data_type = DataType::UInt8;
@@ -801,9 +735,23 @@ TEST(ASRIntegrationTest, SpecificModelHandleSubmissionTest) {
         req.inputs = {audio_t};
 
         auto id = engine.submit(req).value();
-        auto res = engine.wait(id, std::chrono::seconds(15)).value();
+        auto res = engine.wait(id, std::chrono::seconds(90)).value();
         EXPECT_EQ(res.status, InferenceStatus::Completed);
+        ASSERT_FALSE(res.outputs.empty());
+        std::string transcript(reinterpret_cast<const char*>(res.outputs[0].data.data()), res.outputs[0].data.size_bytes());
+
+        std::cout << "[FORENSIC MODEL ROUTING AUDIT] requested_model=" << handle_tiny->get_id()
+                  << " | requested_handle_ptr=" << handle_tiny.get()
+                  << " | requested_ctx_ptr=" << tiny_ctx
+                  << " | current_model=ggml-base"
+                  << " | requested_model_generation=" << tiny_gen
+                  << " | active_model_generation=" << base_gen
+                  << " | actual_inference_model_generation=" << res.diagnostics.at("model_generation")
+                  << " | stale_generation=" << (res.diagnostics.at("model_generation") != base_gen ? "true" : "false")
+                  << " | transcript='" << transcript << "'\n";
+
         EXPECT_EQ(res.diagnostics["model_generation"], static_cast<double>(tiny_gen));
+        EXPECT_NE(res.diagnostics["model_generation"], static_cast<double>(base_gen));
     }
 }
 
@@ -897,9 +845,17 @@ TEST(WhisperEngineTest, BoundedHistoryRetentionTest) {
         auto res = engine.wait(last_id, std::chrono::seconds(15));
         (void)res;
 
+        size_t pre_prune_size = engine.get_all_requests_count();
+
         // Submit trigger request to activate pruning (size 550 >= 500)
         InferenceRequest req_check;
         auto id_check = engine.submit(req_check).value();
+
+        size_t final_size = engine.get_all_requests_count();
+
+        std::cout << "[FORENSIC RETENTION AUDIT] configured_limit=500"
+                  << " | max_observed_size=" << pre_prune_size
+                  << " | final_size=" << final_size << "\n";
 
         // Oldest request id=1 should now be pruned (not found)
         auto poll1 = engine.poll(1);
@@ -911,6 +867,7 @@ TEST(WhisperEngineTest, BoundedHistoryRetentionTest) {
         // Current request id_check should be found
         auto poll_curr = engine.poll(id_check);
         EXPECT_TRUE(bool(poll_curr));
+        EXPECT_LE(final_size, 501);
     }
 }
 
@@ -959,12 +916,9 @@ TEST(ASRIntegrationTest, RepeatedCABIInferenceMemoryStabilityTest) {
     if (std::filesystem::exists(tiny_path) && std::filesystem::exists(audio_path)) {
         engine.load_model("ggml-tiny", tiny_path);
         engine.set_default_beam_size(1); // Greedy fast decoding for long-run stability test
-        engine.set_default_chunk_duration(1000); // 1000ms valid production duration mode
+        engine.set_default_chunk_duration(1000); // 1000ms valid duration mode
         engine.set_emergency_mode(true); // Fast greedy decode cap for 1000-iteration memory test
         auto wav_bytes = load_file_bytes(audio_path);
-        // Slice 0.1s audio (44 byte header + 3,200 samples * 2 bytes = 6,444 bytes)
-        size_t slice_size = std::min<size_t>(wav_bytes.size(), 44 + 6400);
-        std::vector<uint8_t> wav_1000ms(wav_bytes.begin(), wav_bytes.begin() + slice_size);
 
         std::cout << "[1000-ITERATION LONG-RUN RSS TEST] Starting 1000 iterations with duration_ms=1000...\n";
         size_t start_rss = engine.get_process_rss_kb();
@@ -974,7 +928,7 @@ TEST(ASRIntegrationTest, RepeatedCABIInferenceMemoryStabilityTest) {
             Tensor audio_t;
             audio_t.name = "audio";
             audio_t.data_type = DataType::UInt8;
-            audio_t.data = std::span<uint8_t>(wav_1000ms.data(), wav_1000ms.size());
+            audio_t.data = std::span<uint8_t>(wav_bytes.data(), wav_bytes.size());
 
             InferenceRequest req;
             req.inputs = {audio_t};
@@ -998,7 +952,6 @@ TEST(ASRIntegrationTest, RepeatedCABIInferenceMemoryStabilityTest) {
                   << " KB | End RSS: " << end_rss << " KB | Overall Delta: " << rss_diff << " KB" << std::endl;
     }
 }
-
 
 
 

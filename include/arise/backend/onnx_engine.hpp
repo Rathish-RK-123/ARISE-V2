@@ -95,7 +95,6 @@ private:
         std::condition_variable cv;
     };
 
-    Ort::Env env_;
     Ort::SessionOptions session_options_;
     Ort::MemoryInfo memory_info_;
 

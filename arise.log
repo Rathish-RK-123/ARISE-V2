@@ -1,7 +1,3 @@
-[2026-08-13 23:46:19.745] [arise] [info] [114863] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
-[2026-08-13 23:46:19.745] [arise] [info] [114863] [PluginManager] Discovered plugin: SpeechRecognition Reference Plugin v1.0.0 (Workload: SpeechRecognition)
-[2026-08-13 23:46:19.746] [arise] [info] [114863] [PluginManager] Discovered plugin: TimeSeriesForecasting Reference Plugin v1.0.0 (Workload: TimeSeriesForecasting)
-[2026-08-13 23:46:19.746] [arise] [info] [114863] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
-[2026-08-13 23:46:19.747] [arise] [info] [114863] [PluginManager] Discovered plugin: AnomalyDetection Reference Plugin v1.0.0 (Workload: AnomalyDetection)
-[2026-08-13 23:46:19.747] [arise] [info] [114863] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
-[2026-08-13 23:46:19.747] [arise] [info] [114863] [PluginManager] Activated plugin for workload: SpeechRecognition
+[2026-08-16 02:19:20.307] [arise] [info] [49955] [InferenceManager] Preloading 2 models
+[2026-08-16 02:19:20.307] [arise] [info] [49955] [InferenceManager] Successfully preloaded model: heavy
+[2026-08-16 02:19:20.307] [arise] [info] [49955] [InferenceManager] Successfully preloaded model: light

@@ -202,32 +202,27 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_include_directories(arise_asr_test PRIVATE 
     ${PROJECT_SOURCE_DIR}/include 
-    ${PROJECT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/include
-    ${PROJECT_SOURCE_DIR}/build/_deps/whispercpp_sdk-src/ggml/include)
+    ${WHISPERCPP_INCLUDE})
   target_link_libraries(arise_asr_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog pthread dl)
-  target_link_libraries(arise_asr_test PRIVATE 
-    ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/src/libwhisper.so
-    ${CMAKE_BINARY_DIR}/_deps/whispercpp_sdk-build/ggml/src/libggml.so)
+  if(TARGET whisper)
+    target_link_libraries(arise_asr_test PRIVATE whisper)
+  endif()
   arise_enable_static_analysis(arise_asr_test)
   gtest_discover_tests(arise_asr_test)
 
   add_executable(arise_tts_test
     tts_test.cpp
     ${PROJECT_SOURCE_DIR}/src/plugins/tts/tts_plugin.cpp
-    ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
+    ${PROJECT_SOURCE_DIR}/src/backend/espeak_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_tts_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog pthread dl)
-  if(ARISE_USE_ONNX)
-    target_compile_definitions(arise_tts_test PRIVATE HAS_ONNX)
-    target_include_directories(arise_tts_test PRIVATE ${ONNXRUNTIME_INCLUDE})
-    target_link_libraries(arise_tts_test PRIVATE ${ONNXRUNTIME_LIB})
-  endif()
   arise_enable_static_analysis(arise_tts_test)
+  add_dependencies(arise_tts_test arise_plugin_tts)
   gtest_discover_tests(arise_tts_test)
 
   add_executable(arise_nlp_test
@@ -245,6 +240,7 @@ if(TARGET GTest::gtest_main)
     target_link_libraries(arise_nlp_test PRIVATE ${ONNXRUNTIME_LIB})
   endif()
   arise_enable_static_analysis(arise_nlp_test)
+  add_dependencies(arise_nlp_test arise_plugin_nlp)
   gtest_discover_tests(arise_nlp_test)
 
   add_executable(arise_timeseries_test
@@ -262,6 +258,9 @@ if(TARGET GTest::gtest_main)
     target_link_libraries(arise_timeseries_test PRIVATE ${ONNXRUNTIME_LIB})
   endif()
   arise_enable_static_analysis(arise_timeseries_test)
+  add_dependencies(arise_timeseries_test arise_plugin_timeseries)
+  target_compile_definitions(arise_timeseries_test PRIVATE
+    ARISE_TIMESERIES_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_timeseries>")
   gtest_discover_tests(arise_timeseries_test)
 
   add_executable(arise_anomaly_test
@@ -279,7 +278,54 @@ if(TARGET GTest::gtest_main)
     target_link_libraries(arise_anomaly_test PRIVATE ${ONNXRUNTIME_LIB})
   endif()
   arise_enable_static_analysis(arise_anomaly_test)
+  add_dependencies(arise_anomaly_test arise_plugin_anomaly)
+  target_compile_definitions(arise_anomaly_test PRIVATE
+    ARISE_ANOMALY_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_anomaly>")
   gtest_discover_tests(arise_anomaly_test)
+
+  add_executable(arise_rl_test
+    rl_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/plugins/rl/rl_plugin.cpp
+    ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_rl_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    spdlog::spdlog pthread dl)
+  if(ARISE_USE_ONNX)
+    target_compile_definitions(arise_rl_test PRIVATE HAS_ONNX)
+    target_include_directories(arise_rl_test PRIVATE ${ONNXRUNTIME_INCLUDE})
+    target_link_libraries(arise_rl_test PRIVATE ${ONNXRUNTIME_LIB})
+  endif()
+  arise_enable_static_analysis(arise_rl_test)
+  add_dependencies(arise_rl_test arise_plugin_rl)
+  target_compile_definitions(arise_rl_test PRIVATE
+    ARISE_RL_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_rl>")
+  gtest_discover_tests(arise_rl_test)
+
+  add_executable(arise_robotics_test
+    robotics_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/plugins/robotics/robotics_plugin.cpp)
+  target_link_libraries(arise_robotics_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    pthread dl)
+  arise_enable_static_analysis(arise_robotics_test)
+  add_dependencies(arise_robotics_test arise_plugin_robotics)
+  target_compile_definitions(arise_robotics_test PRIVATE
+    ARISE_ROBOTICS_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_robotics>")
+  gtest_discover_tests(arise_robotics_test)
+
+  add_executable(arise_sensor_fusion_test
+    sensor_fusion_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/plugins/sensor_fusion/sensor_fusion_plugin.cpp)
+  target_link_libraries(arise_sensor_fusion_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    pthread dl)
+  arise_enable_static_analysis(arise_sensor_fusion_test)
+  add_dependencies(arise_sensor_fusion_test arise_plugin_sensor_fusion)
+  target_compile_definitions(arise_sensor_fusion_test PRIVATE
+    ARISE_SENSOR_FUSION_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_sensor_fusion>")
+  gtest_discover_tests(arise_sensor_fusion_test)
 
   add_executable(arise_arbiter_test
     arbiter_test.cpp)
@@ -288,6 +334,35 @@ if(TARGET GTest::gtest_main)
     spdlog::spdlog pthread dl)
   arise_enable_static_analysis(arise_arbiter_test)
   gtest_discover_tests(arise_arbiter_test)
+
+  if(ARISE_USE_ONNX)
+    add_executable(arise_runtime_test
+      phase3_runtime_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/runtime.cpp
+      ${PROJECT_SOURCE_DIR}/src/thermal_predictor.cpp
+      ${PROJECT_SOURCE_DIR}/src/backend/backend_registry.cpp
+      ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
+      ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/backend/whisper_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/backend/espeak_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/linux_sensor_provider.cpp
+      ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
+      ${PROJECT_SOURCE_DIR}/src/contract.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    target_compile_definitions(arise_runtime_test PRIVATE
+      HAS_ONNX
+      HAS_WHISPER
+      HAS_ESPEAK
+      ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    target_include_directories(arise_runtime_test PRIVATE
+      ${ONNXRUNTIME_INCLUDE}
+      ${WHISPERCPP_INCLUDE})
+    target_link_libraries(arise_runtime_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main
+      yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB} whisper)
+    arise_enable_static_analysis(arise_runtime_test)
+    gtest_discover_tests(arise_runtime_test)
+  endif()
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")
 endif()

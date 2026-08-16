@@ -73,7 +73,9 @@ typedef struct {
     const char* name;
     const int64_t* shape;
     size_t num_dims;
-    int data_type; // 0=Float32, 1=Int8, 2=Int32, 3=Int64, 4=String
+    // Numeric values follow arise::backend::DataType. UTF8 is an ABI-level
+    // transport type for text-oriented plugins.
+    int data_type; // 0=Float32, 1=Int8, 2=UInt8, 3=Int32, 4=Int64, 5=UTF8
     void* data;
     size_t data_size;
 } CTensor;

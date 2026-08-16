@@ -1,0 +1,7 @@
+{
+  "workload": "RoboticsWorkloadAbstraction",
+  "node_execution_rate_hz": 25,
+  "sensor_update_rate_hz": 50,
+  "qos_reliability": "best_effort",
+  "custom_signal": "profile-only-no-ros2"
+}

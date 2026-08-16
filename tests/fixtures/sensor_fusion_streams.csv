@@ -1,0 +1,4 @@
+# Three named, same-unit 3-axis streams for the versioned weighted-fusion configuration.
+# row,imu_x,imu_y,imu_z,wheel_x,wheel_y,wheel_z,gps_x,gps_y,gps_z
+nominal,0.0,0.0,9.8,1.0,2.0,3.0,2.0,4.0,6.0
+noisy_gps,0.0,0.0,9.8,1.0,2.0,3.0,20.0,40.0,60.0

@@ -204,6 +204,11 @@ size_t WhisperEngine::get_process_rss_kb() const {
     return 0;
 }
 
+size_t WhisperEngine::get_all_requests_count() const {
+    std::lock_guard<std::mutex> lock(queue_mutex_);
+    return all_requests_.size();
+}
+
 Result<uint64_t> WhisperEngine::submit(InferenceRequest request) {
     std::lock_guard<std::mutex> q_lock(queue_mutex_);
 
@@ -362,19 +367,57 @@ namespace {
         return s;
     }
 
-    // Helper to parse WAV PCM 16kHz mono audio into Float32 [-1.0, 1.0] samples
+    // Parse RIFF chunks without casting unaligned bytes to native integer types.  WAV
+    // chunks are allowed to be reordered and odd-sized chunks carry a padding byte.
     Result<std::vector<float>> parse_wav_pcm16k_mono(const uint8_t* data, size_t size) {
-        if (size < 44) {
-            return Error(ErrorCode::invalid_argument, "WAV buffer too small (<44 bytes)");
+        if (size < 12) {
+            return Error(ErrorCode::invalid_argument, "WAV buffer too small for RIFF header");
         }
         if (std::memcmp(data, "RIFF", 4) != 0 || std::memcmp(data + 8, "WAVE", 4) != 0) {
             return Error(ErrorCode::invalid_argument, "Invalid RIFF/WAVE header");
         }
 
-        uint16_t audio_format    = read_u16_le(data + 20);
-        uint16_t num_channels    = read_u16_le(data + 22);
-        uint32_t sample_rate     = read_u32_le(data + 24);
-        uint16_t bits_per_sample = read_u16_le(data + 34);
+        uint16_t audio_format = 0;
+        uint16_t num_channels = 0;
+        uint32_t sample_rate = 0;
+        uint16_t bits_per_sample = 0;
+        const uint8_t* pcm_data = nullptr;
+        size_t pcm_bytes = 0;
+        bool have_fmt = false;
+
+        size_t offset = 12;
+        while (offset + 8 <= size) {
+            const uint8_t* chunk = data + offset;
+            const uint32_t chunk_size = read_u32_le(chunk + 4);
+            const size_t payload_offset = offset + 8;
+            if (chunk_size > size - payload_offset) {
+                return Error(ErrorCode::invalid_argument, "WAV chunk exceeds buffer bounds");
+            }
+
+            if (std::memcmp(chunk, "fmt ", 4) == 0) {
+                if (chunk_size < 16) {
+                    return Error(ErrorCode::invalid_argument, "WAV fmt chunk is too small");
+                }
+                audio_format = read_u16_le(data + payload_offset);
+                num_channels = read_u16_le(data + payload_offset + 2);
+                sample_rate = read_u32_le(data + payload_offset + 4);
+                bits_per_sample = read_u16_le(data + payload_offset + 14);
+                have_fmt = true;
+            } else if (std::memcmp(chunk, "data", 4) == 0) {
+                pcm_data = data + payload_offset;
+                pcm_bytes = chunk_size;
+            }
+
+            const size_t padded_chunk_size = static_cast<size_t>(chunk_size) + (chunk_size & 1U);
+            if (padded_chunk_size > size - payload_offset) {
+                return Error(ErrorCode::invalid_argument, "WAV chunk padding exceeds buffer bounds");
+            }
+            offset = payload_offset + padded_chunk_size;
+        }
+
+        if (!have_fmt || !pcm_data) {
+            return Error(ErrorCode::invalid_argument, "WAV requires fmt and data chunks");
+        }
 
         if (sample_rate != 16000) {
             return Error(ErrorCode::invalid_argument, "Unsupported sample rate: " + std::to_string(sample_rate) + " Hz (Must be 16000 Hz)");
@@ -385,28 +428,14 @@ namespace {
         if (audio_format != 1 || bits_per_sample != 16) {
             return Error(ErrorCode::invalid_argument, "Unsupported encoding: Must be 16-bit PCM integer");
         }
-
-        size_t data_offset = 44;
-        while (data_offset + 8 <= size) {
-            if (std::memcmp(data + data_offset, "data", 4) == 0) {
-                break;
-            }
-            uint32_t chunk_size = read_u32_le(data + data_offset + 4);
-            data_offset += 8 + chunk_size;
+        if (pcm_bytes % sizeof(int16_t) != 0) {
+            return Error(ErrorCode::invalid_argument, "WAV PCM data has an incomplete 16-bit sample");
         }
-
-        if (data_offset + 8 > size) {
-            data_offset = 44; // Fallback standard WAV header offset
-        } else {
-            data_offset += 8;
-        }
-
-        size_t pcm_bytes = size > data_offset ? size - data_offset : 0;
         size_t num_samples = pcm_bytes / sizeof(int16_t);
 
         std::vector<float> samples(num_samples);
         for (size_t i = 0; i < num_samples; ++i) {
-            int16_t val = read_i16_le(data + data_offset + i * 2);
+            int16_t val = read_i16_le(pcm_data + i * 2);
             samples[i] = static_cast<float>(val) / 32768.0f;
         }
         return samples;
@@ -489,7 +518,27 @@ void WhisperEngine::worker_loop() {
             continue;
         }
 
-        double audio_duration_ms = (static_cast<double>(pcm_samples.size()) / 16000.0) * 1000.0;
+        double source_audio_duration_ms = (static_cast<double>(pcm_samples.size()) / 16000.0) * 1000.0;
+
+        // Apply chunk duration audio windowing if duration_ms > 0
+        if (item->snapshot.duration_ms > 0) {
+            size_t target_samples = (static_cast<size_t>(item->snapshot.duration_ms) * 16000) / 1000;
+            if (pcm_samples.size() > target_samples) {
+                pcm_samples.resize(target_samples);
+            }
+        }
+
+        double effective_decode_duration_ms = (static_cast<double>(pcm_samples.size()) / 16000.0) * 1000.0;
+        item->result.diagnostics["source_audio_duration_ms"] = source_audio_duration_ms;
+        item->result.diagnostics["effective_decode_duration_ms"] = effective_decode_duration_ms;
+        item->result.diagnostics["pcm_samples"] = static_cast<double>(pcm_samples.size());
+        item->result.diagnostics["audio_duration_ms"] = effective_decode_duration_ms;
+        item->result.diagnostics["audio_windowed"] =
+            effective_decode_duration_ms < source_audio_duration_ms ? 1.0 : 0.0;
+        // whisper.cpp v1.7.1 pads the mel input by WHISPER_CHUNK_SIZE (30 s) and
+        // encodes a fixed audio-context tensor.  duration_ms controls the decode
+        // seek range, not the encoder tensor dimensions.
+        item->result.diagnostics["encoder_context_ms"] = 30000.0;
 
         // 3. Configure whisper_full_params from snapshot
         enum whisper_sampling_strategy strat = item->snapshot.emergency_mode || item->snapshot.greedy_strategy ? WHISPER_SAMPLING_GREEDY : WHISPER_SAMPLING_BEAM_SEARCH;
@@ -562,7 +611,7 @@ void WhisperEngine::worker_loop() {
 
         auto end_time = std::chrono::high_resolution_clock::now();
         double latency_ms = std::chrono::duration<double, std::milli>(end_time - start_time).count();
-        double rtf = latency_ms / std::max(1.0, audio_duration_ms);
+        double rtf = latency_ms / std::max(1.0, effective_decode_duration_ms);
 
         auto text_buf = std::make_shared<std::vector<uint8_t>>(transcript.begin(), transcript.end());
         Tensor out_t;
@@ -583,7 +632,7 @@ void WhisperEngine::worker_loop() {
             item->result.latency_ms = latency_ms;
             item->result.outputs = {out_t};
             item->result.diagnostics["rtf"] = rtf;
-            item->result.diagnostics["audio_duration_ms"] = audio_duration_ms;
+            item->result.diagnostics["audio_duration_ms"] = effective_decode_duration_ms;
             item->result.diagnostics["model_generation"] = static_cast<double>(item->snapshot.model_generation);
             item->result.diagnostics["stale_generation"] = (item->snapshot.model_generation < get_model_generation()) ? 1.0 : 0.0;
             item->result.diagnostics["beam_size"] = static_cast<double>(item->snapshot.beam_size);
