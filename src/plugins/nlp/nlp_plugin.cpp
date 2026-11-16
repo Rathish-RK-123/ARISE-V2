@@ -2,6 +2,7 @@
 #include "arise/backend/backend_interface.hpp"
 #include "arise/backend/model_resolver.hpp"
 #include "arise/backend/onnx_engine.hpp"
+#include "arise/wal/input_provider_utils.hpp"
 #include <span>
 #include <cstdlib>
 #include <cstring>
@@ -12,10 +13,6 @@
 #include <fstream>
 #include <unordered_map>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 static ARISEPluginManifest g_manifest = {
     "NaturalLanguageProcessing Reference Plugin",
     "b891a27c-9011-4b12-c82d-11492a8719bc",
@@ -24,7 +21,7 @@ static ARISEPluginManifest g_manifest = {
     ARISE_PLUGIN_API_VERSION,
     "NaturalLanguageProcessing",
     "ONNX",
-    "Metrics,StateGraph,Backend,Calibration",
+    "Metrics,StateGraph,Backend,Calibration,WorkloadInput",
     "6.0",
     "ARISE Team"
 };
@@ -32,6 +29,7 @@ static ARISEPluginManifest g_manifest = {
 struct ARISEPluginHandle {
     bool initialized = false;
     struct NLPBackend* active_backend{nullptr};
+    std::string text;
 };
 
 struct NLPBackend {
@@ -91,6 +89,10 @@ std::vector<int64_t> tokenize(const std::string& text, const std::unordered_map<
 }
 } // namespace
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 const ARISEPluginManifest* arise_plugin_manifest(void) {
     return &g_manifest;
 }
@@ -108,7 +110,15 @@ int arise_plugin_initialize(ARISEPluginHandle* plugin) {
     return 0;
 }
 
-int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) { return 0; }
+int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) {
+    if (plugin == nullptr) return -1;
+    const auto configured = arise::wal::input_detail::json_string_field(config_json, "text");
+    const char* environment = std::getenv("ARISE_NLP_TEXT");
+    const std::string text = configured ? *configured : (environment != nullptr ? environment : "");
+    if (text.empty()) return -1;
+    plugin->text = text;
+    return 0;
+}
 int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
 int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
 int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
@@ -296,7 +306,27 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
     return 0;
 }
 
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+    if (backend == nullptr || model == nullptr) return 0U;
+    auto* nlp_backend = reinterpret_cast<NLPBackend*>(backend);
+    auto* handle = reinterpret_cast<arise::backend::IModelHandle*>(model);
+    return nlp_backend->model_handles.contains(handle) ? 1U : 0U;
+}
+
 void arise_plugin_free_output(void* output) { std::free(output); }
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin, const char* model_id,
+                                        CWorkloadInputs* out_inputs) {
+    (void)model_id;
+    if (plugin == nullptr || plugin->text.empty()) return -1;
+    return arise::wal::input_detail::allocate_single_tensor(
+        out_inputs, "text_utf8", 5, {1, static_cast<int64_t>(plugin->text.size())},
+        plugin->text.data(), plugin->text.size());
+}
+
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs) {
+    arise::wal::input_detail::free_workload_inputs(inputs);
+}
 
 #ifdef __cplusplus
 }

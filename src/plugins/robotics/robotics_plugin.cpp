@@ -1,4 +1,5 @@
 #include "arise/wal/plugin_abi.h"
+#include "arise/wal/input_provider_utils.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -7,6 +8,7 @@
 #include <limits>
 #include <mutex>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -24,7 +26,7 @@ ARISEPluginManifest g_manifest = {
     ARISE_PLUGIN_API_VERSION,
     "RoboticsWorkloadAbstraction",
     "None",
-    "Metrics,StateGraph,GenericWorkloadActions,NoROS2Integration",
+    "Metrics,StateGraph,GenericWorkloadActions,NoROS2Integration,WorkloadInput",
     "6.0",
     "ARISE Team"
 };
@@ -59,6 +61,7 @@ struct ARISEPluginHandle {
     int sensor_subsample_factor{1};
     bool qos_reliable{true};
     int qos_depth{kNominalQosDepth};
+    std::string state_path;
 };
 
 namespace {
@@ -153,11 +156,17 @@ int arise_plugin_initialize(ARISEPluginHandle* plugin) {
 }
 
 int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) {
-    // There is intentionally no undocumented JSON-to-ROS bridge here.  The
-    // stable generic action ABI is the configuration mechanism for this
-    // representation until a separately scoped ROS integration exists.
-    (void)config_json;
-    return plugin == nullptr ? -1 : 0;
+    if (plugin == nullptr) return -1;
+    // This validates a caller-supplied recorded state snapshot. It does not
+    // claim a ROS 2 or live-robot transport implementation.
+    const auto source = arise::wal::input_detail::configured_existing_file(
+        config_json, "state_path", "ARISE_ROBOTICS_STATE_PATH",
+        {"/var/lib/arise/data/rl_go1_velocity_states.csv",
+         "./tests/fixtures/rl_go1_velocity_states.csv", "../tests/fixtures/rl_go1_velocity_states.csv"});
+    if (!source) return -1;
+    std::lock_guard<std::mutex> lock(plugin->mutex);
+    plugin->state_path = *source;
+    return 0;
 }
 
 int arise_plugin_start(ARISEPluginHandle* plugin) { return plugin == nullptr ? -1 : 0; }
@@ -368,6 +377,27 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
     return -1;
 }
 
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle*, ARISEModelHandle*) { return 0U; }
+
 void arise_plugin_free_output(void* output) { std::free(output); }
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin, const char* model_id,
+                                        CWorkloadInputs* out_inputs) {
+    (void)model_id;
+    if (plugin == nullptr || out_inputs == nullptr) return -1;
+    std::string source;
+    {
+        std::lock_guard<std::mutex> lock(plugin->mutex);
+        source = plugin->state_path;
+    }
+    std::vector<float> state;
+    if (source.empty() || !arise::wal::input_detail::read_csv_row(source, 48, &state)) return -1;
+    return arise::wal::input_detail::allocate_single_tensor(
+        out_inputs, "robot_state", 0, {1, 48}, state.data(), state.size() * sizeof(float));
+}
+
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs) {
+    arise::wal::input_detail::free_workload_inputs(inputs);
+}
 
 } // extern "C"

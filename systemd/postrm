@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "purge" ]; then
+    rm -rf /var/log/arise /run/arise
+    # Preserve /var/lib/arise/models and /etc/arise unless explicitly purged by user
+    if [ -d /var/lib/arise/data ]; then
+        rm -rf /var/lib/arise/data
+    fi
+fi
+
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+fi
+
+exit 0

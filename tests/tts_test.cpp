@@ -169,6 +169,9 @@ TEST(TTSPluginTest, DegradationAndRecoveryChangeActualPcmDuration) {
     const size_t degraded_bytes = synthesize_size();
     arise_plugin_execute_action(plugin, "RESTORE_NOMINAL", nullptr);
     const size_t recovered_bytes = synthesize_size();
+    std::cout << "TTS PCM synthesis bytes: nominal=" << nominal_bytes
+              << " B, degraded (speech rate increase)=" << degraded_bytes
+              << " B, recovered=" << recovered_bytes << " B\n";
     EXPECT_LT(degraded_bytes, nominal_bytes);
     EXPECT_GT(recovered_bytes, degraded_bytes);
     arise_plugin_backend_unload_model(backend, voice);

@@ -2,6 +2,7 @@
 #include "arise/backend/backend_interface.hpp"
 #include "arise/backend/model_resolver.hpp"
 #include "arise/backend/onnx_engine.hpp"
+#include "arise/wal/input_provider_utils.hpp"
 
 #include <algorithm>
 #include <array>
@@ -35,6 +36,7 @@ struct RLBackend;
 struct ARISEPluginHandle {
     bool initialized{false};
     RLBackend* active_backend{nullptr};
+    std::string state_path;
 };
 
 struct RLBackend {
@@ -50,9 +52,7 @@ struct RLBackend {
     arise::backend::ONNXEngine engine;
 };
 
-namespace {
-
-ARISEPluginManifest g_manifest = {
+static ARISEPluginManifest g_manifest = {
     "Reinforcement Learning Policy Plugin",
     "8da04d03-c0ce-42d0-a55d-8514b151ddf9",
     "1.0.0",
@@ -60,10 +60,12 @@ ARISEPluginManifest g_manifest = {
     ARISE_PLUGIN_API_VERSION,
     "ReinforcementLearning",
     "ONNX",
-    "Metrics,StateGraph,Backend,AsyncInference",
+    "Metrics,StateGraph,Backend,AsyncInference,WorkloadInput",
     "6.0",
     "ARISE Team"
 };
+
+namespace {
 
 bool inspect_policy_schema(arise::backend::IModelHandle* handle, PolicySchema* schema) {
     auto* onnx_handle = dynamic_cast<arise::backend::ONNXModelHandle*>(handle);
@@ -140,8 +142,14 @@ int arise_plugin_initialize(ARISEPluginHandle* plugin) {
 }
 
 int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) {
-    (void)config_json;
-    return plugin == nullptr ? -1 : 0;
+    if (plugin == nullptr) return -1;
+    const auto source = arise::wal::input_detail::configured_existing_file(
+        config_json, "state_path", "ARISE_RL_STATE_PATH",
+        {"/var/lib/arise/data/rl_go1_velocity_states.csv",
+         "./tests/fixtures/rl_go1_velocity_states.csv", "../tests/fixtures/rl_go1_velocity_states.csv"});
+    if (!source) return -1;
+    plugin->state_path = *source;
+    return 0;
 }
 int arise_plugin_start(ARISEPluginHandle* plugin) { return plugin == nullptr ? -1 : 0; }
 int arise_plugin_pause(ARISEPluginHandle* plugin) { return plugin == nullptr ? -1 : 0; }
@@ -320,6 +328,27 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
     return 0;
 }
 
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+    if (backend == nullptr || model == nullptr) return 0U;
+    auto* rl_backend = reinterpret_cast<RLBackend*>(backend);
+    auto* handle = reinterpret_cast<arise::backend::IModelHandle*>(model);
+    return rl_backend->model_schemas.contains(handle) ? 1U : 0U;
+}
+
 void arise_plugin_free_output(void* output) { std::free(output); }
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin, const char* model_id,
+                                        CWorkloadInputs* out_inputs) {
+    (void)model_id;
+    if (plugin == nullptr || plugin->state_path.empty()) return -1;
+    std::vector<float> values;
+    if (!arise::wal::input_detail::read_csv_row(plugin->state_path, kStateShape[1], &values)) return -1;
+    return arise::wal::input_detail::allocate_single_tensor(
+        out_inputs, "obs", kCAbiFloat32, {kStateShape[0], kStateShape[1]}, values.data(), values.size() * sizeof(float));
+}
+
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs) {
+    arise::wal::input_detail::free_workload_inputs(inputs);
+}
 
 } // extern "C"

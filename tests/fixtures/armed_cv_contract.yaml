@@ -1,0 +1,50 @@
+arise_contract:
+  mission: armed_cv_lifecycle_validation
+  version: '3.0'
+  workload_type: ComputerVision
+  autostart: false
+  constraints:
+    min_rate: 1.0
+    max_latency_p99_ms: 1000.0
+    min_quality_score: 0.1
+    max_power_w: 10.0
+    max_temp_c: 75.0
+  priority_order: [latency, quality]
+  model_degradation_order: [heavy, medium, light]
+  models:
+    - id: heavy
+      path: tests/fixtures/heavy.onnx
+      backend: onnx
+      quality_score: 0.9
+      input_shape: [640, 640, 3]
+    - id: medium
+      path: tests/fixtures/medium.onnx
+      backend: onnx
+      quality_score: 0.8
+      input_shape: [480, 480, 3]
+    - id: light
+      path: tests/fixtures/light.onnx
+      backend: onnx
+      quality_score: 0.7
+      input_shape: [320, 320, 3]
+  degradation_steps:
+    - action: switch_model
+    - action: reduce_fps
+  thermal_thresholds:
+    t_safe: 60.0
+    t_warn: 65.0
+    t_action: 70.0
+    t_crit: 75.0
+    t_hard: 80.0
+    t_shutdown: 85.0
+  calibration:
+    n_warmup: 1
+    n_measure: 1
+    thermal_test_duration_s: 1
+  policy:
+    control_interval_ms: 200
+    prediction_horizon_steps: 1
+  safety:
+    hardware_trip_c: 85.0
+    register_kernel_trip: false
+  contract_infeasible_policy: warn_and_use_lightest

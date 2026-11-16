@@ -84,6 +84,17 @@ public:
         if (res != 0) return Error(ErrorCode::io_failure, "Plugin inference failed with code " + std::to_string(res));
 
         for (size_t i = 0; i < outputs.size(); ++i) {
+            if (c_outputs[i].name != nullptr) {
+                outputs[i].name = c_outputs[i].name;
+            }
+            if (c_outputs[i].shape != nullptr && c_outputs[i].num_dims > 0) {
+                outputs[i].shape.assign(c_outputs[i].shape,
+                                        c_outputs[i].shape + c_outputs[i].num_dims);
+            }
+            if (c_outputs[i].data_type >= static_cast<int>(arise::backend::DataType::Float32) &&
+                c_outputs[i].data_type <= static_cast<int>(arise::backend::DataType::UTF8)) {
+                outputs[i].data_type = static_cast<arise::backend::DataType>(c_outputs[i].data_type);
+            }
             if (c_outputs[i].data && c_outputs[i].data != outputs[i].data.data()) {
                 // Plugin allocated output buffer (fallback path when input outputs[i].data == nullptr)
                 auto buf = std::make_shared<std::vector<uint8_t>>(
@@ -137,7 +148,36 @@ public:
             return id;
         }
 
-        std::vector<arise::backend::Tensor> outputs;
+        if (plugin_->fn_backend_get_output_count == nullptr) {
+            item->status = arise::backend::InferenceStatus::Failed;
+            item->result.status = arise::backend::InferenceStatus::Failed;
+            item->result.error = Error(ErrorCode::not_found,
+                "Plugin backend does not declare its output descriptor count");
+            return id;
+        }
+
+        auto* model_handle = dynamic_cast<ModelHandle*>(item->request.model_handle);
+        if (model_handle == nullptr) {
+            item->status = arise::backend::InferenceStatus::Failed;
+            item->result.status = arise::backend::InferenceStatus::Failed;
+            item->result.error = Error(ErrorCode::invalid_argument,
+                "Invalid model handle passed to PluginBackendWrapper");
+            return id;
+        }
+        const size_t output_count = plugin_->fn_backend_get_output_count(backend_handle_,
+                                                                           model_handle->handle());
+        if (output_count == 0 || output_count > 32) {
+            item->status = arise::backend::InferenceStatus::Failed;
+            item->result.status = arise::backend::InferenceStatus::Failed;
+            item->result.error = Error(ErrorCode::invalid_input,
+                "Plugin backend declared an invalid output descriptor count");
+            return id;
+        }
+
+        // The C ABI permits plugins to allocate each output when supplied an
+        // empty descriptor. Allocate exactly the model-declared descriptor
+        // count, then copy every plugin-owned buffer into RAII Tensor storage.
+        std::vector<arise::backend::Tensor> outputs(output_count);
         auto infer_res = infer(item->request.model_handle, item->request.inputs, outputs);
         if (!infer_res) {
             item->status = arise::backend::InferenceStatus::Failed;
@@ -208,6 +248,8 @@ PluginWrapper::PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginM
     fn_resume = BIND_SYM(raw_handle, resume);
     fn_stop = BIND_SYM(raw_handle, stop);
     fn_shutdown = BIND_SYM(raw_handle, shutdown);
+    fn_acquire = reinterpret_cast<decltype(fn_acquire)>(dlsym(raw_handle, "arise_plugin_acquire"));
+    fn_release = reinterpret_cast<decltype(fn_release)>(dlsym(raw_handle, "arise_plugin_release"));
     fn_get_metrics = BIND_SYM(raw_handle, get_metrics);
     fn_free_metrics = BIND_SYM(raw_handle, free_metrics);
     fn_get_graph = BIND_SYM(raw_handle, get_graph);
@@ -228,7 +270,11 @@ PluginWrapper::PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginM
     fn_backend_load = reinterpret_cast<decltype(fn_backend_load)>(dlsym(raw_handle, "arise_plugin_backend_load_model"));
     fn_backend_unload = reinterpret_cast<decltype(fn_backend_unload)>(dlsym(raw_handle, "arise_plugin_backend_unload_model"));
     fn_backend_infer = BIND_SYM(raw_handle, backend_infer);
+    fn_backend_get_output_count = reinterpret_cast<decltype(fn_backend_get_output_count)>(
+        dlsym(raw_handle, "arise_plugin_backend_get_output_count"));
     fn_free_output = reinterpret_cast<decltype(fn_free_output)>(dlsym(raw_handle, "arise_plugin_free_output"));
+    fn_create_workload_inputs = BIND_SYM(raw_handle, create_workload_inputs);
+    fn_free_workload_inputs = BIND_SYM(raw_handle, free_workload_inputs);
 
     if (!fn_create || !fn_destroy || !fn_initialize) {
         throw std::runtime_error("Plugin is missing required C ABI symbols");
@@ -467,9 +513,57 @@ std::shared_ptr<arise::backend::IBackendEngine> PluginWrapper::create_backend(co
     return std::make_shared<PluginBackendWrapper>(std::shared_ptr<PluginWrapper>(this, [](PluginWrapper*){}), bh);
 }
 
+std::optional<arise::backend::WorkloadInputProvider> PluginWrapper::workload_input_provider() {
+    if (fn_create_workload_inputs == nullptr || fn_free_workload_inputs == nullptr) return std::nullopt;
+    return arise::backend::WorkloadInputProvider{
+        [this](const ModelSpec& model) -> Result<std::vector<arise::backend::Tensor>> {
+            CWorkloadInputs c_inputs{};
+            const int status = fn_create_workload_inputs(instance_, model.id.c_str(), &c_inputs);
+            struct Release final {
+                decltype(fn_free_workload_inputs) free_inputs;
+                CWorkloadInputs* inputs;
+                ~Release() { if (free_inputs != nullptr) free_inputs(inputs); }
+            } release{fn_free_workload_inputs, &c_inputs};
+            if (status != 0) {
+                return Error(ErrorCode::runtime_execution_failure,
+                             "plugin did not produce workload inputs for model '" + model.id + "'");
+            }
+            if (c_inputs.num_tensors == 0 || c_inputs.tensors == nullptr || c_inputs.num_tensors > 32) {
+                return Error(ErrorCode::invalid_input, "plugin returned an invalid workload-input tensor list");
+            }
+
+            std::vector<arise::backend::Tensor> inputs;
+            inputs.reserve(c_inputs.num_tensors);
+            for (size_t index = 0; index < c_inputs.num_tensors; ++index) {
+                const CTensor& source = c_inputs.tensors[index];
+                if (source.name == nullptr || source.name[0] == '\0' || source.shape == nullptr ||
+                    source.num_dims == 0 || source.num_dims > 8 || source.data == nullptr || source.data_size == 0 ||
+                    source.data_type < static_cast<int>(arise::backend::DataType::Float32) ||
+                    source.data_type > static_cast<int>(arise::backend::DataType::UTF8)) {
+                    return Error(ErrorCode::invalid_input, "plugin returned an invalid workload-input tensor");
+                }
+                auto buffer = std::make_shared<std::vector<uint8_t>>(source.data_size);
+                std::memcpy(buffer->data(), source.data, source.data_size);
+                arise::backend::Tensor tensor;
+                tensor.name = source.name;
+                tensor.shape.assign(source.shape, source.shape + source.num_dims);
+                tensor.data_type = static_cast<arise::backend::DataType>(source.data_type);
+                tensor.data = std::span<uint8_t>(buffer->data(), buffer->size());
+                tensor.owning_buffer = std::move(buffer);
+                inputs.push_back(std::move(tensor));
+            }
+            return inputs;
+        }};
+}
+
 bool PluginWrapper::initialize() {
     if (!fn_initialize) return false;
     try { return fn_initialize(instance_) == 0; } catch (...) { return false; }
+}
+
+bool PluginWrapper::acquire() {
+    if (!fn_acquire) return true;
+    try { return fn_acquire(instance_) == 0; } catch (...) { return false; }
 }
 
 bool PluginWrapper::start() {
@@ -490,6 +584,11 @@ bool PluginWrapper::resume() {
 bool PluginWrapper::stop() {
     if (!fn_stop) return false;
     try { return fn_stop(instance_) == 0; } catch (...) { return false; }
+}
+
+bool PluginWrapper::release() {
+    if (!fn_release) return true;
+    try { return fn_release(instance_) == 0; } catch (...) { return false; }
 }
 
 bool PluginWrapper::shutdown() {
@@ -514,13 +613,49 @@ bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_
     return true; 
 }
 
+#ifndef ARISE_DEFAULT_PLUGIN_DIR
+#define ARISE_DEFAULT_PLUGIN_DIR "/usr/lib/arise/plugins"
+#endif
+
 void PluginManager::discover_plugins(const std::string& directory_path) {
-    if (!fs::exists(directory_path)) {
-        logger_->log(LogLevel::warning, "PluginManager", "Plugin directory does not exist: " + directory_path);
+    fs::path target_dir;
+    std::string searched_paths;
+
+    if (!directory_path.empty()) {
+        std::error_code ec;
+        if (fs::is_directory(directory_path, ec) && !ec) {
+            target_dir = directory_path;
+        } else {
+            searched_paths = directory_path;
+        }
+    } else {
+        std::vector<fs::path> candidates;
+        const char* env_dir = std::getenv("ARISE_PLUGIN_DIR");
+        if (env_dir != nullptr && *env_dir != '\0') {
+            candidates.push_back(env_dir);
+        }
+        candidates.push_back(ARISE_DEFAULT_PLUGIN_DIR);
+        candidates.push_back("./build");
+        candidates.push_back(".");
+
+        for (const auto& candidate : candidates) {
+            std::error_code ec;
+            if (fs::is_directory(candidate, ec) && !ec) {
+                target_dir = candidate;
+                break;
+            }
+            if (!searched_paths.empty()) searched_paths += ", ";
+            searched_paths += candidate.string();
+        }
+    }
+
+    if (target_dir.empty()) {
+        logger_->log(LogLevel::warning, "PluginManager", "No valid plugin directory found. Searched candidates: [" + searched_paths + "]");
         return;
     }
 
-    for (const auto& entry : fs::directory_iterator(directory_path)) {
+    logger_->log(LogLevel::info, "PluginManager", "Discovering plugins in directory: " + target_dir.string());
+    for (const auto& entry : fs::directory_iterator(target_dir)) {
         if (entry.is_regular_file() && entry.path().extension() == ".so") {
             if (!verify_plugin_signature(entry.path())) {
                 logger_->log(LogLevel::error, "PluginManager", "Signature verification failed: " + entry.path().string());

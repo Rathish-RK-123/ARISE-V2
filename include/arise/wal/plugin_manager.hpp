@@ -1,11 +1,13 @@
 #pragma once
 #include "arise/wal/workload_plugin.hpp"
+#include "arise/backend/workload_input.hpp"
 #include "arise/phase1.hpp" // For Logger
 #include "arise/wal/plugin_abi.h"
 #include <string>
 #include <vector>
 #include <memory>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <filesystem>
 
@@ -28,13 +30,18 @@ public:
     std::vector<std::string> supported_telemetry_keys() const override;
     std::map<std::string, std::string> default_qos_hints() const override;
     std::shared_ptr<arise::backend::IBackendEngine> create_backend(const std::string& backend_name) override;
+    std::optional<arise::backend::WorkloadInputProvider> workload_input_provider();
 
     // Lifecycle
     bool initialize();
+    // Optional hardware ownership hooks. A plugin that does not export them
+    // is a valid non-hardware plugin and these calls are no-ops.
+    bool acquire();
     bool start();
     bool pause();
     bool resume();
     bool stop();
+    bool release();
     bool shutdown();
 
     const ARISEPluginManifest* manifest() const { return manifest_; }
@@ -55,6 +62,8 @@ private:
     decltype(&arise_plugin_resume) fn_resume = nullptr;
     decltype(&arise_plugin_stop) fn_stop = nullptr;
     decltype(&arise_plugin_shutdown) fn_shutdown = nullptr;
+    decltype(&arise_plugin_acquire) fn_acquire = nullptr;
+    decltype(&arise_plugin_release) fn_release = nullptr;
     
     decltype(&arise_plugin_get_metrics) fn_get_metrics = nullptr;
     decltype(&arise_plugin_free_metrics) fn_free_metrics = nullptr;
@@ -77,7 +86,10 @@ private:
     decltype(&arise_plugin_backend_load_model) fn_backend_load = nullptr;
     decltype(&arise_plugin_backend_unload_model) fn_backend_unload = nullptr;
     decltype(&arise_plugin_backend_infer) fn_backend_infer = nullptr;
+    decltype(&arise_plugin_backend_get_output_count) fn_backend_get_output_count = nullptr;
     decltype(&arise_plugin_free_output) fn_free_output = nullptr;
+    decltype(&arise_plugin_create_workload_inputs) fn_create_workload_inputs = nullptr;
+    decltype(&arise_plugin_free_workload_inputs) fn_free_workload_inputs = nullptr;
 
     friend class PluginBackendWrapper;
 };

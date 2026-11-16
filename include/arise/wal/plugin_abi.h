@@ -85,7 +85,11 @@ const ARISEPluginManifest* arise_plugin_manifest(void);
 ARISEPluginHandle* arise_plugin_create(void);
 void arise_plugin_destroy(ARISEPluginHandle* plugin);
 
-// Lifecycle
+// Lifecycle. configure() is the passive ARMED phase: it may validate and
+// retain configuration, but must not open cameras, microphones, sockets, or
+// other workload devices, load model weights, calibrate, or execute inference.
+// start() is the explicit ACTIVE phase and is the first lifecycle operation
+// allowed to acquire such resources.
 int arise_plugin_initialize(ARISEPluginHandle* plugin);
 int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json);
 int arise_plugin_start(ARISEPluginHandle* plugin);
@@ -93,6 +97,16 @@ int arise_plugin_pause(ARISEPluginHandle* plugin);
 int arise_plugin_resume(ARISEPluginHandle* plugin);
 int arise_plugin_stop(ARISEPluginHandle* plugin);
 int arise_plugin_shutdown(ARISEPluginHandle* plugin);
+
+// Optional resource-ownership extension. These symbols are resolved
+// dynamically, so API-v2/ABI-v1 plugins that predate them remain loadable.
+// Hardware-backed plugins must make acquire() idempotently obtain only their
+// external device resources, and release() idempotently close them. start()
+// and stop() remain the execution lifecycle operations. Runtimes call the
+// optional hooks around start()/stop() when present, giving a generic and
+// testable ownership boundary without changing the stable handle ABI.
+int arise_plugin_acquire(ARISEPluginHandle* plugin);
+int arise_plugin_release(ARISEPluginHandle* plugin);
 
 // Contract: Graph & Metrics
 size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics);
@@ -162,7 +176,29 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
                                const CTensor* inputs, size_t num_inputs,
                                CTensor* outputs, size_t num_outputs);
 
+// Optional output-arity extension. A backend that can execute through the
+// generic C++ bridge must return the exact number of CTensor descriptors it
+// will populate for this loaded model. The symbol is resolved dynamically so
+// existing API-v2/ABI-v1 plugins remain loadable; a plugin without it cannot
+// be inferred through the unambiguous multi-output bridge.
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle* backend,
+                                             ARISEModelHandle* model);
+
 void arise_plugin_free_output(void* ptr);
+
+// Optional workload-input extension. These symbols are looked up dynamically
+// by newer runtimes; their absence keeps existing API-v2/ABI-v1 plugins fully
+// loadable. A successful producer call transfers every CTensor buffer and
+// shape allocation to arise_plugin_free_workload_inputs().
+typedef struct {
+    CTensor* tensors;
+    size_t num_tensors;
+} CWorkloadInputs;
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin,
+                                        const char* model_id,
+                                        CWorkloadInputs* out_inputs);
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs);
 
 #ifdef __cplusplus
 }

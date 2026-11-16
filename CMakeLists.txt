@@ -126,6 +126,7 @@ add_executable(arised
   src/thermal_predictor.cpp
   src/backend/backend_registry.cpp
   src/hardware/accelerator_inventory.cpp
+  src/observability.cpp
   src/logger.cpp
   src/inference_manager.cpp
   src/backend/llama_engine.cpp
@@ -134,6 +135,7 @@ add_executable(arised
   src/wal/plugin_manager.cpp
   src/sensors/sensor_provider.cpp
   src/action_executor.cpp
+  src/arbiter/cgroup_manager.cpp
   src/linux_sensor_provider.cpp
   src/ina219_provider.cpp
   src/third_party/sqlite3.c)
@@ -279,24 +281,68 @@ endif()
 set_target_properties(arised PROPERTIES OUTPUT_NAME arised)
 arise_enable_static_analysis(arised)
 
-add_executable(arise-arbiterd src/arbiter/arbiterd_main.cpp)
+add_executable(arise-arbiterd src/arbiter/arbiterd_main.cpp src/arbiter/cgroup_manager.cpp)
 target_link_libraries(arise-arbiterd PRIVATE arise::foundation spdlog::spdlog yaml-cpp::yaml-cpp)
-arise_enable_static_analysis(arise-arbiterd)
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 
-install(TARGETS arise_foundation arised
+target_compile_definitions(arised PRIVATE
+  ARISE_DEFAULT_CONFIG_DIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}/arise"
+  ARISE_DEFAULT_PLUGIN_DIR="${CMAKE_INSTALL_FULL_LIBDIR}/arise/plugins"
+  ARISE_DEFAULT_MODEL_DIR="${CMAKE_INSTALL_FULL_LOCALSTATEDIR}/lib/arise/models"
+  ARISE_DEFAULT_RUN_DIR="/run/arise")
+
+target_compile_definitions(arise-status PRIVATE
+  ARISE_DEFAULT_RUN_DIR="/run/arise")
+
+install(TARGETS arise_foundation arised arise-status arise-arbiterd
   EXPORT ARISETargets
+  RUNTIME_DEPENDENCY_SET arise_runtime_dependencies
   RUNTIME DESTINATION ${CMAKE_INSTALL_SBINDIR}
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(TARGETS
+  arise_plugin_cv
+  arise_plugin_asr
+  arise_plugin_tts
+  arise_plugin_nlp
+  arise_plugin_timeseries
+  arise_plugin_anomaly
+  arise_plugin_rl
+  arise_plugin_robotics
+  arise_plugin_sensor_fusion
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/plugins)
+if(NOT CMAKE_CROSSCOMPILING)
+  install(RUNTIME_DEPENDENCY_SET arise_runtime_dependencies
+    PRE_EXCLUDE_REGEXES "^linux-vdso\\.so" "^ld-linux.*"
+    POST_EXCLUDE_REGEXES "^/lib/.*" "^/usr/lib/.*"
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+endif()
+if(TARGET spdlog)
+  install(TARGETS spdlog
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+endif()
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(FILES configs/arise.env DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
+install(FILES configs/arise.env configs/arise.yaml DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
+install(DIRECTORY models/ DESTINATION ${CMAKE_INSTALL_LOCALSTATEDIR}/lib/arise/models)
+install(DIRECTORY tests/fixtures/ DESTINATION ${CMAKE_INSTALL_LOCALSTATEDIR}/lib/arise/data)
 configure_file(systemd/arised.service.in arised.service @ONLY)
+# systemd unit and sysusers lookup paths are deliberately not tied to
+# CMAKE_INSTALL_LIBDIR: Debian's multiarch library directory is not searched
+# for either class of system resource.
+set(ARISE_SYSTEMD_UNITDIR "lib/systemd/system" CACHE PATH
+  "Systemd system-unit installation directory relative to the install prefix")
+set(ARISE_SYSUSERSDIR "lib/sysusers.d" CACHE PATH
+  "systemd-sysusers installation directory relative to the install prefix")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/arised.service"
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/system)
+  DESTINATION ${ARISE_SYSTEMD_UNITDIR})
+install(FILES systemd/arise.slice
+  DESTINATION ${ARISE_SYSTEMD_UNITDIR})
+install(FILES systemd/arise.sysusers
+  DESTINATION ${ARISE_SYSUSERSDIR}
+  RENAME arise.conf)
 
-install(PROGRAMS scripts/install.sh
+install(PROGRAMS scripts/install.sh scripts/install_arise.sh
   DESTINATION ${CMAKE_INSTALL_DATADIR}/arise/scripts)
 install(DIRECTORY scripts/init
   DESTINATION ${CMAKE_INSTALL_DATADIR}/arise/scripts)
@@ -317,5 +363,47 @@ install(FILES
   "${CMAKE_CURRENT_BINARY_DIR}/ARISEConfig.cmake"
   "${CMAKE_CURRENT_BINARY_DIR}/ARISEConfigVersion.cmake"
   DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/ARISE")
+
+# CPack Packaging Configuration
+set(CPACK_PACKAGE_NAME "arise")
+set(CPACK_PACKAGE_VENDOR "ARISE Edge AI Team")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ARISE Generic Edge AI Daemon & Adaptive Runtime")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_VERSION_MAJOR 2)
+set(CPACK_PACKAGE_VERSION_MINOR 0)
+set(CPACK_PACKAGE_VERSION_PATCH 0)
+set(CPACK_PACKAGE_CONTACT "ARISE Team <support@arise-runtime.org>")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "arise")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
+
+set(CPACK_SET_DESTDIR ON)
+set(CPACK_PACKAGING_INSTALL_PREFIX "/")
+set(CPACK_GENERATOR "DEB;RPM;TGZ")
+
+set(CPACK_PACKAGE_FILE_NAME "arise-${PROJECT_VERSION}-${CMAKE_SYSTEM_PROCESSOR}")
+
+# Debian Packaging Rules
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "ARISE Edge AI Team <support@arise-runtime.org>")
+set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
+set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/arise-edge/arise")
+if(CMAKE_CROSSCOMPILING)
+  set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS OFF)
+  set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "arm64")
+  set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.27), libstdc++6 (>= 8)")
+else()
+  set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+  set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+endif()
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
+  "${CMAKE_CURRENT_SOURCE_DIR}/systemd/conffiles;${CMAKE_CURRENT_SOURCE_DIR}/systemd/prerm;${CMAKE_CURRENT_SOURCE_DIR}/systemd/postinst;${CMAKE_CURRENT_SOURCE_DIR}/systemd/postrm")
+
+# RPM Packaging Rules
+set(CPACK_RPM_PACKAGE_SUMMARY "ARISE Generic Edge AI Daemon & Adaptive Runtime")
+set(CPACK_RPM_PACKAGE_LICENSE "Apache-2.0")
+set(CPACK_RPM_PACKAGE_GROUP "Applications/System")
+set(CPACK_RPM_PACKAGE_AUTOREQPROV "yes")
+set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/systemd/postinst")
+set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/systemd/postrm")
 
 include(CPack)

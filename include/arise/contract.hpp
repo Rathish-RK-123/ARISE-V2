@@ -73,6 +73,9 @@ struct QoSContract {
     std::string mission;
     std::string version;
     std::string workload_type;
+    // Defaults to passive arming. Only an explicit activation may acquire a
+    // workload device, load model weights, calibrate, or execute inference.
+    bool autostart{false};
     Constraints constraints;
     std::vector<std::string> priority_order;
     std::vector<std::string> model_degradation_order;

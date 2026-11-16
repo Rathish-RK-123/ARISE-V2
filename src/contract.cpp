@@ -85,6 +85,7 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
     contract.mission = get_field<std::string>(contract_node, "mission", "arise_contract");
     contract.version = get_field<std::string>(contract_node, "version", "arise_contract");
     contract.workload_type = get_field_or<std::string>(contract_node, "workload_type", "cv");
+    contract.autostart = get_field_or<bool>(contract_node, "autostart", false);
 
     // Constraints
     require_field(contract_node, "constraints", "arise_contract");

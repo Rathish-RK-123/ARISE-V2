@@ -14,7 +14,8 @@ enum class DataType {
     Int8,
     UInt8,
     Int32,
-    Int64
+    Int64,
+    UTF8
 };
 
 struct Tensor {

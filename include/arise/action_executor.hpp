@@ -3,13 +3,17 @@
 #include "arise/daemon.hpp"
 #include "arise/policy_engine.hpp"
 #include "arise/backend/inference_manager.hpp"
+#include "arise/backend/workload_input.hpp"
 #include "arise/telemetry.hpp"
+#include "arise/arbiter/resource_arbiter.hpp"
 // Removed camera_pipeline.hpp include
 class CameraPipeline;
 #include <thread>
 #include <atomic>
 #include <memory>
 #include <chrono>
+#include <mutex>
+#include <optional>
 
 #include "arise/wal/workload_plugin.hpp"
 
@@ -25,6 +29,16 @@ struct InferenceEvent {
     double temp_c{0.0};
     double power_w{0.0};
     bool throttled{false};
+    bool resource_control_enforced{false};
+    std::string resource_control_error;
+};
+
+// Resource control is opt-in because a contract does not implicitly grant the
+// daemon cgroup authority. Once supplied, a failure is a runtime failure, not
+// a simulation or fallback.
+struct ResourceControlBinding {
+    std::shared_ptr<arbiter::ResourceArbiter> arbiter;
+    arbiter::WorkloadTenant tenant;
 };
 
 class ActionExecutor {
@@ -36,16 +50,34 @@ public:
                    std::shared_ptr<backend::InferenceManager> inference_manager,
                    std::shared_ptr<TelemetryEngine> telemetry,
                    std::shared_ptr<CameraPipeline> camera,
-                   std::shared_ptr<wal::WorkloadPlugin> plugin = nullptr);
+                   std::shared_ptr<wal::WorkloadPlugin> plugin = nullptr,
+                   backend::WorkloadInputProvider workload_input_provider = nullptr,
+                   std::optional<ResourceControlBinding> resource_control = std::nullopt);
+    // Source-compatible overload for callers compiled against the Phase 3
+    // resource-control constructor. Such callers fail explicitly at start
+    // until they supply a workload-owned provider through the primary API.
+    ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
+                   std::shared_ptr<EventBus<InferenceEvent>> inference_bus,
+                   std::shared_ptr<Logger> logger,
+                   std::shared_ptr<PolicyEngine> policy_engine,
+                   std::shared_ptr<backend::InferenceManager> inference_manager,
+                   std::shared_ptr<TelemetryEngine> telemetry,
+                   std::shared_ptr<CameraPipeline> camera,
+                   std::shared_ptr<wal::WorkloadPlugin> plugin,
+                   std::optional<ResourceControlBinding> resource_control);
     ~ActionExecutor();
 
     void start();
     void stop();
 
     uint64_t get_inference_count() const { return inference_count_.load(std::memory_order_relaxed); }
+    [[nodiscard]] bool resource_control_enforced() const { return resource_control_enforced_.load(std::memory_order_acquire); }
+    [[nodiscard]] std::string resource_control_error() const;
 
 private:
     void execution_loop(std::stop_token stoken);
+    bool initialize_resource_control();
+    bool apply_resource_control(double temperature_c, double power_w);
 
     std::shared_ptr<EventBus<DaemonEvent>> daemon_bus_;
     std::shared_ptr<EventBus<InferenceEvent>> inference_bus_;
@@ -55,11 +87,16 @@ private:
     std::shared_ptr<TelemetryEngine> telemetry_;
     std::shared_ptr<CameraPipeline> camera_;
     std::shared_ptr<wal::WorkloadPlugin> plugin_;
+    backend::WorkloadInputProvider workload_input_provider_;
     wal::ActionRegistry action_registry_;
+    std::optional<ResourceControlBinding> resource_control_;
+    mutable std::mutex resource_control_mutex_;
+    std::string resource_control_error_;
 
     std::jthread executor_thread_;
     std::atomic<bool> running_{false};
     std::atomic<uint64_t> inference_count_{0};
+    std::atomic<bool> resource_control_enforced_{false};
     EventBus<DaemonEvent>::Subscription stop_sub_;
 };
 

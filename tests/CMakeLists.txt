@@ -142,8 +142,27 @@ if(TARGET GTest::gtest_main)
   target_link_libraries(arise_plugin_manager_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+  add_dependencies(arise_plugin_manager_test arise_plugin_cv)
+  target_compile_definitions(arise_plugin_manager_test PRIVATE
+    ARISE_CV_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_cv>")
   arise_enable_static_analysis(arise_plugin_manager_test)
   gtest_discover_tests(arise_plugin_manager_test)
+
+  add_executable(arise_plugin_input_contract_test
+    plugin_input_contract_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_plugin_input_contract_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+    spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+  add_dependencies(arise_plugin_input_contract_test
+    arise_plugin_asr arise_plugin_tts arise_plugin_nlp arise_plugin_timeseries
+    arise_plugin_anomaly arise_plugin_rl arise_plugin_robotics arise_plugin_sensor_fusion)
+  target_compile_definitions(arise_plugin_input_contract_test PRIVATE
+    ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+    ARISE_PLUGIN_DIR="$<TARGET_FILE_DIR:arise_plugin_timeseries>")
+  arise_enable_static_analysis(arise_plugin_input_contract_test)
+  gtest_discover_tests(arise_plugin_input_contract_test)
 
   add_executable(arise_non_cv_validation_test
     non_cv_validation_test.cpp
@@ -166,16 +185,23 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
     ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
     ${PROJECT_SOURCE_DIR}/src/action_executor.cpp
+    ${PROJECT_SOURCE_DIR}/src/arbiter/cgroup_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/linux_sensor_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/ina219_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
+    ${PROJECT_SOURCE_DIR}/src/observability.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_integration_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+  add_dependencies(arise_integration_test arise_plugin_timeseries)
+  target_compile_definitions(arise_integration_test PRIVATE
+    ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+    ARISE_TIMESERIES_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_timeseries>")
   if(ARISE_USE_ONNX)
     target_compile_definitions(arise_integration_test PRIVATE HAS_ONNX)
     target_include_directories(arise_integration_test PRIVATE ${ONNXRUNTIME_INCLUDE})
@@ -328,7 +354,8 @@ if(TARGET GTest::gtest_main)
   gtest_discover_tests(arise_sensor_fusion_test)
 
   add_executable(arise_arbiter_test
-    arbiter_test.cpp)
+    arbiter_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/arbiter/cgroup_manager.cpp)
   target_link_libraries(arise_arbiter_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog pthread dl)
@@ -362,6 +389,48 @@ if(TARGET GTest::gtest_main)
       yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB} whisper)
     arise_enable_static_analysis(arise_runtime_test)
     gtest_discover_tests(arise_runtime_test)
+
+    add_executable(arise_production_foundation_test
+      production_foundation_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    target_link_libraries(arise_production_foundation_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+      spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+    arise_enable_static_analysis(arise_production_foundation_test)
+    gtest_discover_tests(arise_production_foundation_test)
+
+    add_executable(arise_hardware_discovery_test
+      hardware_discovery_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    target_link_libraries(arise_hardware_discovery_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+      spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+    arise_enable_static_analysis(arise_hardware_discovery_test)
+    gtest_discover_tests(arise_hardware_discovery_test)
+
+    add_executable(arise_observability_test
+      observability_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/observability.cpp
+      ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    target_link_libraries(arise_observability_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+      spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+    arise_enable_static_analysis(arise_observability_test)
+    gtest_discover_tests(arise_observability_test)
+
+    add_executable(arise_production_packaging_test
+      production_packaging_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    target_link_libraries(arise_production_packaging_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main GTest::gmock
+      spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+    target_compile_definitions(arise_production_packaging_test PRIVATE
+      ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    arise_enable_static_analysis(arise_production_packaging_test)
+    gtest_discover_tests(arise_production_packaging_test)
   endif()
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")

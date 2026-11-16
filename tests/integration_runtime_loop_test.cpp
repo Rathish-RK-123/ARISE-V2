@@ -15,7 +15,11 @@
 #include <atomic>
 #include <thread>
 #include <chrono>
+#include <cstdlib>
+#include <fstream>
 #include <mutex>
+#include <optional>
+#include <unistd.h>
 
 namespace fs = std::filesystem;
 using namespace arise;
@@ -66,7 +70,111 @@ protected:
     fs::path plugin_dir_;
 };
 
-TEST_F(IntegrationRuntimeLoopTest, ContinuousInferenceLoopExecutesAndAdapts) {
+std::optional<fs::path> delegated_cgroup_root() {
+    const char* root = std::getenv("ARISE_CGROUP_TEST_ROOT");
+    if (root == nullptr || *root == '\0') return std::nullopt;
+    return fs::path(root);
+}
+
+std::string cgroup_for_process(const pid_t pid) {
+    std::ifstream stream("/proc/" + std::to_string(pid) + "/cgroup");
+    std::string line;
+    while (std::getline(stream, line)) if (line.starts_with("0::")) return line.substr(3);
+    return {};
+}
+
+TEST_F(IntegrationRuntimeLoopTest, ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup) {
+    const auto root = delegated_cgroup_root();
+    if (!root) GTEST_SKIP() << "requires ARISE_CGROUP_TEST_ROOT from a real systemd delegated cgroup";
+    const fs::path asset_root = std::getenv("ARISE_PHASE3_ASSET_ROOT") ? std::getenv("ARISE_PHASE3_ASSET_ROOT") : ARISE_SOURCE_DIR;
+    const fs::path model = asset_root / "models/timeseries/granite-patchtst-int8.onnx";
+    const fs::path observations = asset_root / "tests/fixtures/timeseries_jena_climate_512x7.csv";
+    const fs::path plugin_path = std::getenv("ARISE_TIMESERIES_PLUGIN_PATH") ? std::getenv("ARISE_TIMESERIES_PLUGIN_PATH") : ARISE_TIMESERIES_PLUGIN_PATH;
+    ASSERT_TRUE(fs::is_regular_file(model));
+    ASSERT_TRUE(fs::is_regular_file(observations));
+    ASSERT_TRUE(fs::is_regular_file(plugin_path));
+
+    wal::PluginManager plugins(logger_);
+    plugins.discover_plugins(plugin_path.parent_path().string());
+    auto plugin = plugins.activate_plugin("TimeSeriesForecasting");
+    ASSERT_NE(plugin, nullptr);
+    ASSERT_TRUE(plugin->configure("{\"source_path\":\"" + observations.string() + "\"}"));
+    auto input_provider = plugin->workload_input_provider();
+    ASSERT_TRUE(input_provider.has_value());
+
+    QoSContract contract;
+    contract.mission = "real_patchtst_action_executor";
+    contract.version = "3.0";
+    contract.workload_type = "TimeSeriesForecasting";
+    contract.constraints = {.min_rate = 1.0, .max_latency_p99_ms = 1000.0, .min_quality_score = 0.1,
+                            .max_power_w = 10.0, .max_temp_c = 70.0};
+    contract.models = {{.id = "patchtst", .path = model.string(), .backend = "ONNX", .quality_score = 0.95,
+                        .input_shape = {1, 512, 7}}};
+    contract.model_degradation_order = {"patchtst"};
+    contract.priority_order = {"latency"};
+    contract.degradation_steps = {{DegradationAction::ReduceFps}};
+    contract.thermal_thresholds = {65.0, 70.0, 74.0, 77.0, 80.0, 85.0};
+    contract.policy = {.control_interval_ms = 200, .prediction_horizon_steps = 1};
+
+    auto engine = plugin->create_backend("ONNX");
+    ASSERT_NE(engine, nullptr);
+    auto manager = std::make_shared<backend::InferenceManager>(engine, logger_);
+    ASSERT_TRUE(manager->initialize(contract));
+
+    auto sensor = std::make_unique<MockInjectableSensorProvider>();
+    sensor->set_temp(45.0);
+    sensor->set_power(5.0);
+    auto telemetry = std::make_shared<TelemetryEngine>(std::move(sensor), logger_);
+    telemetry->start();
+    auto fsm = std::make_shared<MissionFSM>(std::make_shared<EventBus<FSMEvent>>(), logger_, plugin->state_graph());
+    const std::vector<ModelProfile> profiles{{"patchtst", 5.0, 10.0, 10.0, 10.0, 5.0, 5.0, 1.0}};
+    auto policy = std::make_shared<PolicyEngine>(contract, profiles, RCParams{.a = 0.95, .b = 0.002, .c = 1.25}, fsm);
+
+    auto cgroup = std::make_unique<arbiter::CGroupManager>(arbiter::CgroupManagerOptions{.root_path = *root});
+    ASSERT_TRUE(cgroup->info().usable) << cgroup->info().unavailable_reason;
+    auto* kernel = cgroup.get();
+    auto arbiter = std::make_shared<arbiter::ResourceArbiter>(std::move(cgroup));
+    ResourceControlBinding binding{arbiter, {.id = "action-e2e", .type = "generic", .priority = 10,
+                                              .memory_max_bytes = std::nullopt, .pid = std::nullopt}};
+
+    std::mutex events_mutex;
+    std::vector<InferenceEvent> events;
+    auto subscription = inference_bus_->subscribe([&](const InferenceEvent& event) {
+        std::lock_guard lock(events_mutex);
+        events.push_back(event);
+    });
+    ActionExecutor executor(daemon_bus_, inference_bus_, logger_, policy, manager, telemetry, nullptr, plugin,
+                            std::move(*input_provider), std::move(binding));
+    executor.start();
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
+    for (;;) {
+        {
+            std::lock_guard lock(events_mutex);
+            if (!events.empty()) break;
+        }
+        ASSERT_LT(std::chrono::steady_clock::now(), deadline) << "PatchTST inference did not complete";
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    const auto allocation = arbiter->kernel_allocation("action-e2e");
+    ASSERT_TRUE(allocation);
+    ASSERT_TRUE(allocation.value().cpu_max.quota_us);
+    EXPECT_EQ(*allocation.value().cpu_max.quota_us, 100000U);
+    EXPECT_EQ(allocation.value().cpu_weight, 10000U);
+    EXPECT_EQ(cgroup_for_process(::getpid()), "/" + fs::relative(allocation.value().cgroup_path, kernel->info().mount_path).string());
+    {
+        std::lock_guard lock(events_mutex);
+        ASSERT_FALSE(events.empty());
+        EXPECT_EQ(events.back().model_id, "patchtst");
+        EXPECT_TRUE(events.back().resource_control_enforced);
+        EXPECT_GT(events.back().latency_ms, 0.0);
+    }
+    EXPECT_GT(executor.get_inference_count(), 0U);
+    executor.stop();
+    telemetry->stop();
+}
+
+TEST_F(IntegrationRuntimeLoopTest, RefusesToFabricateInputsWhenSelectedPluginHasNoProvider) {
     std::vector<fs::path> yaml_candidates = {
         "arise.yaml",
         "../arise.yaml",
@@ -93,9 +201,6 @@ TEST_F(IntegrationRuntimeLoopTest, ContinuousInferenceLoopExecutesAndAdapts) {
         }
     }
 
-    // Adjust policy control interval for fast integration testing
-    contract.policy.control_interval_ms = 50;
-
     wal::PluginManager pm(logger_);
     pm.discover_plugins(plugin_dir_.string());
     
@@ -110,12 +215,12 @@ TEST_F(IntegrationRuntimeLoopTest, ContinuousInferenceLoopExecutesAndAdapts) {
     ASSERT_TRUE(bool(init_res)) << "InferenceManager initialize failed: " << init_res.error().what();
 
     auto mock_sensor = std::make_unique<MockInjectableSensorProvider>();
-    auto* sensor_ptr = mock_sensor.get();
-    
     auto telemetry = std::make_shared<TelemetryEngine>(std::move(mock_sensor), logger_);
     telemetry->start();
 
-    // Calibration profiles matching contract
+    // The test intentionally uses the legacy CV plugin, which has no generic
+    // workload-input producer. ActionExecutor must refuse it instead of
+    // rebuilding the old synthetic tensor path.
     std::vector<ModelProfile> profiles = {
         {"heavy", 40.0, 10.0, 15.0, 25.0, 5.0, 6.0, 1000.0},
         {"medium", 150.0, 5.0, 8.0, 10.0, 3.0, 3.5, 500.0},
@@ -127,62 +232,17 @@ TEST_F(IntegrationRuntimeLoopTest, ContinuousInferenceLoopExecutesAndAdapts) {
     auto fsm = std::make_shared<MissionFSM>(fsm_bus, logger_, plugin->state_graph());
     auto policy_engine = std::make_shared<PolicyEngine>(contract, profiles, rc_params, fsm);
 
-    std::mutex events_mutex;
-    std::vector<InferenceEvent> received_events;
-
-    auto sub = inference_bus_->subscribe([&](const InferenceEvent& evt) {
-        std::lock_guard<std::mutex> lock(events_mutex);
-        received_events.push_back(evt);
+    std::atomic<bool> fatal{false};
+    auto fatal_sub = daemon_bus_->subscribe([&](const DaemonEvent& event) {
+        if (event.type == DaemonEvent::Type::FatalError) fatal.store(true, std::memory_order_release);
     });
 
     ActionExecutor executor(daemon_bus_, inference_bus_, logger_, policy_engine, inference_manager, telemetry, nullptr, plugin);
     executor.start();
-
-    // 1. Phase 1: Nominal Execution (Temp = 45.0C)
-    sensor_ptr->set_temp(45.0);
-    std::this_thread::sleep_for(std::chrono::milliseconds(600));
-
-    {
-        std::lock_guard<std::mutex> lock(events_mutex);
-        ASSERT_FALSE(received_events.empty()) << "Expected inference events in nominal state";
-        EXPECT_EQ(inference_manager->get_active_model_id(), "heavy");
-        EXPECT_EQ(received_events.back().state, "NOMINAL");
-        EXPECT_GT(received_events.back().latency_ms, 0.0);
-        EXPECT_GT(executor.get_inference_count(), 0u);
-    }
-
-    // 2. Phase 2: Thermal Adaptation (Temp = 75.0C >= T_ACTION 74.0C)
-    sensor_ptr->set_temp(75.0);
-    std::this_thread::sleep_for(std::chrono::milliseconds(600));
-
-    {
-        std::lock_guard<std::mutex> lock(events_mutex);
-        EXPECT_EQ(inference_manager->get_active_model_id(), "light");
-        EXPECT_EQ(received_events.back().state, "LIGHT_MODEL");
-    }
-
-    // 3. Phase 3: Critical Thermal Adaptation (Temp = 82.0C >= T_EMERGENCY 80.0C)
-    sensor_ptr->set_temp(82.0);
-    std::this_thread::sleep_for(std::chrono::milliseconds(600));
-
-    {
-        std::lock_guard<std::mutex> lock(events_mutex);
-        EXPECT_EQ(received_events.back().state, "EMERGENCY");
-    }
-
-    // 4. Phase 4: Cool-down and Recovery (Temp = 45.0C)
-    sensor_ptr->set_temp(45.0);
-    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
-
+    EXPECT_TRUE(fatal.load(std::memory_order_acquire));
+    EXPECT_EQ(executor.get_inference_count(), 0U);
     executor.stop();
     telemetry->stop();
-
-    {
-        std::lock_guard<std::mutex> lock(events_mutex);
-        uint64_t total_inferences = executor.get_inference_count();
-        EXPECT_GE(total_inferences, 8u) << "Expected continuous execution of 8+ inferences";
-        EXPECT_EQ(received_events.back().backend, "ONNX");
-    }
 }
 
 TEST_F(IntegrationRuntimeLoopTest, ZeroMockEndToEndRealHardwareSensorsAndONNXInference) {
@@ -258,5 +318,3 @@ TEST_F(IntegrationRuntimeLoopTest, ZeroMockEndToEndRealHardwareSensorsAndONNXInf
     EXPECT_FLOAT_EQ(out_data[2], 33.0f);
 #endif
 }
-
-

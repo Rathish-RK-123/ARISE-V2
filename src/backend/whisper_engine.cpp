@@ -8,9 +8,19 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <system_error>
 
 namespace arise {
 namespace backend {
+
+namespace {
+
+bool is_regular_model_file(const std::filesystem::path& path) {
+    std::error_code error;
+    return std::filesystem::is_regular_file(path, error) && !error;
+}
+
+} // namespace
 
 void WhisperContextDeleter::operator()(struct whisper_context* ctx) const {
     if (ctx) {
@@ -57,24 +67,24 @@ std::string WhisperEngine::resolve_model_path(const std::string& model_id, const
     if (model_id.find("..") != std::string::npos) {
         return "";
     }
-    if (!provided_path.empty() && std::filesystem::exists(provided_path)) {
+    if (!provided_path.empty() && is_regular_model_file(provided_path)) {
         return provided_path;
     }
     if (const char* env_dir = std::getenv("ARISE_MODEL_DIR")) {
         std::filesystem::path p = std::filesystem::path(env_dir) / (model_id + ".bin");
-        if (std::filesystem::exists(p)) return p.string();
+        if (is_regular_model_file(p)) return p.string();
     }
     std::filesystem::path p1 = std::filesystem::path("/etc/arise/models") / (model_id + ".bin");
-    if (std::filesystem::exists(p1)) return p1.string();
+    if (is_regular_model_file(p1)) return p1.string();
 
     std::filesystem::path p2 = std::filesystem::path("./models") / (model_id + ".bin");
-    if (std::filesystem::exists(p2)) return p2.string();
+    if (is_regular_model_file(p2)) return p2.string();
 
     std::filesystem::path p3 = std::filesystem::path("./models") / (model_id.rfind("ggml-", 0) == 0 ? model_id + ".bin" : "ggml-" + model_id + ".bin");
-    if (std::filesystem::exists(p3)) return p3.string();
+    if (is_regular_model_file(p3)) return p3.string();
 
     std::filesystem::path p4 = std::filesystem::path("build/_deps/whispercpp_sdk-src/models") / (model_id.rfind("ggml-", 0) == 0 ? model_id + ".bin" : "ggml-" + model_id + ".bin");
-    if (std::filesystem::exists(p4)) return p4.string();
+    if (is_regular_model_file(p4)) return p4.string();
 
     return provided_path;
 }
@@ -86,7 +96,7 @@ Result<std::unique_ptr<IModelHandle>> WhisperEngine::load_model(const std::strin
     }
 
     std::string full_path = resolve_model_path(model_id, provided_path);
-    if (!std::filesystem::exists(full_path)) {
+    if (!is_regular_model_file(full_path)) {
         return Error(ErrorCode::not_found, "Model file not found: " + full_path);
     }
 
@@ -115,7 +125,7 @@ Result<std::unique_ptr<IModelHandle>> WhisperEngine::load_model(const std::strin
 
 Result<void> WhisperEngine::switch_model_safe(const std::string& model_id, const std::string& model_path) {
     std::string full_path = resolve_model_path(model_id, model_path);
-    if (!std::filesystem::exists(full_path)) {
+    if (!is_regular_model_file(full_path)) {
         return Error(ErrorCode::not_found, "Model file not found for switch: " + full_path);
     }
 

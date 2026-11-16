@@ -376,6 +376,36 @@ TEST(TimeSeriesPluginTest, DynamicCAbiRoutesHandlesAndReturnsOwnedRealForecast) 
     EXPECT_EQ(dlclose(library), 0);
 }
 
+TEST(TimeSeriesPluginInputTest, ProducesOwnedObservedSeriesWithRealPatchTSTSchema) {
+    const auto fixture = jena_fixture_path();
+    ASSERT_FALSE(fixture.empty());
+    ARISEPluginHandle* plugin = arise_plugin_create();
+    ASSERT_NE(plugin, nullptr);
+    const std::string config = "{\"source_path\":\"" + fixture.string() + "\"}";
+    ASSERT_EQ(arise_plugin_configure(plugin, config.c_str()), 0);
+
+    CWorkloadInputs inputs{};
+    ASSERT_EQ(arise_plugin_create_workload_inputs(plugin, "granite-patchtst-int8", &inputs), 0);
+    ASSERT_EQ(inputs.num_tensors, 1U);
+    ASSERT_NE(inputs.tensors, nullptr);
+    const CTensor& tensor = inputs.tensors[0];
+    ASSERT_STREQ(tensor.name, "past_values");
+    ASSERT_NE(tensor.shape, nullptr);
+    EXPECT_EQ(std::vector<int64_t>(tensor.shape, tensor.shape + tensor.num_dims),
+              (std::vector<int64_t>{1, 512, 7}));
+    EXPECT_EQ(tensor.data_type, 0);
+    ASSERT_NE(tensor.data, nullptr);
+    ASSERT_EQ(tensor.data_size, kInputElements * sizeof(float));
+    const auto* observed = static_cast<const float*>(tensor.data);
+    EXPECT_TRUE(std::all_of(observed, observed + kInputElements, [](float value) { return std::isfinite(value); }));
+    EXPECT_NEAR(observed[0], 996.52F, 1.0e-4F);
+
+    arise_plugin_free_workload_inputs(&inputs);
+    EXPECT_EQ(inputs.tensors, nullptr);
+    EXPECT_EQ(inputs.num_tensors, 0U);
+    arise_plugin_destroy(plugin);
+}
+
 TEST(TimeSeriesPluginTest, FrequencyDegradationReducesRealExecutionAndRecoveryRestoresAdmission) {
     const auto model_path = patchtst_model_path();
     auto observed_values = read_jena_climate_fixture();

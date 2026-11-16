@@ -11,6 +11,7 @@
 #include "arise/calibration.hpp"
 #include "arise/linux_sensor_provider.hpp"
 #include "arise/thermal_predictor.hpp"
+#include "arise/workload_lifecycle.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -73,6 +74,27 @@ void append_json_number(std::ostringstream& json, const double value) {
 } // namespace
 
 class Runtime::Impl final {
+private:
+    struct ArmedModel {
+        ModelSpec spec;
+        backend::BackendSelection selection;
+        std::string resolved_path;
+    };
+    struct ModelBinding {
+        ModelSpec spec;
+        std::shared_ptr<backend::IBackendEngine> engine;
+        std::unique_ptr<backend::IModelHandle> handle;
+        backend::BackendSelection selection;
+    };
+    struct RequestBinding {
+        std::shared_ptr<backend::IBackendEngine> engine;
+        uint64_t backend_request_id{0};
+    };
+    struct CallbackEvent {
+        EventType type;
+        QoSStatus status;
+    };
+
 public:
     explicit Impl(RuntimeDependencies dependencies)
         : registry_(dependencies.backend_registry ? std::move(dependencies.backend_registry) : std::make_shared<backend::BackendRegistry>()),
@@ -104,33 +126,38 @@ public:
         clear_error();
         try {
             QoSContract parsed = ContractParser::parse(contract_path);
-            std::unordered_map<std::string, std::shared_ptr<backend::IBackendEngine>> engines;
-            std::unordered_map<std::string, ModelBinding> bindings;
+            // Initialize is the passive ARMED transition: validate the exact
+            // backend registrations and model locations, but do not construct
+            // a backend or load any model weights. Those side effects belong
+            // to explicit Start()/Recalibrate() activation only.
+            std::unordered_map<std::string, ArmedModel> armed_models;
+            const auto registrations = registry_->registrations();
             for (const auto& model : parsed.models) {
                 auto selection = backend::parse_backend_selection(model.backend);
                 if (!selection) return fail(Status::Error, selection.error().what());
-                const std::string engine_key = selection.value().backend_name + "@" + backend::to_string(selection.value().target);
-                auto engine = engines.find(engine_key);
-                if (engine == engines.end()) {
-                    auto created = registry_->create(selection.value());
-                    if (!created) return fail(Status::Error, created.error().what());
-                    engine = engines.emplace(engine_key, std::move(created.value())).first;
+                const auto registration = std::find_if(registrations.begin(), registrations.end(), [&](const backend::RegisteredBackend& item) {
+                    return item.backend_name == selection.value().backend_name && item.target == selection.value().target;
+                });
+                if (registration == registrations.end()) {
+                    return fail(Status::Error, "no verified backend factory registered for " + selection.value().backend_name + "@" +
+                                                   backend::to_string(selection.value().target));
                 }
                 const auto resolved_path = backend::resolve_model_file(model.id, model.path);
                 if (!resolved_path) return fail(Status::Error, resolved_path.error().what());
-                auto handle = engine->second->load_model(model.id, resolved_path.value());
-                if (!handle) return fail(Status::Error, "failed to preload model '" + model.id + "': " + handle.error().what());
-                bindings.emplace(model.id, ModelBinding{model, engine->second, std::move(handle.value()), selection.value()});
+                if (!armed_models.emplace(model.id, ArmedModel{model, selection.value(), resolved_path.value()}).second) {
+                    return fail(Status::Error, "contract contains duplicate model ID: " + model.id);
+                }
             }
-            if (bindings.empty()) return fail(Status::Error, "contract did not preload any models");
-            const auto initial = bindings.find(parsed.model_degradation_order.front());
-            if (initial == bindings.end()) return fail(Status::Error, "initial model is missing after preload");
+            if (armed_models.empty()) return fail(Status::Error, "contract did not declare any models to arm");
+            const auto initial = armed_models.find(parsed.model_degradation_order.front());
+            if (initial == armed_models.end()) return fail(Status::Error, "initial model is missing after arming");
             const std::string initial_model_id = initial->first;
             {
                 std::unique_lock<std::shared_mutex> lock(state_mutex_);
                 contract_ = std::move(parsed);
-                engines_ = std::move(engines);
-                models_ = std::move(bindings);
+                armed_models_ = std::move(armed_models);
+                engines_.clear();
+                models_.clear();
                 active_model_id_ = initial_model_id;
                 active_state_ = FSMState::NOMINAL;
                 state_entered_at_ = std::chrono::steady_clock::now();
@@ -143,6 +170,8 @@ public:
                 stop_requested_.store(false, std::memory_order_release);
                 update_status_locked(0.0, 0.0, 0.0, false);
             }
+            lifecycle_.reset();
+            if (!lifecycle_.arm()) return fail(Status::Error, "runtime could not enter ARMED lifecycle state");
             return Status::Ok;
         } catch (const Error& error) {
             return fail(Status::Error, error.what());
@@ -180,7 +209,13 @@ public:
         }
         control_cv_.notify_all();
         cancel_and_drain_outstanding_requests();
-        return was_running || initialized() ? Status::Ok : Status::NotInitialized;
+        if (!initialized()) return Status::NotInitialized;
+        {
+            std::lock_guard<std::mutex> lifecycle_lock(lifecycle_mutex_);
+            if (const Status released = release_models_locked(); released != Status::Ok) return released;
+        }
+        static_cast<void>(was_running);
+        return Status::Ok;
     }
 
     Status get_status(QoSStatus* status) const {
@@ -197,13 +232,14 @@ public:
     }
 
     Status recalibrate() {
-        // A calibration iteration holds references to preloaded model handles.
-        // Serialize it with Initialize() so those handles cannot be replaced
-        // while an engine owns an in-flight request.
+        // A calibration iteration owns loaded model handles. Serialize it
+        // with Initialize() and activation so those handles cannot be
+        // replaced while an engine owns an in-flight request.
         std::lock_guard<std::mutex> lifecycle_lock(lifecycle_mutex_);
         if (!initialized()) return fail(Status::NotInitialized, "runtime is not initialized");
         if (running_.load(std::memory_order_acquire)) return fail(Status::Error, "calibration is not allowed while the control loop is running");
         if (!calibration_input_provider_) return fail(Status::Error, "calibration requires a workload-provided real input provider");
+        if (const Status activation = activate_models_locked(); activation != Status::Ok) return activation;
 
         std::vector<ModelProfile> measured;
         std::vector<std::string> violations;
@@ -407,21 +443,6 @@ public:
     std::vector<hardware::AcceleratorInfo> accelerators() const { return hardware::LinuxAcceleratorInventory::discover(); }
 
 private:
-    struct ModelBinding {
-        ModelSpec spec;
-        std::shared_ptr<backend::IBackendEngine> engine;
-        std::unique_ptr<backend::IModelHandle> handle;
-        backend::BackendSelection selection;
-    };
-    struct RequestBinding {
-        std::shared_ptr<backend::IBackendEngine> engine;
-        uint64_t backend_request_id{0};
-    };
-    struct CallbackEvent {
-        EventType type;
-        QoSStatus status;
-    };
-
     void register_builtin_backends() {
 #ifdef HAS_ONNX
         const auto result = registry_->register_factory("onnx", backend::ExecutionTarget::Cpu, [] {
@@ -457,6 +478,93 @@ private:
     bool calibration_complete() const {
         std::shared_lock<std::shared_mutex> lock(state_mutex_);
         return calibration_complete_;
+    }
+
+    // The caller holds lifecycle_mutex_. Runtime has received an explicit
+    // activation request (Start/Recalibrate), so model and backend ownership
+    // may now be created. Initialization must never call this helper.
+    Status activate_models_locked() {
+        if (lifecycle_.state() == WorkloadLifecycleState::Active) return Status::Ok;
+        if (lifecycle_.state() != WorkloadLifecycleState::Armed) {
+            return fail(Status::Error, "runtime activation requires the ARMED lifecycle state");
+        }
+        if (!lifecycle_.activate()) return fail(Status::Error, "runtime activation state transition failed");
+
+        std::vector<ArmedModel> declarations;
+        {
+            std::shared_lock<std::shared_mutex> lock(state_mutex_);
+            declarations.reserve(armed_models_.size());
+            for (const auto& [model_id, model] : armed_models_) {
+                static_cast<void>(model_id);
+                declarations.push_back(model);
+            }
+        }
+
+        std::unordered_map<std::string, std::shared_ptr<backend::IBackendEngine>> engines;
+        std::unordered_map<std::string, ModelBinding> bindings;
+        for (const auto& armed : declarations) {
+            const std::string engine_key = armed.selection.backend_name + "@" + backend::to_string(armed.selection.target);
+            auto engine = engines.find(engine_key);
+            if (engine == engines.end()) {
+                auto created = registry_->create(armed.selection);
+                if (!created) return restore_armed_after_activation_failure(created.error().what());
+                engine = engines.emplace(engine_key, std::move(created.value())).first;
+            }
+            auto handle = engine->second->load_model(armed.spec.id, armed.resolved_path);
+            if (!handle) {
+                return restore_armed_after_activation_failure("failed to load model '" + armed.spec.id + "': " + handle.error().what());
+            }
+            bindings.emplace(armed.spec.id, ModelBinding{armed.spec, engine->second, std::move(handle.value()), armed.selection});
+        }
+        if (bindings.empty()) return restore_armed_after_activation_failure("runtime has no model bindings to activate");
+
+        {
+            std::unique_lock<std::shared_mutex> lock(state_mutex_);
+            engines_ = std::move(engines);
+            models_ = std::move(bindings);
+            const auto initial = models_.find(contract_.model_degradation_order.front());
+            if (initial == models_.end()) {
+                models_.clear();
+                engines_.clear();
+                lock.unlock();
+                return restore_armed_after_activation_failure("initial model is missing after activation");
+            }
+            active_model_id_ = initial->first;
+            update_status_locked(status_.current_temp_c, status_.current_power_w, status_.predicted_temp_c,
+                                 status_.telemetry_healthy);
+        }
+        return Status::Ok;
+    }
+
+    Status restore_armed_after_activation_failure(const std::string& reason) {
+        // Activation is transactional: an unsuccessful model/backend load
+        // leaves the runtime passive and eligible for a corrected retry.
+        lifecycle_.reset();
+        static_cast<void>(lifecycle_.arm());
+        return fail(Status::Error, reason);
+    }
+
+    // The caller holds lifecycle_mutex_ and has drained inference requests.
+    // Clear model handles before backend engines so plugin C-ABI unload hooks
+    // and native session destructors run in reverse ownership order.
+    Status release_models_locked() {
+        if (lifecycle_.state() == WorkloadLifecycleState::Armed) return Status::Ok;
+        if (lifecycle_.state() != WorkloadLifecycleState::Active) {
+            return fail(Status::Error, "runtime release requires the ACTIVE lifecycle state");
+        }
+        {
+            std::unique_lock<std::shared_mutex> lock(state_mutex_);
+            active_model_id_.clear();
+            models_.clear();
+            engines_.clear();
+            profiles_.clear();
+            calibration_complete_ = false;
+            contract_compliant_ = false;
+            update_status_locked(status_.current_temp_c, status_.current_power_w, status_.predicted_temp_c,
+                                 status_.telemetry_healthy);
+        }
+        if (!lifecycle_.deactivate()) return fail(Status::Error, "runtime release state transition failed");
+        return Status::Ok;
     }
 
     ModelBinding* binding_for(const std::string& model_id) {
@@ -504,6 +612,10 @@ private:
                 return candidate.model_id == active_model_id_;
             });
             status_.current_latency_p99_ms = profile == profiles_.end() ? 0.0 : profile->latency_p99_ms;
+        } else {
+            status_.active_backend.clear();
+            status_.current_quality_score = 0.0;
+            status_.current_latency_p99_ms = 0.0;
         }
         status_.last_error = last_error_;
     }
@@ -689,11 +801,13 @@ private:
     RlsThermalPredictor predictor_;
 
     mutable std::mutex lifecycle_mutex_;
+    WorkloadLifecycle lifecycle_;
     std::atomic<bool> running_{false};
     std::atomic<bool> stop_requested_{false};
     mutable std::shared_mutex state_mutex_;
     bool initialized_{false};
     QoSContract contract_{};
+    std::unordered_map<std::string, ArmedModel> armed_models_;
     std::unordered_map<std::string, std::shared_ptr<backend::IBackendEngine>> engines_;
     std::unordered_map<std::string, ModelBinding> models_;
     std::vector<ModelProfile> profiles_;

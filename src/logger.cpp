@@ -27,6 +27,7 @@ public:
         
         spdlog::register_logger(async_logger_);
         async_logger_->set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%n] [%^%l%$] [%t] %v");
+        spdlog::flush_on(spdlog::level::info);
         set_minimum_level(level);
     }
 

@@ -8,7 +8,13 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <limits>
 #include <mutex>
+#include <optional>
+#include <sstream>
+#include <string_view>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -38,6 +44,7 @@ struct TimeSeriesBackend;
 struct ARISEPluginHandle {
     bool initialized{false};
     TimeSeriesBackend* active_backend{nullptr};
+    std::filesystem::path observed_series_path;
 };
 
 struct TimeSeriesBackend {
@@ -128,6 +135,63 @@ void set_maximum_inference_rate(TimeSeriesBackend* backend, std::chrono::millise
     backend->last_inference_start = std::chrono::steady_clock::time_point{};
 }
 
+std::optional<std::string> json_string_field(const char* json, const std::string_view field) {
+    if (json == nullptr) return std::nullopt;
+    const std::string value(json);
+    const std::string key = "\"" + std::string(field) + "\"";
+    const auto key_pos = value.find(key);
+    if (key_pos == std::string::npos) return std::nullopt;
+    const auto colon = value.find(':', key_pos + key.size());
+    if (colon == std::string::npos) return std::nullopt;
+    const auto quote = value.find('"', colon + 1);
+    if (quote == std::string::npos) return std::nullopt;
+    std::string decoded;
+    bool escaped = false;
+    for (size_t index = quote + 1; index < value.size(); ++index) {
+        const char character = value[index];
+        if (escaped) {
+            if (character != '"' && character != '\\' && character != '/') return std::nullopt;
+            decoded.push_back(character);
+            escaped = false;
+        } else if (character == '\\') {
+            escaped = true;
+        } else if (character == '"') {
+            return decoded.empty() ? std::nullopt : std::optional<std::string>{std::move(decoded)};
+        } else {
+            decoded.push_back(character);
+        }
+    }
+    return std::nullopt;
+}
+
+bool read_observed_series(const std::filesystem::path& path, std::vector<float>* values) {
+    if (values == nullptr || path.empty()) return false;
+    std::ifstream stream(path);
+    if (!stream.is_open()) return false;
+    values->clear();
+    values->reserve(static_cast<size_t>(kHistoryLength * kChannelCount));
+    std::string line;
+    while (std::getline(stream, line)) {
+        const auto first = line.find_first_not_of(" \t\r\n");
+        if (first == std::string::npos || line[first] == '#') continue;
+        std::stringstream row(line);
+        std::string item;
+        size_t columns = 0;
+        while (std::getline(row, item, ',')) {
+            try {
+                const float parsed = std::stof(item);
+                if (!std::isfinite(parsed)) return false;
+                values->push_back(parsed);
+                ++columns;
+            } catch (const std::exception&) {
+                return false;
+            }
+        }
+        if (columns != static_cast<size_t>(kChannelCount)) return false;
+    }
+    return values->size() == static_cast<size_t>(kHistoryLength * kChannelCount);
+}
+
 void free_graph(CStateGraph* graph) {
     if (graph == nullptr) return;
     for (size_t i = 0; i < graph->num_nodes; ++i) {
@@ -164,8 +228,33 @@ int arise_plugin_initialize(ARISEPluginHandle* plugin) {
 }
 
 int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) {
-    (void)config_json;
-    return plugin == nullptr ? -1 : 0;
+    if (plugin == nullptr) return -1;
+    const auto source_path = json_string_field(config_json, "source_path");
+    if (source_path && !source_path->empty() && std::filesystem::is_regular_file(*source_path)) {
+        plugin->observed_series_path = *source_path;
+        return 0;
+    }
+    if (const char* env_data = std::getenv("ARISE_OBSERVATION_DATA_PATH");
+        env_data != nullptr && *env_data != '\0' && std::filesystem::is_regular_file(env_data)) {
+        plugin->observed_series_path = env_data;
+        return 0;
+    }
+    const std::vector<std::filesystem::path> default_candidates = {
+        "/var/lib/arise/data/timeseries_jena_climate_512x7.csv",
+        "./tests/fixtures/timeseries_jena_climate_512x7.csv",
+        "../tests/fixtures/timeseries_jena_climate_512x7.csv"
+    };
+    for (const auto& candidate : default_candidates) {
+        if (std::filesystem::is_regular_file(candidate)) {
+            plugin->observed_series_path = candidate.string();
+            return 0;
+        }
+    }
+    if (source_path) {
+        plugin->observed_series_path = *source_path;
+        return 0;
+    }
+    return -1;
 }
 
 int arise_plugin_start(ARISEPluginHandle* plugin) { return plugin == nullptr ? -1 : 0; }
@@ -372,8 +461,50 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
     return 0;
 }
 
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+    if (backend == nullptr || model == nullptr) return 0U;
+    auto* timeseries_backend = reinterpret_cast<TimeSeriesBackend*>(backend);
+    auto* handle = reinterpret_cast<arise::backend::IModelHandle*>(model);
+    return timeseries_backend->model_schemas.contains(handle) ? 1U : 0U;
+}
+
 void arise_plugin_free_output(void* output) {
     std::free(output);
+}
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin, const char* model_id,
+                                        CWorkloadInputs* out_inputs) {
+    if (plugin == nullptr || model_id == nullptr || *model_id == '\0' || out_inputs == nullptr) return -1;
+    *out_inputs = {};
+    std::vector<float> observed_values;
+    if (!read_observed_series(plugin->observed_series_path, &observed_values)) return -1;
+
+    auto* tensors = static_cast<CTensor*>(std::calloc(1, sizeof(CTensor)));
+    auto* shape = static_cast<int64_t*>(std::malloc(kInputShape.size() * sizeof(int64_t)));
+    auto* data = std::malloc(observed_values.size() * sizeof(float));
+    if (tensors == nullptr || shape == nullptr || data == nullptr) {
+        std::free(tensors);
+        std::free(shape);
+        std::free(data);
+        return -1;
+    }
+    std::memcpy(shape, kInputShape.data(), kInputShape.size() * sizeof(int64_t));
+    std::memcpy(data, observed_values.data(), observed_values.size() * sizeof(float));
+    tensors[0] = {"past_values", shape, kInputShape.size(), kCAbiFloat32, data,
+                  observed_values.size() * sizeof(float)};
+    out_inputs->tensors = tensors;
+    out_inputs->num_tensors = 1;
+    return 0;
+}
+
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs) {
+    if (inputs == nullptr) return;
+    for (size_t index = 0; index < inputs->num_tensors; ++index) {
+        std::free(const_cast<int64_t*>(inputs->tensors[index].shape));
+        std::free(inputs->tensors[index].data);
+    }
+    std::free(inputs->tensors);
+    *inputs = {};
 }
 
 } // extern "C"

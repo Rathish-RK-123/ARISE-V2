@@ -43,8 +43,12 @@ std::vector<std::pair<std::string, std::string>> parse_flat_json(const std::stri
 
 } // namespace
 
+#ifndef ARISE_DEFAULT_RUN_DIR
+#define ARISE_DEFAULT_RUN_DIR "/run/arise"
+#endif
+
 int main(int argc, char** argv) {
-    std::string run_dir = "/run/arise";
+    std::string run_dir = ARISE_DEFAULT_RUN_DIR;
     if (const char* env = std::getenv("ARISE_RUN_DIR")) {
         run_dir = env;
     } else if (!std::filesystem::exists(run_dir + "/status.json") && std::filesystem::exists("/tmp/arise/status.json")) {

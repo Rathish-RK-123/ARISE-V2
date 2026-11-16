@@ -6,6 +6,24 @@ Wants=network-online.target
 
 [Service]
 Type=simple
+User=arise
+Group=arise
+# The ComputerVision plugin consumes actual V4L2 frames. This grants access
+# only to the standard video-device group; no broader device privilege is used.
+SupplementaryGroups=video
+Slice=arise.slice
+# ARISE may manage only descendants of its own service cgroup. The runtime
+# derives that boundary from /proc/self/cgroup; it never writes a global path.
+Delegate=yes
+DelegateSubgroup=main
+# Keep the required controllers explicitly enabled through the service and
+# parent slice hierarchy. Delegate=yes grants ARISE management only below this
+# unit; these settings make the required CPU, memory and PID controllers
+# visible for that delegated subtree.
+CPUAccounting=yes
+MemoryAccounting=yes
+TasksAccounting=yes
+Environment=ARISE_RESOURCE_ENFORCEMENT=required
 EnvironmentFile=-/etc/arise/arise.env
 ExecStart=@CMAKE_INSTALL_FULL_SBINDIR@/arised
 Restart=on-failure
@@ -17,6 +35,7 @@ ProtectSystem=strict
 ProtectHome=yes
 ReadWritePaths=/var/lib/arise /var/log/arise
 StateDirectory=arise
+RuntimeDirectory=arise
 LogsDirectory=arise
 
 [Install]

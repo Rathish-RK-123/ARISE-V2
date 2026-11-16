@@ -1,8 +1,10 @@
 arise_contract:
   mission: visual_inspection
   version: '2.0'
+  workload_type: ComputerVision
+  autostart: false
   constraints:
-    min_fps: 25
+    min_rate: 25
     max_latency_p99_ms: 80
     min_quality_score: 0.18
     max_power_w: 8.0
@@ -22,17 +24,17 @@ arise_contract:
   
   models:
     - id: heavy
-      path: /home/pi/arise/models/yolov8n.onnx
+      path: /var/lib/arise/data/heavy.onnx
       backend: onnx
       quality_score: 0.282
       input_shape: [640, 640, 3]
     - id: medium
-      path: /home/pi/arise/models/yolov8n_int8.onnx
+      path: /var/lib/arise/data/medium.onnx
       backend: onnx
       quality_score: 0.260
-      input_shape: [640, 640, 3]
+      input_shape: [480, 480, 3]
     - id: light
-      path: /home/pi/arise/models/yolov8n_320.onnx
+      path: /var/lib/arise/data/light.onnx
       backend: onnx
       quality_score: 0.181
       input_shape: [320, 320, 3]

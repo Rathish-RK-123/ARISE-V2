@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+# Keep an ordinary package removal from leaving the daemon running after its
+# executable and plugins have been removed.  Upgrades are intentionally not
+# stopped here: postinst performs a try-restart after the new payload is in
+# place, preserving an administrator's enablement choice.
+case "$1" in
+    remove|deconfigure)
+        if [ -d /run/systemd/system ]; then
+            systemctl stop arised.service || true
+            systemctl disable arised.service || true
+        fi
+        ;;
+esac
+
+exit 0

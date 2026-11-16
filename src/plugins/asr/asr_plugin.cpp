@@ -1,6 +1,7 @@
 #include "arise/wal/plugin_abi.h"
 #include "arise/backend/backend_interface.hpp"
 #include "arise/backend/whisper_engine.hpp"
+#include "arise/wal/input_provider_utils.hpp"
 #include <span>
 #include <cstdlib>
 #include <cstring>
@@ -20,7 +21,7 @@ static ARISEPluginManifest g_manifest = {
     ARISE_PLUGIN_API_VERSION,
     "SpeechRecognition",
     "Whisper",
-    "Metrics,StateGraph,Backend,Calibration",
+    "Metrics,StateGraph,Backend,Calibration,WorkloadInput",
     "6.0",
     "ARISE Team"
 };
@@ -28,6 +29,7 @@ static ARISEPluginManifest g_manifest = {
 struct ARISEPluginHandle {
     bool initialized = false;
     arise::backend::WhisperEngine* active_engine{nullptr};
+    std::string audio_path;
 };
 
 const ARISEPluginManifest* arise_plugin_manifest(void) {
@@ -47,7 +49,15 @@ int arise_plugin_initialize(ARISEPluginHandle* plugin) {
     return 0;
 }
 
-int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) { return 0; }
+int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) {
+    if (plugin == nullptr) return -1;
+    const auto source = arise::wal::input_detail::configured_existing_file(
+        config_json, "audio_path", "ARISE_ASR_AUDIO_PATH",
+        {"/var/lib/arise/data/sample_audio.wav", "./tests/fixtures/sample_audio.wav", "../tests/fixtures/sample_audio.wav"});
+    if (!source) return -1;
+    plugin->audio_path = *source;
+    return 0;
+}
 int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
 int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
 int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
@@ -273,10 +283,28 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
     return 0;
 }
 
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+    return backend != nullptr && model != nullptr ? 1U : 0U;
+}
+
 void arise_plugin_free_output(void* ptr) {
     if (ptr) {
         std::free(ptr);
     }
+}
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin, const char* model_id,
+                                        CWorkloadInputs* out_inputs) {
+    (void)model_id;
+    if (plugin == nullptr || plugin->audio_path.empty()) return -1;
+    std::vector<uint8_t> wav_bytes;
+    if (!arise::wal::input_detail::read_file_bytes(plugin->audio_path, &wav_bytes)) return -1;
+    return arise::wal::input_detail::allocate_single_tensor(
+        out_inputs, "audio_wav", 2, {1, static_cast<int64_t>(wav_bytes.size())}, wav_bytes.data(), wav_bytes.size());
+}
+
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs) {
+    arise::wal::input_detail::free_workload_inputs(inputs);
 }
 
 #ifdef __cplusplus

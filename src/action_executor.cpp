@@ -1,12 +1,26 @@
 #include "arise/action_executor.hpp"
 #include "arise/wal/workload_plugin.hpp"
+#include "arise/hardware/accelerator_inventory.hpp"
+#include "arise/observability.hpp"
 #include <filesystem>
 #include <fstream>
+#include <unistd.h>
 #ifdef HAS_OPENCV
 #include "arise/camera_pipeline.hpp"
 #endif
 
 namespace arise {
+namespace {
+std::string json_escape(const std::string& value) {
+    std::string escaped;
+    escaped.reserve(value.size());
+    for (const char character : value) {
+        if (character == '"' || character == '\\') escaped.push_back('\\');
+        escaped.push_back(character);
+    }
+    return escaped;
+}
+} // namespace
 
 ActionExecutor::ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
                                std::shared_ptr<EventBus<InferenceEvent>> inference_bus,
@@ -15,7 +29,9 @@ ActionExecutor::ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus
                                std::shared_ptr<backend::InferenceManager> inference_manager,
                                std::shared_ptr<TelemetryEngine> telemetry,
                                std::shared_ptr<CameraPipeline> camera,
-                               std::shared_ptr<wal::WorkloadPlugin> plugin)
+                               std::shared_ptr<wal::WorkloadPlugin> plugin,
+                               backend::WorkloadInputProvider workload_input_provider,
+                               std::optional<ResourceControlBinding> resource_control)
     : daemon_bus_(std::move(daemon_bus)),
       inference_bus_(std::move(inference_bus)),
       logger_(std::move(logger)),
@@ -23,7 +39,9 @@ ActionExecutor::ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus
       inference_manager_(std::move(inference_manager)),
       telemetry_(std::move(telemetry)),
       camera_(std::move(camera)),
-      plugin_(std::move(plugin)) {
+      plugin_(std::move(plugin)),
+      workload_input_provider_(std::move(workload_input_provider)),
+      resource_control_(std::move(resource_control)) {
     
     if (plugin_) {
         plugin_->register_actions(action_registry_);
@@ -36,14 +54,76 @@ ActionExecutor::ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus
     });
 }
 
+ActionExecutor::ActionExecutor(std::shared_ptr<EventBus<DaemonEvent>> daemon_bus,
+                               std::shared_ptr<EventBus<InferenceEvent>> inference_bus,
+                               std::shared_ptr<Logger> logger,
+                               std::shared_ptr<PolicyEngine> policy_engine,
+                               std::shared_ptr<backend::InferenceManager> inference_manager,
+                               std::shared_ptr<TelemetryEngine> telemetry,
+                               std::shared_ptr<CameraPipeline> camera,
+                               std::shared_ptr<wal::WorkloadPlugin> plugin,
+                               std::optional<ResourceControlBinding> resource_control)
+    : ActionExecutor(std::move(daemon_bus), std::move(inference_bus), std::move(logger),
+                     std::move(policy_engine), std::move(inference_manager), std::move(telemetry),
+                     std::move(camera), std::move(plugin), nullptr, std::move(resource_control)) {}
+
 ActionExecutor::~ActionExecutor() {
     stop();
 }
 
 void ActionExecutor::start() {
     if (running_.exchange(true)) return;
+    if (!workload_input_provider_) {
+        running_.store(false, std::memory_order_release);
+        logger_->log(LogLevel::critical, "ActionExecutor", "No workload-owned input provider is configured");
+        daemon_bus_->publish({DaemonEvent::Type::FatalError});
+        return;
+    }
+    if (!initialize_resource_control()) {
+        running_.store(false, std::memory_order_release);
+        daemon_bus_->publish({DaemonEvent::Type::FatalError});
+        return;
+    }
     logger_->log(LogLevel::info, "ActionExecutor", "Starting execution loop");
     executor_thread_ = std::jthread(&ActionExecutor::execution_loop, this);
+}
+
+std::string ActionExecutor::resource_control_error() const {
+    std::lock_guard lock(resource_control_mutex_);
+    return resource_control_error_;
+}
+
+bool ActionExecutor::initialize_resource_control() {
+    if (!resource_control_) return true;
+    auto tenant = resource_control_->tenant;
+    tenant.pid = static_cast<int>(::getpid());
+    const auto registered = resource_control_->arbiter->register_tenant(std::move(tenant));
+    if (registered) {
+        resource_control_enforced_.store(true, std::memory_order_release);
+        return true;
+    }
+    {
+        std::lock_guard lock(resource_control_mutex_);
+        resource_control_error_ = registered.error().message;
+    }
+    logger_->log(LogLevel::critical, "ActionExecutor", "Resource-control registration failed: " + registered.error().message);
+    return false;
+}
+
+bool ActionExecutor::apply_resource_control(const double temperature_c, const double power_w) {
+    if (!resource_control_) return true;
+    const auto applied = resource_control_->arbiter->arbitrate(temperature_c, power_w);
+    if (applied) {
+        resource_control_enforced_.store(true, std::memory_order_release);
+        return true;
+    }
+    resource_control_enforced_.store(false, std::memory_order_release);
+    {
+        std::lock_guard lock(resource_control_mutex_);
+        resource_control_error_ = applied.error().message;
+    }
+    logger_->log(LogLevel::critical, "ActionExecutor", "Resource-control enforcement failed: " + applied.error().message);
+    return false;
 }
 
 void ActionExecutor::stop() {
@@ -51,6 +131,16 @@ void ActionExecutor::stop() {
         if (executor_thread_.joinable()) {
             executor_thread_.request_stop();
             executor_thread_.join();
+        }
+        if (resource_control_) {
+            const auto tenant_id = resource_control_->tenant.id;
+            if (const auto detached = resource_control_->arbiter->detach_process(tenant_id, static_cast<int>(::getpid())); !detached) {
+                logger_->log(LogLevel::error, "ActionExecutor", "Resource-control detach failed: " + detached.error().message);
+            }
+            if (const auto removed = resource_control_->arbiter->unregister_tenant(tenant_id); !removed) {
+                logger_->log(LogLevel::error, "ActionExecutor", "Resource-control cleanup failed: " + removed.error().message);
+            }
+            resource_control_enforced_.store(false, std::memory_order_release);
         }
         logger_->log(LogLevel::info, "ActionExecutor", "Stopped execution loop");
     }
@@ -67,6 +157,11 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 {"power_total", snap.current_power_w}
             };
             PolicyDecision decision = policy_engine_->evaluate_tick(tsnap);
+
+            if (!apply_resource_control(snap.current_temp_c, snap.current_power_w)) {
+                daemon_bus_->publish({DaemonEvent::Type::FatalError});
+                break;
+            }
 
             if (decision.shutdown_requested) {
                 logger_->log(LogLevel::critical, "ActionExecutor", "Shutdown requested by policy");
@@ -86,51 +181,31 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 }
             }
 
-            // Workload-agnostic execution: query model spec for tensor input shape
+            // The workload owns names, shape, type, and lifetime of its input
+            // tensors. ActionExecutor only orchestrates the selected model.
             auto spec_opt = inference_manager_->get_model_spec(active_model_id);
-            std::vector<int64_t> shape;
-            if (spec_opt && !spec_opt->input_shape.empty()) {
-                shape.assign(spec_opt->input_shape.begin(), spec_opt->input_shape.end());
-            } else {
-                shape = {1};
+            if (!spec_opt) {
+                logger_->log(LogLevel::critical, "ActionExecutor", "Active model has no input contract: " + active_model_id);
+                daemon_bus_->publish({DaemonEvent::Type::FatalError});
+                break;
             }
-
-            size_t num_elements = 1;
-            for (auto dim : shape) {
-                if (dim > 0) num_elements *= static_cast<size_t>(dim);
+            auto inputs = workload_input_provider_(*spec_opt);
+            if (!inputs) {
+                logger_->log(LogLevel::critical, "ActionExecutor", std::string("Workload input acquisition failed: ") + inputs.error().what());
+                daemon_bus_->publish({DaemonEvent::Type::FatalError});
+                break;
             }
-
-#ifdef HAS_OPENCV
-            auto frame_res = camera_ ? camera_->get_latest_frame_normalized() : Result<std::vector<float>>(Error(ErrorCode::not_found, "no camera"));
-#else
-            auto frame_res = Result<std::vector<float>>(Error(ErrorCode::not_found, "no camera"));
-#endif
-
-            std::vector<float> synthetic_buffer;
-            if (!frame_res) {
-                synthetic_buffer.resize(num_elements, 0.5f);
-            }
-            auto& active_buffer = frame_res ? frame_res.value() : synthetic_buffer;
-            if (active_buffer.size() != num_elements) {
-                active_buffer.resize(num_elements, 0.5f);
-            }
-
-            backend::Tensor input_tensor;
-            input_tensor.name = "input";
-            input_tensor.shape = shape;
-            input_tensor.data_type = backend::DataType::Float32;
-            input_tensor.data = std::span<uint8_t>(reinterpret_cast<uint8_t*>(active_buffer.data()), 
-                                                   active_buffer.size() * sizeof(float));
-
-            std::vector<backend::Tensor> inputs = {input_tensor};
-            std::vector<backend::Tensor> outputs;
 
             auto infer_start = std::chrono::steady_clock::now();
-            auto infer_res = inference_manager_->infer(inputs, outputs);
+            auto submitted = inference_manager_->submit_async(std::move(inputs.value()));
+            auto infer_res = submitted ? inference_manager_->wait_request(submitted.value(), std::chrono::seconds(30))
+                                       : Result<backend::InferenceResult>(submitted.error());
             auto infer_end = std::chrono::steady_clock::now();
 
-            if (!infer_res) {
-                logger_->log(LogLevel::error, "ActionExecutor", std::string("Inference failed: ") + infer_res.error().what());
+            if (!infer_res || infer_res.value().status != backend::InferenceStatus::Completed) {
+                const std::string reason = !infer_res ? infer_res.error().what()
+                    : "request completed with non-success status " + std::to_string(static_cast<int>(infer_res.value().status));
+                logger_->log(LogLevel::error, "ActionExecutor", "Inference failed: " + reason);
             } else {
                 double latency_ms = std::chrono::duration<double, std::milli>(infer_end - infer_start).count();
                 uint64_t count = ++inference_count_;
@@ -139,52 +214,36 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 evt.timestamp = std::chrono::system_clock::now();
                 evt.inference_count = count;
                 evt.state = decision.state.val;
-                evt.backend = "ONNX";
+                evt.backend = spec_opt->backend;
                 evt.model_id = active_model_id;
                 evt.latency_ms = latency_ms;
                 evt.temp_c = snap.current_temp_c;
                 evt.power_w = snap.current_power_w;
                 evt.throttled = snap.is_throttled;
+                evt.resource_control_enforced = resource_control_enforced();
+                evt.resource_control_error = resource_control_ ? resource_control_error()
+                                                               : "resource control not configured";
 
                 if (inference_bus_) {
                     inference_bus_->publish(evt);
                 }
 
+                auto& obs = arise::observability::ObservabilityManager::instance();
+                obs.record_inference(evt.latency_ms);
+                obs.update_telemetry(snap.current_temp_c, snap.current_power_w, snap.cpu_freq_mhz, snap.is_throttled, evt.resource_control_enforced);
+
                 // Export human-readable CLI status file
-                std::string run_dir = "/run/arise";
-                if (const char* env = std::getenv("ARISE_RUN_DIR")) {
-                    run_dir = env;
-                } else {
-                    std::error_code ec;
-                    std::filesystem::create_directories("/run/arise", ec);
-                    std::ofstream test_file("/run/arise/.perm_test");
-                    if (test_file.is_open()) {
-                        test_file.close();
-                        std::filesystem::remove("/run/arise/.perm_test", ec);
-                    } else {
-                        run_dir = "/tmp/arise";
-                    }
-                }
-                std::error_code ec2;
-                std::filesystem::create_directories(run_dir, ec2);
-                std::ofstream sf(run_dir + "/status.json", std::ios::trunc);
-                if (sf.is_open()) {
-                    sf << "{\n"
-                       << "  \"state\": \"" << evt.state << "\",\n"
-                       << "  \"active_model_id\": \"" << active_model_id << "\",\n"
-                       << "  \"temp_c\": " << snap.current_temp_c << ",\n"
-                       << "  \"power_w\": " << snap.current_power_w << ",\n"
-                       << "  \"throttled\": " << (snap.is_throttled ? "true" : "false") << ",\n"
-                       << "  \"recalibration_needed\": " << (policy_engine_->is_recalibration_needed() ? "true" : "false") << ",\n"
-                       << "  \"inference_count\": " << count << "\n"
-                       << "}\n";
+                const std::string run_dir = std::getenv("ARISE_RUN_DIR") ? std::getenv("ARISE_RUN_DIR") : "/run/arise";
+                static const auto hw_inv = arise::hardware::HardwareDiscoveryManager::discover();
+                if (!obs.export_status_json(run_dir, hw_inv, active_model_id, evt.state)) {
+                    logger_->log(LogLevel::error, "ActionExecutor", "Unable to write generic status to " + run_dir);
                 }
 
                 logger_->log(LogLevel::info, "ActionExecutor",
                     "Inference #" + std::to_string(count) + 
                     " | State: " + evt.state + 
                     " | Model: " + active_model_id + 
-                    " | Backend: ONNX" + 
+                    " | Backend: " + evt.backend +
                     " | Latency: " + std::to_string(latency_ms) + "ms" + 
                     " | Temp: " + std::to_string(snap.current_temp_c) + "C" + 
                     " | Power: " + std::to_string(snap.current_power_w) + "W");

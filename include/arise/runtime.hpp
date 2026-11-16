@@ -2,6 +2,7 @@
 
 #include "arise/backend/backend_interface.hpp"
 #include "arise/backend/backend_registry.hpp"
+#include "arise/backend/workload_input.hpp"
 #include "arise/contract.hpp"
 #include "arise/fsm.hpp"
 #include "arise/hardware/accelerator_inventory.hpp"
@@ -40,7 +41,7 @@ struct QoSStatus {
 };
 
 using Callback = std::function<void(const QoSStatus&)>;
-using CalibrationInputProvider = std::function<Result<std::vector<backend::Tensor>>(const ModelSpec&)>;
+using CalibrationInputProvider = backend::WorkloadInputProvider;
 
 // Dependencies make the generic runtime testable and embeddable without
 // putting any workload data, model formats, or device-specific behavior in

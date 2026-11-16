@@ -1,0 +1,37 @@
+#!/bin/sh
+set -e
+
+# Create arise user/group if they do not exist
+if ! getent group arise >/dev/null; then
+    groupadd -r arise
+fi
+
+if ! getent passwd arise >/dev/null; then
+    useradd -r -g arise -d /var/lib/arise -s /usr/sbin/nologin -c "ARISE Edge AI Daemon User" arise
+fi
+
+# Ensure required directories exist with a service-readable, administrator
+# owned configuration boundary.  Package payloads are installed as root:root,
+# so a fresh installation must set this explicitly before arised can read its
+# contract.
+install -d -o root -g arise -m 0750 /etc/arise
+install -d -o arise -g arise -m 0755 /var/lib/arise/models /var/lib/arise/data /var/log/arise /run/arise
+
+for file in /etc/arise/arise.env /etc/arise/arise.yaml; do
+    if [ -f "$file" ]; then
+        chown root:arise "$file"
+        chmod 0640 "$file"
+    fi
+done
+
+# Systemd reload
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    # On package upgrade/reinstall, replace a running process with the newly
+    # installed executable without enabling a service the administrator chose
+    # to keep disabled.  Fresh installs remain inactive until explicitly
+    # enabled by the administrator or a system preset.
+    systemctl try-restart arised.service || true
+fi
+
+exit 0

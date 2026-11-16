@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <limits>
 #include <memory>
 #include <sstream>
@@ -53,6 +54,13 @@ size_t process_rss_kib() {
     size_t resident_pages = 0;
     if (!(statm >> ignored_pages >> resident_pages)) return 0;
     return resident_pages * 4U;
+}
+
+size_t process_entry_count(const fs::path& path) {
+    std::error_code ec;
+    fs::directory_iterator begin(path, ec);
+    if (ec) return 0;
+    return static_cast<size_t>(std::distance(begin, fs::directory_iterator{}));
 }
 
 backend::Tensor source_derived_go1_input() {
@@ -105,6 +113,81 @@ private:
     Runtime& runtime_;
     std::thread thread_;
     Status result_{Status::Error};
+};
+
+class CountingLoadBackend final : public backend::IBackendEngine {
+public:
+    explicit CountingLoadBackend(std::atomic<size_t>& load_calls) : load_calls_(load_calls) {}
+
+    Result<std::unique_ptr<backend::IModelHandle>> load_model(const std::string&, const std::string&) override {
+        ++load_calls_;
+        return Error(ErrorCode::init_failure, "counting backend deliberately rejects activation");
+    }
+    backend::BackendCapabilities get_capabilities() const override { return {}; }
+    Result<uint64_t> submit(backend::InferenceRequest) override {
+        return Error(ErrorCode::unavailable, "counting backend has no active model");
+    }
+    Result<backend::InferenceStatus> poll(uint64_t) override {
+        return Error(ErrorCode::not_found, "request is not available");
+    }
+    Result<backend::InferenceResult> wait(uint64_t, std::chrono::milliseconds) override {
+        return Error(ErrorCode::not_found, "request is not available");
+    }
+    Result<void> cancel(uint64_t) override { return Error(ErrorCode::not_found, "request is not available"); }
+    Result<backend::InferenceResult> get_result(uint64_t) override {
+        return Error(ErrorCode::not_found, "request is not available");
+    }
+
+private:
+    std::atomic<size_t>& load_calls_;
+};
+
+struct LifecycleCounters {
+    std::atomic<size_t> model_loads{0};
+    std::atomic<size_t> model_destructions{0};
+    std::atomic<size_t> engine_destructions{0};
+};
+
+class LifecycleModel final : public backend::IModelHandle {
+public:
+    LifecycleModel(std::string id, std::shared_ptr<LifecycleCounters> counters)
+        : id_(std::move(id)), counters_(std::move(counters)) {}
+    ~LifecycleModel() override { ++counters_->model_destructions; }
+    const std::string& get_id() const override { return id_; }
+
+private:
+    std::string id_;
+    std::shared_ptr<LifecycleCounters> counters_;
+};
+
+class LifecycleBackend final : public backend::IBackendEngine {
+public:
+    explicit LifecycleBackend(std::shared_ptr<LifecycleCounters> counters) : counters_(std::move(counters)) {}
+    ~LifecycleBackend() override { ++counters_->engine_destructions; }
+
+    Result<std::unique_ptr<backend::IModelHandle>> load_model(const std::string& id, const std::string&) override {
+        ++counters_->model_loads;
+        std::unique_ptr<backend::IModelHandle> handle = std::make_unique<LifecycleModel>(id, counters_);
+        return handle;
+    }
+    backend::BackendCapabilities get_capabilities() const override { return {}; }
+    Result<uint64_t> submit(backend::InferenceRequest) override { return next_request_id_++; }
+    Result<backend::InferenceStatus> poll(uint64_t) override { return backend::InferenceStatus::Completed; }
+    Result<backend::InferenceResult> wait(uint64_t request_id, std::chrono::milliseconds) override {
+        backend::InferenceResult result;
+        result.request_id = request_id;
+        result.status = backend::InferenceStatus::Completed;
+        result.latency_ms = 1.0;
+        return result;
+    }
+    Result<void> cancel(uint64_t) override { return {}; }
+    Result<backend::InferenceResult> get_result(uint64_t request_id) override {
+        return wait(request_id, std::chrono::milliseconds{0});
+    }
+
+private:
+    std::shared_ptr<LifecycleCounters> counters_;
+    uint64_t next_request_id_{1};
 };
 
 class RuntimePhase3Test : public ::testing::Test {
@@ -326,6 +409,59 @@ TEST_F(RuntimePhase3Test, RequiresRealInputProviderAndRejectsUnverifiedAccelerat
     EXPECT_NE(unsupported_target.LastError().find("onnx@npu"), std::string::npos);
 }
 
+TEST_F(RuntimePhase3Test, InitializeArmsWithoutLoadingWeightsUntilExplicitActivation) {
+    std::atomic<size_t> load_calls{0};
+    auto registry = std::make_shared<backend::BackendRegistry>();
+    ASSERT_TRUE(registry->register_factory("counting", backend::ExecutionTarget::Cpu, [&load_calls] {
+        return std::shared_ptr<backend::IBackendEngine>(std::make_shared<CountingLoadBackend>(load_calls));
+    }));
+
+    write_contract("counting@cpu");
+    auto dependencies = runtime_dependencies();
+    dependencies.backend_registry = registry;
+    Runtime runtime(std::move(dependencies));
+
+    ASSERT_EQ(runtime.Initialize(contract_path_.string()), Status::Ok);
+    EXPECT_EQ(load_calls.load(), 0U) << "Initialize must only arm validated model paths";
+
+    EXPECT_EQ(runtime.Recalibrate(), Status::Error);
+    EXPECT_EQ(load_calls.load(), 1U) << "the first weight load is permitted only by explicit activation";
+}
+
+TEST_F(RuntimePhase3Test, StopReleasesActiveModelsAndWorkersBeforeRearming) {
+    const auto counters = std::make_shared<LifecycleCounters>();
+    auto registry = std::make_shared<backend::BackendRegistry>();
+    ASSERT_TRUE(registry->register_factory("lifecycle", backend::ExecutionTarget::Cpu, [counters] {
+        return std::shared_ptr<backend::IBackendEngine>(std::make_shared<LifecycleBackend>(counters));
+    }));
+
+    write_contract("lifecycle@cpu");
+    auto dependencies = runtime_dependencies();
+    dependencies.backend_registry = registry;
+    Runtime runtime(std::move(dependencies));
+
+    ASSERT_EQ(runtime.Initialize(contract_path_.string()), Status::Ok);
+    EXPECT_EQ(counters->model_loads.load(), 0U);
+    ASSERT_EQ(runtime.Recalibrate(), Status::Ok);
+    EXPECT_EQ(counters->model_loads.load(), 2U);
+    EXPECT_EQ(counters->model_destructions.load(), 0U);
+    EXPECT_EQ(counters->engine_destructions.load(), 0U);
+
+    ASSERT_EQ(runtime.Stop(), Status::Ok);
+    EXPECT_EQ(counters->model_destructions.load(), 2U) << "model handles must unload before the backend";
+    EXPECT_EQ(counters->engine_destructions.load(), 1U) << "the backend worker must be destroyed after handles";
+    const auto released = status_of(runtime);
+    EXPECT_FALSE(released.calibration_complete);
+    EXPECT_TRUE(released.active_model_id.empty());
+    EXPECT_TRUE(released.active_backend.empty());
+
+    ASSERT_EQ(runtime.Recalibrate(), Status::Ok) << "ARMED runtime must reactivate cleanly";
+    EXPECT_EQ(counters->model_loads.load(), 4U);
+    ASSERT_EQ(runtime.Stop(), Status::Ok);
+    EXPECT_EQ(counters->model_destructions.load(), 4U);
+    EXPECT_EQ(counters->engine_destructions.load(), 2U);
+}
+
 TEST_F(RuntimePhase3Test, CalibratesRealOnnxControlsWithoutBlockingRecoversAndFailsSafe) {
     Runtime runtime(runtime_dependencies());
     ASSERT_EQ(runtime.Initialize(contract_path_.string()), Status::Ok);
@@ -392,9 +528,12 @@ TEST_F(RuntimePhase3Test, CalibratesRealOnnxControlsWithoutBlockingRecoversAndFa
     EXPECT_EQ(runner.join(), Status::ThermalShutdown);
 }
 
-TEST_F(RuntimePhase3Test, RepeatedRealLifecycleIsRssStableAndDestroysPreloadedSessions) {
+TEST_F(RuntimePhase3Test, OneHundredRealActivationDeactivationCyclesAreResourceStable) {
     size_t rss_after_first = 0;
-    for (size_t iteration = 0; iteration < 4; ++iteration) {
+    size_t fds_after_first = 0;
+    size_t threads_after_first = 0;
+    constexpr size_t kCycles = 100;
+    for (size_t iteration = 0; iteration < kCycles; ++iteration) {
         {
             Runtime runtime(runtime_dependencies());
             ASSERT_EQ(runtime.Initialize(contract_path_.string()), Status::Ok);
@@ -402,12 +541,25 @@ TEST_F(RuntimePhase3Test, RepeatedRealLifecycleIsRssStableAndDestroysPreloadedSe
             std::string report;
             ASSERT_EQ(runtime.GetCalibrationReport(&report), Status::Ok);
             EXPECT_NE(report.find("\"profiles\""), std::string::npos);
+            ASSERT_EQ(runtime.Stop(), Status::Ok) << "each ACTIVE cycle must explicitly release model and worker resources";
         }
-        if (iteration == 0) rss_after_first = process_rss_kib();
+        if (iteration == 0) {
+            rss_after_first = process_rss_kib();
+            fds_after_first = process_entry_count("/proc/self/fd");
+            threads_after_first = process_entry_count("/proc/self/task");
+        }
     }
     const size_t rss_after_cycles = process_rss_kib();
+    const size_t fds_after_cycles = process_entry_count("/proc/self/fd");
+    const size_t threads_after_cycles = process_entry_count("/proc/self/task");
     const size_t growth = rss_after_cycles > rss_after_first ? rss_after_cycles - rss_after_first : 0;
+    std::cout << "100x real ONNX ACTIVE->ARMED lifecycle: RSS baseline=" << rss_after_first
+              << " KiB final=" << rss_after_cycles << " KiB growth=" << growth
+              << " KiB, fds baseline=" << fds_after_first << " final=" << fds_after_cycles
+              << ", threads baseline=" << threads_after_first << " final=" << threads_after_cycles << '\n';
     EXPECT_LT(growth, 64U * 1024U);
+    EXPECT_EQ(fds_after_cycles, fds_after_first);
+    EXPECT_EQ(threads_after_cycles, threads_after_first);
 }
 
 TEST_F(RuntimePhase3Test, OrchestratesRealOnnxPatchTSTWorkloadEndToEnd) {

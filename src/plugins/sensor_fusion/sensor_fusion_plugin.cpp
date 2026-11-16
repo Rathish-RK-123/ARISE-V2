@@ -1,5 +1,6 @@
 #include "arise/backend/model_resolver.hpp"
 #include "arise/wal/plugin_abi.h"
+#include "arise/wal/input_provider_utils.hpp"
 
 #include <algorithm>
 #include <array>
@@ -35,7 +36,7 @@ ARISEPluginManifest g_manifest = {
     ARISE_PLUGIN_API_VERSION,
     "SensorFusion",
     "WeightedFusionCPU",
-    "Metrics,StateGraph,Backend,AsyncCallerSafe,WeightedSensorFusion",
+    "Metrics,StateGraph,Backend,AsyncCallerSafe,WeightedSensorFusion,WorkloadInput",
     "6.0",
     "ARISE Team"
 };
@@ -124,6 +125,7 @@ struct ARISEBackendHandle {
 struct ARISEPluginHandle {
     bool initialized{false};
     ARISEBackendHandle* active_backend{nullptr};
+    std::string streams_path;
 };
 
 namespace {
@@ -215,8 +217,14 @@ int arise_plugin_initialize(ARISEPluginHandle* plugin) {
 }
 
 int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) {
-    (void)config_json;
-    return plugin == nullptr ? -1 : 0;
+    if (plugin == nullptr) return -1;
+    const auto source = arise::wal::input_detail::configured_existing_file(
+        config_json, "streams_path", "ARISE_SENSOR_FUSION_STREAMS_PATH",
+        {"/var/lib/arise/data/sensor_fusion_streams.csv",
+         "./tests/fixtures/sensor_fusion_streams.csv", "../tests/fixtures/sensor_fusion_streams.csv"});
+    if (!source) return -1;
+    plugin->streams_path = *source;
+    return 0;
 }
 int arise_plugin_start(ARISEPluginHandle* plugin) { return plugin == nullptr ? -1 : 0; }
 int arise_plugin_pause(ARISEPluginHandle* plugin) { return plugin == nullptr ? -1 : 0; }
@@ -455,6 +463,46 @@ int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle* mo
     return 0;
 }
 
+size_t arise_plugin_backend_get_output_count(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+    if (backend == nullptr || model == nullptr) return 0U;
+    std::lock_guard<std::mutex> lock(backend->models_mutex);
+    return backend->models.contains(model) ? kOutputNames.size() : 0U;
+}
+
 void arise_plugin_free_output(void* output) { std::free(output); }
+
+int arise_plugin_create_workload_inputs(ARISEPluginHandle* plugin, const char* model_id,
+                                        CWorkloadInputs* out_inputs) {
+    (void)model_id;
+    if (plugin == nullptr || out_inputs == nullptr || plugin->streams_path.empty()) return -1;
+    *out_inputs = {};
+    std::vector<float> values;
+    if (!arise::wal::input_detail::read_csv_row(plugin->streams_path, 9, &values)) return -1;
+
+    auto* tensors = static_cast<CTensor*>(std::calloc(kSensorNames.size(), sizeof(CTensor)));
+    if (tensors == nullptr) return -1;
+    for (size_t index = 0; index < kSensorNames.size(); ++index) {
+        auto* shape = static_cast<int64_t*>(std::malloc(kVectorShape.size() * sizeof(int64_t)));
+        auto* data = std::malloc(3 * sizeof(float));
+        if (shape == nullptr || data == nullptr) {
+            std::free(shape);
+            std::free(data);
+            out_inputs->tensors = tensors;
+            out_inputs->num_tensors = index;
+            arise::wal::input_detail::free_workload_inputs(out_inputs);
+            return -1;
+        }
+        std::memcpy(shape, kVectorShape.data(), kVectorShape.size() * sizeof(int64_t));
+        std::memcpy(data, values.data() + index * 3, 3 * sizeof(float));
+        tensors[index] = {kSensorNames[index], shape, kVectorShape.size(), kCAbiFloat32, data, 3 * sizeof(float)};
+    }
+    out_inputs->tensors = tensors;
+    out_inputs->num_tensors = kSensorNames.size();
+    return 0;
+}
+
+void arise_plugin_free_workload_inputs(CWorkloadInputs* inputs) {
+    arise::wal::input_detail::free_workload_inputs(inputs);
+}
 
 } // extern "C"

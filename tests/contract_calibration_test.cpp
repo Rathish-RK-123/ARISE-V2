@@ -1,5 +1,6 @@
 #include "arise/contract.hpp"
 #include "arise/calibration.hpp"
+#include "arise/workload_lifecycle.hpp"
 
 #include <gtest/gtest.h>
 
@@ -118,6 +119,33 @@ TEST_F(ContractParserTest, ParsesValidContract) {
     EXPECT_EQ(contract.degradation_steps.size(), 3u);
     EXPECT_DOUBLE_EQ(contract.thermal_thresholds.t_safe, 65.0);
     EXPECT_DOUBLE_EQ(contract.thermal_thresholds.t_shutdown, 85.0);
+    EXPECT_FALSE(contract.autostart);
+}
+
+TEST_F(ContractParserTest, ParsesExplicitAutostart) {
+    std::string yaml = VALID_CONTRACT;
+    const auto metadata_end = yaml.find("  constraints:");
+    ASSERT_NE(metadata_end, std::string::npos);
+    yaml.insert(metadata_end, "  autostart: true\n");
+
+    const auto contract = ContractParser::parse(write_temp_yaml(yaml, "autostart"));
+    EXPECT_TRUE(contract.autostart);
+}
+
+TEST(WorkloadLifecycleTest, RequiresArmingBeforeActivation) {
+    WorkloadLifecycle lifecycle;
+    EXPECT_EQ(lifecycle.state(), WorkloadLifecycleState::Unloaded);
+    EXPECT_FALSE(lifecycle.activate());
+    EXPECT_TRUE(lifecycle.arm());
+    EXPECT_EQ(lifecycle.state(), WorkloadLifecycleState::Armed);
+    EXPECT_FALSE(lifecycle.arm());
+    EXPECT_TRUE(lifecycle.activate());
+    EXPECT_EQ(lifecycle.state(), WorkloadLifecycleState::Active);
+    EXPECT_FALSE(lifecycle.activate());
+    EXPECT_TRUE(lifecycle.deactivate());
+    EXPECT_EQ(lifecycle.state(), WorkloadLifecycleState::Armed);
+    EXPECT_FALSE(lifecycle.deactivate());
+    EXPECT_TRUE(lifecycle.activate());
 }
 
 TEST_F(ContractParserTest, RejectsMissingFile) {
