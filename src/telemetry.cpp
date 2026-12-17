@@ -37,6 +37,14 @@ TelemetrySnapshot TelemetryEngine::get_latest_snapshot() const {
 
 void TelemetryEngine::monitor_loop() {
     auto next_tick = std::chrono::steady_clock::now();
+    std::uint64_t sequence = 0;
+    // Log a missing sensor when it changes, not five times a second.
+    bool temp_ok = true, power_ok = true, freq_ok = true;
+    const auto report = [this](bool& was_ok, bool ok, const char* what) {
+        if (was_ok && !ok) logger_->log(LogLevel::error, "TelemetryEngine", std::string("Failed to read ") + what);
+        if (!was_ok && ok) logger_->log(LogLevel::info, "TelemetryEngine", std::string("Recovered reading ") + what);
+        was_ok = ok;
+    };
     const auto interval = std::chrono::milliseconds(200);
 
     while (running_) {
@@ -51,8 +59,10 @@ void TelemetryEngine::monitor_loop() {
         } else {
             snapshot.current_temp_c = 0.0;
             snapshot.is_healthy = false;
-            logger_->log(LogLevel::error, "TelemetryEngine", "Failed to read temperature");
         }
+
+        snapshot.has_temperature = temp.has_value();
+        report(temp_ok, temp.has_value(), "temperature");
 
         auto power = provider_->read_power();
         if (power) {
@@ -60,8 +70,10 @@ void TelemetryEngine::monitor_loop() {
         } else {
             snapshot.current_power_w = 0.0;
             snapshot.is_healthy = false;
-            logger_->log(LogLevel::error, "TelemetryEngine", "Failed to read power");
         }
+
+        snapshot.has_power = power.has_value();
+        report(power_ok, power.has_value(), "power");
 
         auto freq = provider_->read_cpu_freq();
         if (freq) {
@@ -69,8 +81,9 @@ void TelemetryEngine::monitor_loop() {
         } else {
             snapshot.cpu_freq_mhz = 0.0;
             snapshot.is_healthy = false;
-            logger_->log(LogLevel::error, "TelemetryEngine", "Failed to read CPU frequency");
         }
+
+        report(freq_ok, freq.has_value(), "CPU frequency");
 
         auto throttle = provider_->read_throttle_status();
         if (throttle) {
@@ -80,6 +93,8 @@ void TelemetryEngine::monitor_loop() {
             // Missing throttle status is often a normal condition (e.g. non-Pi platform)
             // It does not mark the snapshot unhealthy, but we log a warning once.
         }
+
+        snapshot.sequence = ++sequence;
 
         {
             std::unique_lock<std::shared_mutex> lock(snapshot_mutex_);

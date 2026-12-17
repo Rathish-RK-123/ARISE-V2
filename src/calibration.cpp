@@ -47,16 +47,17 @@ void CalibrationModule::calibrate() {
         try {
             // Phase 1: Calibrate each model
             for (const auto& model : contract_.models) {
+                if (cancelled()) break;
                 calibrate_model(model);
             }
 
             // Phase 2: Fit RC thermal model
-            calibrate_thermal_model();
+            if (!cancelled()) calibrate_thermal_model();
 
             // Phase 3: Validate and apply infeasible policy if needed
-            apply_infeasible_policy();
+            if (!cancelled()) apply_infeasible_policy();
 
-            logger_->log(LogLevel::info, "CalibrationModule", "Calibration complete");
+            logger_->log(LogLevel::info, "CalibrationModule", cancelled() ? "Calibration cancelled" : "Calibration complete");
         } catch (const Error& e) {
             logger_->log(LogLevel::critical, "CalibrationModule", std::string("Calibration fatal error: ") + e.what());
             if (daemon_bus_) {
@@ -91,6 +92,13 @@ void CalibrationModule::wait_for_calibration() const {
     cv_.wait(lock, [this]() { return is_done_; });
 }
 
+bool CalibrationModule::wait_for_calibration_for(std::chrono::milliseconds timeout) const {
+    std::unique_lock<std::mutex> lock(mutex_);
+    return cv_.wait_for(lock, timeout, [this]() { return is_done_; });
+}
+
+void CalibrationModule::cancel() { cancel_requested_.store(true); }
+
 void CalibrationModule::calibrate_model(const ModelSpec& model) {
     auto infer_it = inference_fns_.find(model.id);
     if (infer_it == inference_fns_.end()) {
@@ -103,7 +111,7 @@ void CalibrationModule::calibrate_model(const ModelSpec& model) {
                  "Calibrating model: " + model.id);
 
     // Warm-up phase: n_warmup inferences (spec §5.1.2)
-    for (int i = 0; i < contract_.calibration.n_warmup; ++i) {
+    for (int i = 0; i < contract_.calibration.n_warmup && !cancelled(); ++i) {
         infer_fn();
     }
 
@@ -113,14 +121,17 @@ void CalibrationModule::calibrate_model(const ModelSpec& model) {
     latencies.reserve(static_cast<std::size_t>(contract_.calibration.n_measure));
     power_readings.reserve(static_cast<std::size_t>(contract_.calibration.n_measure));
 
-    for (int i = 0; i < contract_.calibration.n_measure; ++i) {
+    for (int i = 0; i < contract_.calibration.n_measure && !cancelled(); ++i) {
         double latency_ms = infer_fn();
         latencies.push_back(latency_ms);
 
         if (power_reader_) {
-            power_readings.push_back(power_reader_());
+            const double watts = power_reader_();
+            if (std::isfinite(watts)) power_readings.push_back(watts);
         }
     }
+
+    if (cancelled() || latencies.empty()) return;
 
     // Compute statistics
     std::sort(latencies.begin(), latencies.end());
@@ -189,7 +200,7 @@ void CalibrationModule::calibrate_thermal_model() {
     powers.reserve(static_cast<std::size_t>(total_samples));
 
     // Record baseline temperature for 10 seconds
-    for (int i = 0; i < 50; ++i) {
+    for (int i = 0; i < 50 && !cancelled(); ++i) {
         temps.push_back(temp_reader_());
         powers.push_back(power_reader_ ? power_reader_() : 0.0);
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
@@ -199,7 +210,7 @@ void CalibrationModule::calibrate_thermal_model() {
     stress_load_fn_(true);
 
     // Record under load for remainder
-    for (int i = 50; i < total_samples; ++i) {
+    for (int i = 50; i < total_samples && !cancelled(); ++i) {
         temps.push_back(temp_reader_());
         powers.push_back(power_reader_ ? power_reader_() : 0.0);
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
@@ -207,6 +218,8 @@ void CalibrationModule::calibrate_thermal_model() {
 
     // Stop stress load
     stress_load_fn_(false);
+
+    if (cancelled()) return;
 
     // Fit RC parameters
     rc_params_ = fit_rc_params(temps, powers, dt);

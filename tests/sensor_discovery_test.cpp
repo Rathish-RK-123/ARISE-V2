@@ -1,3 +1,4 @@
+#include <unistd.h>
 #include <gtest/gtest.h>
 #include "arise/sensors/sensor_provider.hpp"
 #include <filesystem>
@@ -11,7 +12,7 @@ protected:
     void SetUp() override {
         test_root_ = fs::temp_directory_path() / "arise_sensor_test_XXXXXX";
         // Simple way to make unique temp dir since mkdtemp needs mutable char array
-        test_root_ = fs::temp_directory_path() / ("arise_sensor_test_" + std::to_string(std::rand()));
+        test_root_ = fs::temp_directory_path() / ("arise_sensor_test_" + std::to_string(::getpid()) + "_" + std::to_string(std::rand()));
         fs::create_directories(test_root_);
     }
 

@@ -499,10 +499,11 @@ TEST_F(CalibrationTest, PersistsToSQLite) {
 
     cal.calibrate();
     cal.wait_for_calibration();
-    cal.persist_to_sqlite("test_calibration.db");
+    std::filesystem::remove("test_calibration_persist.db");
+    cal.persist_to_sqlite("test_calibration_persist.db");
 
-    EXPECT_TRUE(std::filesystem::exists("test_calibration.db"));
-    EXPECT_GT(std::filesystem::file_size("test_calibration.db"), 0u);
+    EXPECT_TRUE(std::filesystem::exists("test_calibration_persist.db"));
+    EXPECT_GT(std::filesystem::file_size("test_calibration_persist.db"), 0u);
 }
 
 TEST_F(CalibrationTest, RefuseStartPolicyPublishesFatalError) {

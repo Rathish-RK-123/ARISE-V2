@@ -16,6 +16,7 @@
 #include "arise/wal/plugin_manager.hpp"
 #include "arise/workload_lifecycle.hpp"
 
+#include <limits>
 #include <atomic>
 #include <chrono>
 #include <csignal>
@@ -138,6 +139,8 @@ std::string resolve_daemon_plugin_dir() {
     return ".";
 }
 
+struct ActivationCancelled {};
+
 int main(int argc, char** argv) {
     std::signal(SIGINT, arise_signal_handler);
     std::signal(SIGTERM, arise_signal_handler);
@@ -175,6 +178,10 @@ int main(int argc, char** argv) {
                 g_exit_code.store(arise::SafetyLayer::EXIT_CODE_SHUTDOWN, std::memory_order_relaxed);
                 g_shutdown_requested.store(true, std::memory_order_relaxed);
             } else if (event.type == arise::DaemonEvent::Type::FatalError || event.type == arise::DaemonEvent::Type::Stop) {
+                if (event.type == arise::DaemonEvent::Type::FatalError) {
+                    int expected = EXIT_SUCCESS;  // do not overwrite a thermal shutdown code
+                    g_exit_code.compare_exchange_strong(expected, EXIT_FAILURE);
+                }
                 g_shutdown_requested.store(true, std::memory_order_relaxed);
             }
         });
@@ -280,15 +287,26 @@ int main(int argc, char** argv) {
                 });
             }
 
-            calibration.set_power_reader([sensor_ptr]() -> double {
-                return sensor_ptr->read_power().value_or(5.0);
-            });
-            calibration.set_temp_reader([sensor_ptr]() -> double {
-                return sensor_ptr->read_temperature().value_or(45.0);
-            });
-            calibration.set_stress_load_fn([](bool) {});
+            // Only real sensors are read; nothing is substituted when one is
+            // absent. No stress load generator exists, so no thermal step test
+            // is run and the policy uses its default RC parameters.
+            if (sensor_ptr->read_power()) {
+                calibration.set_power_reader([sensor_ptr]() -> double {
+                    return sensor_ptr->read_power().value_or(std::numeric_limits<double>::quiet_NaN());
+                });
+            } else {
+                logger->log(arise::LogLevel::warning, "main", "No power sensor: power is not measured and max_power_w is not checked");
+            }
             calibration.calibrate();
-            calibration.wait_for_calibration();
+            while (!calibration.wait_for_calibration_for(std::chrono::milliseconds(100))) {
+                if (g_shutdown_requested.load(std::memory_order_relaxed) ||
+                    g_deactivation_requested.load(std::memory_order_acquire)) {
+                    calibration.cancel();
+                }
+            }
+            if (calibration.cancelled()) {
+                throw ActivationCancelled{};
+            }
             if (g_shutdown_requested.load(std::memory_order_relaxed)) {
                 throw std::runtime_error("Calibration stopped because the workload input contract or real inference failed");
             }
@@ -341,7 +359,12 @@ int main(int argc, char** argv) {
                                 "ACTIVE lifecycle rollback failed after activation error");
                 }
                 write_lifecycle_status(run_dir, lifecycle.state(), contract);
-                throw;
+                try {
+                    throw;
+                } catch (const ActivationCancelled&) {
+                    g_deactivation_requested.store(false, std::memory_order_release);
+                    logger->log(arise::LogLevel::info, "main", "Activation cancelled during calibration; workload remains ARMED");
+                }
             }
         };
 

@@ -23,7 +23,14 @@ FetchContent_Declare(yaml-cpp
 set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(YAML_CPP_INSTALL OFF CACHE BOOL "" FORCE)
+# yaml-cpp 0.8.0 declares a CMake minimum that CMake 4 rejects, and omits
+# <cstdint>, which GCC 15 no longer includes transitively.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 FetchContent_MakeAvailable(yaml-cpp)
+unset(CMAKE_POLICY_VERSION_MINIMUM)
+if(TARGET yaml-cpp)
+  target_compile_options(yaml-cpp PRIVATE "SHELL:-include cstdint")
+endif()
 
 # SQLite3 — try system first, then build amalgamation from source
 find_package(SQLite3 QUIET)

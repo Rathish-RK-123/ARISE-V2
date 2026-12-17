@@ -37,6 +37,7 @@ using Ort::GraphOptimizationLevel;
 #endif
 #include <atomic>
 #include <condition_variable>
+#include <deque>
 #include <mutex>
 #include <thread>
 #include <string>
@@ -103,6 +104,9 @@ private:
     std::condition_variable queue_cv_;
     std::vector<std::shared_ptr<RequestItem>> request_queue_;
     std::unordered_map<uint64_t, std::shared_ptr<RequestItem>> all_requests_;
+    // Finished requests stay queryable, but only the most recent ones.
+    static constexpr std::size_t kRetainedRequests = 16;
+    std::deque<uint64_t> request_history_;
 
     std::atomic<bool> worker_running_{true};
     std::thread worker_thread_;

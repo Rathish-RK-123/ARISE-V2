@@ -23,6 +23,7 @@ public:
     std::vector<MetricDef> declared_metrics() const override;
     StateGraph state_graph() const override;
     void register_actions(ActionRegistry& registry) override;
+    void execute_action(const std::string& name, const std::any& arg) override;
     std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) override;
     ResourceProfile resource_profile() const override;
 

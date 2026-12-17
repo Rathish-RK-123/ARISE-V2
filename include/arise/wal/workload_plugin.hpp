@@ -78,6 +78,8 @@ public:
     virtual StateGraph state_graph() const = 0;
     
     virtual void register_actions(ActionRegistry& registry) = 0;
+    // Delivers a named adaptation (for example an FSM state name) to the plugin.
+    virtual void execute_action(const std::string& /*name*/, const std::any& /*arg*/) {}
     
     virtual std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) = 0;
     

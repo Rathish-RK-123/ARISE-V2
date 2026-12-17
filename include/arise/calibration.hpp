@@ -4,6 +4,8 @@
 #include "arise/daemon.hpp"
 #include "arise/phase1.hpp"
 
+#include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <functional>
 #include <memory>
@@ -66,6 +68,11 @@ public:
 
     // Block until calibration completes (used for testing)
     void wait_for_calibration() const;
+    // Returns true once calibration has finished, waiting at most `timeout`.
+    [[nodiscard]] bool wait_for_calibration_for(std::chrono::milliseconds timeout) const;
+    // Stops a running calibration after the current inference or sample.
+    void cancel();
+    [[nodiscard]] bool cancelled() const noexcept { return cancel_requested_.load(); }
 
     // Validate measured profiles against contract constraints
     std::vector<CalibrationViolation> validate_against_contract() const;
@@ -103,6 +110,7 @@ private:
     mutable std::mutex mutex_;
     mutable std::condition_variable cv_;
     bool is_done_{false};
+    std::atomic<bool> cancel_requested_{false};
 
     std::jthread calibration_thread_;
 };

@@ -20,7 +20,11 @@ ONNXEngine::ONNXEngine()
 }
 
 ONNXEngine::~ONNXEngine() {
-    worker_running_ = false;
+    {
+        // Changed under the mutex so the worker cannot miss the wake-up.
+        std::lock_guard<std::mutex> lock(queue_mutex_);
+        worker_running_ = false;
+    }
     queue_cv_.notify_all();
     if (worker_thread_.joinable()) {
         worker_thread_.join();
@@ -85,6 +89,20 @@ Result<uint64_t> ONNXEngine::submit(InferenceRequest request) {
     item->result.status = InferenceStatus::Pending;
 
     all_requests_[id] = item;
+    request_history_.push_back(id);
+    const auto finished = [](const RequestItem& r) {
+        return r.status == InferenceStatus::Completed || r.status == InferenceStatus::Failed || r.status == InferenceStatus::Cancelled;
+    };
+    for (const auto old_id : request_history_) {
+        const auto old = all_requests_.find(old_id);
+        if (old != all_requests_.end() && finished(*old->second)) old->second->request.inputs.clear();
+    }
+    while (request_history_.size() > kRetainedRequests) {
+        const auto old = all_requests_.find(request_history_.front());
+        if (old != all_requests_.end() && !finished(*old->second)) break;
+        if (old != all_requests_.end()) all_requests_.erase(old);
+        request_history_.pop_front();
+    }
 
     // Insert sorted by priority (higher priority first)
     auto it = std::lower_bound(request_queue_.begin(), request_queue_.end(), item,

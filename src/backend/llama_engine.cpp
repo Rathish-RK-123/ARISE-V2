@@ -11,7 +11,11 @@ LlamaEngine::LlamaEngine() {
 }
 
 LlamaEngine::~LlamaEngine() {
-    worker_running_ = false;
+    {
+        // Changed under the mutex so the worker cannot miss the wake-up.
+        std::lock_guard<std::mutex> lock(queue_mutex_);
+        worker_running_ = false;
+    }
     queue_cv_.notify_all();
     if (worker_thread_.joinable()) {
         worker_thread_.join();

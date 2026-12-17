@@ -6,6 +6,7 @@
 #include "arise/backend/workload_input.hpp"
 #include "arise/telemetry.hpp"
 #include "arise/arbiter/resource_arbiter.hpp"
+#include "arise/diagnostics/thermal_sensor_monitor.hpp"
 // Removed camera_pipeline.hpp include
 class CameraPipeline;
 #include <thread>
@@ -13,6 +14,7 @@ class CameraPipeline;
 #include <memory>
 #include <chrono>
 #include <mutex>
+#include <condition_variable>
 #include <optional>
 
 #include "arise/wal/workload_plugin.hpp"
@@ -78,6 +80,10 @@ private:
     void execution_loop(std::stop_token stoken);
     bool initialize_resource_control();
     bool apply_resource_control(double temperature_c, double power_w);
+    // Safe to call from any thread, including the executor thread itself.
+    void request_halt();
+    void enter_state(const std::string& state, std::optional<double> target_rate);
+    void check_sensor_health(const TelemetrySnapshot& snap);
 
     std::shared_ptr<EventBus<DaemonEvent>> daemon_bus_;
     std::shared_ptr<EventBus<InferenceEvent>> inference_bus_;
@@ -92,6 +98,13 @@ private:
     std::optional<ResourceControlBinding> resource_control_;
     mutable std::mutex resource_control_mutex_;
     std::string resource_control_error_;
+
+    diagnostics::ThermalSensorMonitor sensor_monitor_;
+    std::uint64_t last_sample_{0};
+    std::string adaptation_state_{"NOMINAL"};
+    std::atomic<bool> halt_requested_{false};
+    std::mutex wait_mutex_;
+    std::condition_variable_any wait_cv_;
 
     std::jthread executor_thread_;
     std::atomic<bool> running_{false};

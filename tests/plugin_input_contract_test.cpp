@@ -36,7 +36,9 @@ TEST(PluginInputContractTest, EveryBuiltDomainPluginExportsAndProducesOwnedInput
     manager.discover_plugins(plugin_dir.string());
 
     const std::vector<InputCase> cases{
+#ifdef HAS_WHISPER
         {"SpeechRecognition", json_path("audio_path", fixtures / "sample_audio.wav"), "ggml-tiny", 1, arise::backend::DataType::UInt8},
+#endif
         {"TextToSpeech", "{\"text\":\"ARISE text input ownership test.\"}", "espeak", 1, arise::backend::DataType::UInt8},
         {"NaturalLanguageProcessing", "{\"text\":\"ARISE validates plugin-owned NLP text.\"}", "distilbert", 1, arise::backend::DataType::UTF8},
         {"TimeSeriesForecasting", json_path("source_path", fixtures / "timeseries_jena_climate_512x7.csv"), "patchtst", 1, arise::backend::DataType::Float32},

@@ -1,64 +1,43 @@
+# Default contract: time-series forecasting with the model shipped in this
+# repository. Until a real data source is configured (ARISE_OBSERVATION_DATA_PATH
+# or ARISE_WORKLOAD_INPUT_CONFIG) the plugin replays the installed sample CSV,
+# so treat it as a demonstration workload, not live monitoring.
+# The computer-vision contract (needs models you supply) is in arise.cv.yaml.
 arise_contract:
-  mission: visual_inspection
-  version: '2.0'
-  workload_type: ComputerVision
+  mission: timeseries_forecasting
+  version: '3.0'
+  workload_type: TimeSeriesForecasting
   autostart: false
   constraints:
-    min_rate: 25
-    max_latency_p99_ms: 80
-    min_quality_score: 0.18
-    max_power_w: 8.0
-    max_temp_c: 78
-  priority_order: [latency, accuracy, fps, power]
-  model_degradation_order: [heavy, medium, light]
-  
-  # Bug B Fix: Distinct models for meaningful degradation
-  # heavy: Baseline fp32 model with 640x640 input resolution.
-  # medium: Int8 quantized model with 640x640 input resolution for lower latency/power.
-  # light: Base model executed at 320x320 resolution for max thermal relief.
-  # 
-  # Reproduction commands from ultralytics:
-  # yolo export model=yolov8n.pt format=onnx imgsz=640 opset=12
-  # yolo export model=yolov8n.pt format=onnx imgsz=640 half=True int8=True
-  # yolo export model=yolov8n.pt format=onnx imgsz=320 opset=12
-  
+    min_rate: 1.0
+    max_latency_p99_ms: 1000.0
+    min_quality_score: 0.1
+    max_power_w: 10.0
+    max_temp_c: 78.0
+  priority_order: [latency, quality, power]
+  model_degradation_order: [patchtst]
   models:
-    - id: heavy
-      path: /var/lib/arise/data/heavy.onnx
-      backend: onnx
-      quality_score: 0.282
-      input_shape: [640, 640, 3]
-    - id: medium
-      path: /var/lib/arise/data/medium.onnx
-      backend: onnx
-      quality_score: 0.260
-      input_shape: [480, 480, 3]
-    - id: light
-      path: /var/lib/arise/data/light.onnx
-      backend: onnx
-      quality_score: 0.181
-      input_shape: [320, 320, 3]
-      
+    - id: patchtst
+      path: /var/lib/arise/models/timeseries/granite-patchtst-int8.onnx
+      backend: ONNX
+      quality_score: 0.95
+      input_shape: [1, 512, 7]
   degradation_steps:
-    - action: switch_model
     - action: reduce_fps
-    - action: reduce_resolution
-    - action: emergency_alert
   thermal_thresholds:
-    t_safe: 65
-    t_warn: 70
-    t_action: 74
-    t_crit: 77
-    t_hard: 80
-    t_shutdown: 85
+    t_safe: 65.0
+    t_warn: 70.0
+    t_action: 74.0
+    t_crit: 77.0
+    t_hard: 80.0
+    t_shutdown: 85.0
   calibration:
-    n_warmup: 10
-    n_measure: 100
-    thermal_test_duration_s: 300
+    n_warmup: 5
+    n_measure: 30
   policy:
     control_interval_ms: 200
-    prediction_horizon_steps: 25
+    prediction_horizon_steps: 1
   safety:
-    hardware_trip_c: 85
-    register_kernel_trip: true
+    hardware_trip_c: 85.0
+    register_kernel_trip: false
   contract_infeasible_policy: warn_and_use_lightest

@@ -1,5 +1,6 @@
 #include "arise/observability.hpp"
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -7,6 +8,16 @@
 
 namespace arise {
 namespace observability {
+
+namespace {
+// Unmeasured values are NaN and are reported as JSON null.
+std::string measured(double value) {
+    if (!std::isfinite(value)) return "null";
+    std::ostringstream ss;
+    ss << value;
+    return ss.str();
+}
+} // namespace
 
 std::string_view to_string(DaemonHealthState state) {
     switch (state) {
@@ -184,8 +195,8 @@ bool ObservabilityManager::export_status_json(const std::string& run_dir, const 
        << "  \"npu_detected\": " << (hw_inv.npu.detected ? "true" : "false") << ",\n"
        << "  \"total_ram_mb\": " << (hw_inv.memory.total_ram_bytes / (1024 * 1024)) << ",\n"
        << "  \"cgroup_v2_mounted\": " << (hw_inv.kernel.cgroup_v2_mounted ? "true" : "false") << ",\n"
-       << "  \"temp_c\": " << snap.current_temp_c << ",\n"
-       << "  \"power_w\": " << snap.current_power_w << ",\n"
+       << "  \"temp_c\": " << measured(snap.current_temp_c) << ",\n"
+       << "  \"power_w\": " << measured(snap.current_power_w) << ",\n"
        << "  \"throttled\": " << (snap.is_throttled ? "true" : "false") << ",\n"
        << "  \"resource_control_enforced\": " << (snap.resource_control_enforced ? "true" : "false") << ",\n"
        << "  \"total_inferences\": " << snap.total_inferences << ",\n"
