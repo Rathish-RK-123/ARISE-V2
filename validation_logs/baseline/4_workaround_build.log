@@ -1,0 +1,844 @@
+[  1%] Built target sqlite3_lib
+[  1%] Built target arise_onnxruntime_lsan_repro
+[  5%] Built target arise_plugin_nlp
+[  7%] Built target arise_plugin_cv
+[  7%] Built target ggml
+[  5%] Built target arise_plugin_tts
+[  8%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/spdlog.cpp.o
+[  8%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/stdout_sinks.cpp.o
+[  8%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/color_sinks.cpp.o
+[  9%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/file_sinks.cpp.o
+[ 20%] Built target yaml-cpp
+[ 22%] Built target arise_plugin_timeseries
+[ 22%] Built target arise_plugin_rl
+[ 23%] Built target arise_plugin_anomaly
+[ 23%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/async.cpp.o
+[ 24%] Built target arise_plugin_robotics
+[ 24%] Built target arise-status
+[ 25%] Built target arise_plugin_sensor_fusion
+[ 25%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/cfg.cpp.o
+[ 25%] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[ 26%] Building CXX object tests/CMakeFiles/dummy_plugin.dir/dummy_plugin.cpp.o
+[ 26%] Linking CXX shared module dummy_plugin.so
+[ 26%] Built target dummy_plugin
+[ 26%] Building CXX object tests/CMakeFiles/bad_plugin_symbols.dir/bad_plugin_symbols.cpp.o
+[ 26%] Linking CXX shared module bad_plugin_symbols.so
+[ 26%] Built target bad_plugin_symbols
+[ 27%] Building CXX object tests/CMakeFiles/bad_plugin_version.dir/bad_plugin_version.cpp.o
+[ 27%] Linking CXX shared module bad_plugin_version.so
+[ 27%] Built target bad_plugin_version
+[ 27%] Building CXX object tests/CMakeFiles/bad_plugin_abi.dir/bad_plugin_abi.cpp.o
+[ 28%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/bundled_fmtlib_format.cpp.o
+[ 29%] Linking CXX shared module bad_plugin_abi.so
+[ 29%] Built target bad_plugin_abi
+[ 29%] Building CXX object tests/CMakeFiles/duplicate_plugin.dir/duplicate_plugin.cpp.o
+[ 30%] Building CXX object tests/CMakeFiles/non_cv_plugin.dir/non_cv_plugin.cpp.o
+[ 31%] Linking CXX shared module duplicate_plugin.so
+[ 31%] Built target duplicate_plugin
+[ 32%] Built target whisper
+[ 32%] Building CXX object tests/CMakeFiles/non_cv_plugin.dir/__/src/onnx_engine.cpp.o
+[ 33%] Built target arise_plugin_asr
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:2:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘int arise_plugin_configure(ARISEPluginHandle*, const char*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:43:47: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   43 | int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) { return 0; }
+      |                            ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:43:67: warning: unused parameter ‘config_json’ [-Wunused-parameter]
+   43 | int arise_plugin_configure(ARISEPluginHandle* plugin, const char* config_json) { return 0; }
+      |                                                       ~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘int arise_plugin_start(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:44:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   44 | int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘int arise_plugin_pause(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:45:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   45 | int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘int arise_plugin_resume(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:46:44: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   46 | int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
+      |                         ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘int arise_plugin_stop(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:47:42: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   47 | int arise_plugin_stop(ARISEPluginHandle* plugin) { return 0; }
+      |                       ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘int arise_plugin_shutdown(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:48:46: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   48 | int arise_plugin_shutdown(ARISEPluginHandle* plugin) { return 0; }
+      |                           ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘size_t arise_plugin_get_metrics(ARISEPluginHandle*, CMetricDef**)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:50:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   50 | size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In lambda function:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:70:29: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   70 |         n.num_escalations = num_esc;
+      |                             ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:72:28: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   72 |         n.num_recoveries = num_rec;
+      |                            ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘CStateGraph* arise_plugin_get_graph(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:62:56: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   62 | CStateGraph* arise_plugin_get_graph(ARISEPluginHandle* plugin) {
+      |                                     ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘bool arise_plugin_eval_escalation(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:120:54: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  120 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                   ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:120:74: warning: unused parameter ‘state_c’ [-Wunused-parameter]
+  120 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                                              ~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘bool arise_plugin_eval_recovery(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:141:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  141 | bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:141:72: warning: unused parameter ‘state_c’ [-Wunused-parameter]
+  141 | bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                                            ~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘CResourceProfile* arise_plugin_get_resources(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:160:65: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  160 | CResourceProfile* arise_plugin_get_resources(ARISEPluginHandle* plugin) { return nullptr; }
+      |                                              ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘void arise_plugin_free_resources(CResourceProfile*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:161:52: warning: unused parameter ‘profile’ [-Wunused-parameter]
+  161 | void arise_plugin_free_resources(CResourceProfile* profile) {}
+      |                                  ~~~~~~~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘void arise_plugin_run_calibration(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:162:54: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  162 | void arise_plugin_run_calibration(ARISEPluginHandle* plugin) {}
+      |                                   ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘void arise_plugin_execute_action(ARISEPluginHandle*, const char*, const CActionPayload*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:163:53: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  163 | void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {}
+      |                                  ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:163:73: warning: unused parameter ‘action_name’ [-Wunused-parameter]
+  163 | void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {}
+      |                                                             ~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:163:108: warning: unused parameter ‘payload’ [-Wunused-parameter]
+  163 | void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {}
+      |                                                                                      ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘size_t arise_plugin_get_telemetry_keys(ARISEPluginHandle*, const char***)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:165:59: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  165 | size_t arise_plugin_get_telemetry_keys(ARISEPluginHandle* plugin, const char*** out_keys) {
+      |                                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘size_t arise_plugin_get_default_qos_hints(ARISEPluginHandle*, CQoSHint**)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:177:62: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  177 | size_t arise_plugin_get_default_qos_hints(ARISEPluginHandle* plugin, CQoSHint** out_hints) { *out_hints = nullptr; return 0; }
+      |                                           ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp: In function ‘void arise_plugin_free_qos_hints(CQoSHint*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/non_cv_plugin.cpp:178:44: warning: unused parameter ‘hints’ [-Wunused-parameter]
+  178 | void arise_plugin_free_qos_hints(CQoSHint* hints) {}
+      |                                  ~~~~~~~~~~^~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 33%] Linking CXX shared module non_cv_plugin.so
+[ 33%] Built target non_cv_plugin
+[ 33%] Linking CXX shared library libspdlog.so
+[ 33%] Built target spdlog
+[ 33%] Building CXX object CMakeFiles/arise-arbiterd.dir/src/arbiter/cgroup_manager.cpp.o
+[ 33%] Building CXX object CMakeFiles/arise-arbiterd.dir/src/arbiter/arbiterd_main.cpp.o
+[ 33%] Building CXX object CMakeFiles/arise-fsm-cascade-demo.dir/src/logger.cpp.o
+[ 33%] Building CXX object CMakeFiles/arise-fsm-cascade-demo.dir/src/fsm_cascade_demo.cpp.o
+[ 33%] Building CXX object CMakeFiles/arise-fsm-cascade-demo.dir/src/fsm.cpp.o
+[ 34%] Building CXX object CMakeFiles/arise-fsm-cascade-demo.dir/src/contract.cpp.o
+[ 34%] Building CXX object CMakeFiles/arised.dir/src/action_executor.cpp.o
+[ 34%] Building CXX object CMakeFiles/arise-fsm-cascade-demo.dir/src/policy_engine.cpp.o
+[ 35%] Building CXX object CMakeFiles/arised.dir/src/arbiter/cgroup_manager.cpp.o
+[ 36%] Linking CXX executable arise-arbiterd
+[ 36%] Building CXX object CMakeFiles/arised.dir/src/backend/backend_registry.cpp.o
+[ 37%] Building CXX object CMakeFiles/arised.dir/src/backend/espeak_engine.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/action_executor.cpp:14:13: warning: ‘std::string arise::{anonymous}::json_escape(const std::string&)’ defined but not used [-Wunused-function]
+   14 | std::string json_escape(const std::string& value) {
+      |             ^~~~~~~~~~~
+[ 38%] Building CXX object CMakeFiles/arised.dir/src/backend/llama_engine.cpp.o
+[ 38%] Built target arise-arbiterd
+[ 38%] Building CXX object CMakeFiles/arised.dir/src/backend/whisper_engine.cpp.o
+[ 38%] Building CXX object CMakeFiles/arised.dir/src/calibration.cpp.o
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/contract.cpp.o
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/fsm.cpp.o
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/hardware/accelerator_inventory.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/llama_engine.cpp: In member function ‘virtual arise::Result<std::unique_ptr<arise::backend::IModelHandle> > arise::backend::LlamaEngine::load_model(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/llama_engine.cpp:34:83: warning: unused parameter ‘model_path’ [-Wunused-parameter]
+   34 |                                                                const std::string& model_path) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/ina219_provider.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp: In member function ‘size_t arise::backend::WhisperEngine::get_process_rss_kb() const’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp:211:32: warning: conversion to ‘long unsigned int’ from ‘long int’ may change the sign of the result [-Wsign-conversion]
+  211 |             return rss_pages * page_size_kb;
+      |                                ^~~~~~~~~~~~
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/inference_manager.cpp.o
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/linux_sensor_provider.cpp.o
+[ 39%] Building CXX object CMakeFiles/arised.dir/src/logger.cpp.o
+[ 40%] Building CXX object CMakeFiles/arised.dir/src/main.cpp.o
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/observability.cpp.o
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/onnx_engine.cpp.o
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/policy_engine.cpp.o
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/runtime.cpp.o
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/safety.cpp.o
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/sensors/sensor_provider.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 41%] Building CXX object CMakeFiles/arised.dir/src/telemetry.cpp.o
+[ 42%] Building CXX object CMakeFiles/arised.dir/src/thermal_predictor.cpp.o
+[ 43%] Building C object CMakeFiles/arised.dir/src/third_party/sqlite3.c.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/runtime.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/runtime.cpp:10:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+[ 44%] Building CXX object CMakeFiles/arised.dir/src/wal/plugin_manager.cpp.o
+[ 45%] Linking CXX shared library ../../../lib/libgtest.so
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 45%] Built target gtest
+[ 45%] Building CXX object _deps/googletest-build/googlemock/CMakeFiles/gmock.dir/src/gmock-all.cc.o
+[ 45%] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[ 46%] Linking CXX executable arise-fsm-cascade-demo
+[ 46%] Linking CXX shared library ../../../lib/libgtest_main.so
+[ 46%] Built target arise-fsm-cascade-demo
+[ 46%] Built target gtest_main
+[ 48%] Building CXX object tests/CMakeFiles/arise_config_resolution_test.dir/__/src/contract.cpp.o
+[ 48%] Building CXX object tests/CMakeFiles/arise_fsm_safety_test.dir/fsm_safety_test.cpp.o
+[ 48%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/contract_calibration_test.cpp.o
+[ 48%] Building CXX object tests/CMakeFiles/arise_version_test.dir/version_test.cpp.o
+[ 48%] Building CXX object tests/CMakeFiles/arise_config_resolution_test.dir/config_resolution_test.cpp.o
+[ 49%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/phase3_runtime_test.cpp.o
+[ 49%] Building CXX object tests/CMakeFiles/arise_config_resolution_test.dir/__/src/logger.cpp.o
+[ 49%] Linking CXX executable arised
+[ 49%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/runtime.cpp.o
+[ 49%] Built target arised
+[ 50%] Building CXX object tests/CMakeFiles/arise_version_test.dir/phase1_test.cpp.o
+[ 50%] Building CXX object tests/CMakeFiles/arise_version_test.dir/__/src/logger.cpp.o
+[ 50%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/thermal_predictor.cpp.o
+[ 51%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/backend/backend_registry.cpp.o
+[ 51%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/hardware/accelerator_inventory.cpp.o
+[ 51%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/onnx_engine.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 52%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/backend/whisper_engine.cpp.o
+[ 52%] Linking CXX shared library ../../../lib/libgmock.so
+[ 52%] Built target gmock
+[ 53%] Building CXX object tests/CMakeFiles/arise_fsm_safety_test.dir/__/src/fsm.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp: In member function ‘size_t arise::backend::WhisperEngine::get_process_rss_kb() const’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp:211:32: warning: conversion to ‘long unsigned int’ from ‘long int’ may change the sign of the result [-Wsign-conversion]
+  211 |             return rss_pages * page_size_kb;
+      |                                ^~~~~~~~~~~~
+[ 53%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/backend/espeak_engine.cpp.o
+[ 53%] Building CXX object tests/CMakeFiles/arise_fsm_safety_test.dir/__/src/safety.cpp.o
+[ 53%] Linking CXX executable arise_config_resolution_test
+[ 53%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/linux_sensor_provider.cpp.o
+[ 53%] Building CXX object tests/CMakeFiles/arise_fsm_safety_test.dir/__/src/sensors/sensor_provider.cpp.o
+[ 53%] Built target arise_config_resolution_test
+[ 54%] Building CXX object _deps/googletest-build/googlemock/CMakeFiles/gmock_main.dir/src/gmock_main.cc.o
+[ 55%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/sensors/sensor_provider.cpp.o
+[ 56%] Building CXX object tests/CMakeFiles/arise_fsm_safety_test.dir/__/src/logger.cpp.o
+[ 56%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/__/src/contract.cpp.o
+[ 56%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/contract.cpp.o
+[ 56%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/__/src/calibration.cpp.o
+[ 56%] Linking CXX executable arise_version_test
+[ 56%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/logger.cpp.o
+[ 56%] Built target arise_version_test
+[ 57%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/backend_test.cpp.o
+[ 57%] Building CXX object tests/CMakeFiles/arise_policy_test.dir/policy_test.cpp.o
+[ 57%] Building CXX object tests/CMakeFiles/arise_policy_test.dir/__/src/policy_engine.cpp.o
+[ 58%] Building CXX object tests/CMakeFiles/arise_policy_test.dir/__/src/fsm.cpp.o
+[ 59%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/__/src/logger.cpp.o
+[ 59%] Linking CXX shared library ../../../lib/libgmock_main.so
+[ 59%] Built target gmock_main
+[ 59%] Building CXX object tests/CMakeFiles/arise_telemetry_test.dir/telemetry_test.cpp.o
+[ 59%] Building CXX object tests/CMakeFiles/arise_telemetry_test.dir/__/src/telemetry.cpp.o
+[ 60%] Building CXX object tests/CMakeFiles/arise_telemetry_test.dir/__/src/logger.cpp.o
+[ 60%] Building CXX object tests/CMakeFiles/arise_sensor_discovery_test.dir/sensor_discovery_test.cpp.o
+[ 60%] Linking CXX executable arise_contract_cal_test
+[ 60%] Built target arise_contract_cal_test
+[ 61%] Building CXX object tests/CMakeFiles/arise_wal_test.dir/wal_test.cpp.o
+[ 61%] Linking CXX executable arise_fsm_safety_test
+[ 61%] Built target arise_fsm_safety_test
+[ 61%] Building CXX object tests/CMakeFiles/arise_wal_test.dir/__/src/fsm.cpp.o
+[ 61%] Building CXX object tests/CMakeFiles/arise_wal_test.dir/__/src/logger.cpp.o
+[ 62%] Building CXX object tests/CMakeFiles/arise_wal_test.dir/__/src/wal/plugin_manager.cpp.o
+[ 62%] Building CXX object tests/CMakeFiles/arise_sensor_discovery_test.dir/__/src/sensors/sensor_provider.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/runtime.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/runtime.cpp:10:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+[ 62%] Building CXX object tests/CMakeFiles/arise_plugin_manager_test.dir/plugin_manager_test.cpp.o
+[ 63%] Building CXX object tests/CMakeFiles/arise_sensor_discovery_test.dir/__/src/logger.cpp.o
+[ 63%] Linking CXX executable arise_sensor_discovery_test
+[ 63%] Built target arise_sensor_discovery_test
+[ 63%] Building CXX object tests/CMakeFiles/arise_plugin_input_contract_test.dir/plugin_input_contract_test.cpp.o
+[ 63%] Building CXX object tests/CMakeFiles/arise_policy_test.dir/__/src/logger.cpp.o
+[ 63%] Building CXX object tests/CMakeFiles/arise_policy_test.dir/__/src/contract.cpp.o
+[ 64%] Linking CXX executable arise_policy_test
+[ 64%] Built target arise_policy_test
+[ 65%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/non_cv_validation_test.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/phase3_runtime_test.cpp:4:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 66%] Linking CXX executable arise_runtime_test
+[ 66%] Built target arise_runtime_test
+[ 67%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/integration_runtime_loop_test.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp: In lambda function:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp:54:68: warning: unused parameter ‘arg’ [-Wunused-parameter]
+   54 |         registry.register_action("drop_packet", [](const std::any& arg) {
+      |                                                    ~~~~~~~~~~~~~~~~^~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp: In lambda function:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp:57:69: warning: unused parameter ‘arg’ [-Wunused-parameter]
+   57 |         registry.register_action("spawn_worker", [](const std::any& arg) {
+      |                                                     ~~~~~~~~~~~~~~~~^~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp: In member function ‘virtual std::vector<double> SyntheticPlugin::run_calibration_harness(const std::string&, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp:62:68: warning: unused parameter ‘model_id’ [-Wunused-parameter]
+   62 |     std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) override { return {}; }
+      |                                                 ~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp:62:85: warning: unused parameter ‘sample_count’ [-Wunused-parameter]
+   62 |     std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) override { return {}; }
+      |                                                                              ~~~~~~~^~~~~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp: In member function ‘virtual bool SyntheticPlugin::configure(const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp:64:39: warning: unused parameter ‘config_json’ [-Wunused-parameter]
+   64 |     bool configure(const std::string& config_json) override { return true; }
+      |                    ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp: In member function ‘virtual std::shared_ptr<arise::backend::IBackendEngine> SyntheticPlugin::create_backend(const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/wal_test.cpp:67:87: warning: unused parameter ‘backend_name’ [-Wunused-parameter]
+   67 |     std::shared_ptr<arise::backend::IBackendEngine> create_backend(const std::string& backend_name) override { return nullptr; }
+      |                                                                    ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+[ 67%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/contract.cpp.o
+[ 67%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/__/src/contract.cpp.o
+[ 67%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/__/src/policy_engine.cpp.o
+[ 68%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/__/src/fsm.cpp.o
+[ 68%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/__/src/inference_manager.cpp.o
+[ 68%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/__/src/wal/plugin_manager.cpp.o
+[ 68%] Linking CXX executable arise_telemetry_test
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 68%] Linking CXX executable arise_wal_test
+[ 68%] Built target arise_telemetry_test
+[ 68%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/policy_engine.cpp.o
+[ 69%] Building CXX object tests/CMakeFiles/arise_plugin_manager_test.dir/__/src/wal/plugin_manager.cpp.o
+[ 69%] Built target arise_wal_test
+[ 70%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/fsm.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 70%] Building CXX object tests/CMakeFiles/arise_plugin_input_contract_test.dir/__/src/wal/plugin_manager.cpp.o
+[ 70%] Building CXX object tests/CMakeFiles/arise_plugin_manager_test.dir/__/src/logger.cpp.o
+[ 71%] Building CXX object tests/CMakeFiles/arise_plugin_input_contract_test.dir/__/src/logger.cpp.o
+[ 71%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/telemetry.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 71%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/action_executor.cpp.o
+[ 71%] Linking CXX executable arise_plugin_manager_test
+[ 71%] Linking CXX executable arise_plugin_input_contract_test
+[ 72%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/arbiter/cgroup_manager.cpp.o
+[ 72%] Built target arise_plugin_manager_test
+[ 72%] Built target arise_plugin_input_contract_test
+[ 73%] Building CXX object tests/CMakeFiles/arise_synthetic_plugin_fsm_test.dir/synthetic_plugin_fsm_test.cpp.o
+[ 74%] Building CXX object tests/CMakeFiles/arise_asr_test.dir/asr_test.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/action_executor.cpp:14:13: warning: ‘std::string arise::{anonymous}::json_escape(const std::string&)’ defined but not used [-Wunused-function]
+   14 | std::string json_escape(const std::string& value) {
+      |             ^~~~~~~~~~~
+[ 74%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/inference_manager.cpp.o
+[ 74%] Building CXX object tests/CMakeFiles/arise_asr_test.dir/__/src/plugins/asr/asr_plugin.cpp.o
+[ 75%] Building CXX object tests/CMakeFiles/arise_non_cv_validation_test.dir/__/src/logger.cpp.o
+[ 75%] Building CXX object tests/CMakeFiles/arise_synthetic_plugin_fsm_test.dir/__/src/fsm.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/backend_test.cpp:4:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 75%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/inference_manager.cpp.o
+[ 75%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/backend/llama_engine.cpp.o
+[ 76%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/onnx_engine.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/llama_engine.cpp: In member function ‘virtual arise::Result<std::unique_ptr<arise::backend::IModelHandle> > arise::backend::LlamaEngine::load_model(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/llama_engine.cpp:34:83: warning: unused parameter ‘model_path’ [-Wunused-parameter]
+   34 |                                                                const std::string& model_path) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+[ 76%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/logger.cpp.o
+[ 76%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/contract.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 76%] Building CXX object tests/CMakeFiles/arise_asr_test.dir/__/src/backend/whisper_engine.cpp.o
+[ 77%] Building CXX object tests/CMakeFiles/arise_asr_test.dir/__/src/wal/plugin_manager.cpp.o
+[ 78%] Linking CXX executable arise_backend_test
+[ 78%] Built target arise_backend_test
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 78%] Building CXX object tests/CMakeFiles/arise_tts_test.dir/tts_test.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp: In member function ‘size_t arise::backend::WhisperEngine::get_process_rss_kb() const’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp:211:32: warning: conversion to ‘long unsigned int’ from ‘long int’ may change the sign of the result [-Wsign-conversion]
+  211 |             return rss_pages * page_size_kb;
+      |                                ^~~~~~~~~~~~
+[ 79%] Building CXX object tests/CMakeFiles/arise_tts_test.dir/__/src/plugins/tts/tts_plugin.cpp.o
+[ 79%] Building CXX object tests/CMakeFiles/arise_asr_test.dir/__/src/logger.cpp.o
+[ 79%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/onnx_engine.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 80%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/sensors/sensor_provider.cpp.o
+[ 80%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/linux_sensor_provider.cpp.o
+[ 80%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/ina219_provider.cpp.o
+[ 81%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/wal/plugin_manager.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 81%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/hardware/accelerator_inventory.cpp.o
+[ 81%] Building CXX object tests/CMakeFiles/arise_synthetic_plugin_fsm_test.dir/__/src/logger.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 81%] Linking CXX executable arise_non_cv_validation_test
+[ 82%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/observability.cpp.o
+[ 82%] Built target arise_non_cv_validation_test
+[ 83%] Building CXX object tests/CMakeFiles/arise_nlp_test.dir/nlp_test.cpp.o
+[ 83%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/logger.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘int arise_plugin_start(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:61:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   61 | int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘int arise_plugin_pause(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:62:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   62 | int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘int arise_plugin_resume(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:63:44: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   63 | int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
+      |                         ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘int arise_plugin_stop(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:64:42: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   64 | int arise_plugin_stop(ARISEPluginHandle* plugin) { return 0; }
+      |                       ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘int arise_plugin_shutdown(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:65:46: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   65 | int arise_plugin_shutdown(ARISEPluginHandle* plugin) { return 0; }
+      |                           ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘size_t arise_plugin_get_metrics(ARISEPluginHandle*, CMetricDef**)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:67:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   67 | size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In lambda function:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:87:29: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   87 |         n.num_escalations = num_esc;
+      |                             ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:89:28: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   89 |         n.num_recoveries = num_rec;
+      |                            ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘CStateGraph* arise_plugin_get_graph(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:79:56: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   79 | CStateGraph* arise_plugin_get_graph(ARISEPluginHandle* plugin) {
+      |                                     ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘bool arise_plugin_eval_escalation(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:137:54: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  137 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                   ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:137:74: warning: unused parameter ‘state_c’ [-Wunused-parameter]
+  137 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                                              ~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘bool arise_plugin_eval_recovery(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:158:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  158 | bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘void arise_plugin_execute_action(ARISEPluginHandle*, const char*, const CActionPayload*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:179:108: warning: unused parameter ‘payload’ [-Wunused-parameter]
+  179 | void arise_plugin_execute_action(ARISEPluginHandle* plugin, const char* action_name, const CActionPayload* payload) {
+      |                                                                                      ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp: In function ‘void arise_plugin_backend_unload_model(ARISEBackendHandle*, ARISEModelHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/asr/asr_plugin.cpp:238:60: warning: unused parameter ‘backend’ [-Wunused-parameter]
+  238 | void arise_plugin_backend_unload_model(ARISEBackendHandle* backend, ARISEModelHandle* model) {
+      |                                        ~~~~~~~~~~~~~~~~~~~~^~~~~~~
+[ 83%] Building CXX object tests/CMakeFiles/arise_nlp_test.dir/__/src/plugins/nlp/nlp_plugin.cpp.o
+[ 83%] Building CXX object tests/CMakeFiles/arise_tts_test.dir/__/src/backend/espeak_engine.cpp.o
+[ 83%] Building CXX object tests/CMakeFiles/arise_tts_test.dir/__/src/wal/plugin_manager.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘int arise_plugin_start(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:66:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   66 | int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘int arise_plugin_pause(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:67:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   67 | int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘int arise_plugin_resume(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:68:44: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   68 | int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
+      |                         ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘int arise_plugin_stop(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:69:42: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   69 | int arise_plugin_stop(ARISEPluginHandle* plugin) { return 0; }
+      |                       ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘int arise_plugin_shutdown(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:70:46: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   70 | int arise_plugin_shutdown(ARISEPluginHandle* plugin) { return 0; }
+      |                           ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘size_t arise_plugin_get_metrics(ARISEPluginHandle*, CMetricDef**)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:72:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   72 | size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In lambda function:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:92:29: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   92 |         n.num_escalations = num_esc;
+      |                             ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:94:28: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   94 |         n.num_recoveries = num_rec;
+      |                            ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘CStateGraph* arise_plugin_get_graph(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:84:56: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+   84 | CStateGraph* arise_plugin_get_graph(ARISEPluginHandle* plugin) {
+      |                                     ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘bool arise_plugin_eval_escalation(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:127:54: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  127 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                   ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:127:74: warning: unused parameter ‘state_c’ [-Wunused-parameter]
+  127 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                                              ~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp: In function ‘bool arise_plugin_eval_recovery(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/tts/tts_plugin.cpp:146:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  146 | bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+[ 84%] Building CXX object tests/CMakeFiles/arise_tts_test.dir/__/src/logger.cpp.o
+[ 84%] Building CXX object tests/CMakeFiles/arise_timeseries_test.dir/timeseries_test.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 85%] Building CXX object tests/CMakeFiles/arise_timeseries_test.dir/__/src/plugins/timeseries/timeseries_plugin.cpp.o
+[ 86%] Linking CXX executable arise_synthetic_plugin_fsm_test
+[ 86%] Built target arise_synthetic_plugin_fsm_test
+[ 87%] Building CXX object tests/CMakeFiles/arise_anomaly_test.dir/anomaly_test.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/integration_runtime_loop_test.cpp:10:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 87%] Linking CXX executable arise_integration_test
+[ 87%] Built target arise_integration_test
+[ 87%] Building CXX object tests/CMakeFiles/arise_anomaly_test.dir/__/src/plugins/anomaly/anomaly_plugin.cpp.o
+[ 87%] Linking CXX executable arise_tts_test
+[ 87%] Built target arise_tts_test
+[ 87%] Building CXX object tests/CMakeFiles/arise_timeseries_test.dir/__/src/onnx_engine.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 87%] Building CXX object tests/CMakeFiles/arise_timeseries_test.dir/__/src/wal/plugin_manager.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 88%] Building CXX object tests/CMakeFiles/arise_rl_test.dir/rl_test.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:4:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘std::vector<long int> {anonymous}::tokenize(const std::string&, const std::unordered_map<std::__cxx11::basic_string<char>, long int>&, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:71:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   71 |     for (const unsigned char character : text) {
+      |                                          ^~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘int arise_plugin_start(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:122:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  122 | int arise_plugin_start(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘int arise_plugin_pause(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:123:43: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  123 | int arise_plugin_pause(ARISEPluginHandle* plugin) { return 0; }
+      |                        ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘int arise_plugin_resume(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:124:44: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  124 | int arise_plugin_resume(ARISEPluginHandle* plugin) { return 0; }
+      |                         ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘int arise_plugin_stop(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:125:42: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  125 | int arise_plugin_stop(ARISEPluginHandle* plugin) { return 0; }
+      |                       ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘int arise_plugin_shutdown(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:126:46: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  126 | int arise_plugin_shutdown(ARISEPluginHandle* plugin) { return 0; }
+      |                           ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘size_t arise_plugin_get_metrics(ARISEPluginHandle*, CMetricDef**)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:128:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  128 | size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In lambda function:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:147:29: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+  147 |         n.num_escalations = num_esc;
+      |                             ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:149:28: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+  149 |         n.num_recoveries = num_rec;
+      |                            ^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘CStateGraph* arise_plugin_get_graph(ARISEPluginHandle*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:139:56: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  139 | CStateGraph* arise_plugin_get_graph(ARISEPluginHandle* plugin) {
+      |                                     ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘bool arise_plugin_eval_escalation(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:182:54: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  182 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                   ~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:182:74: warning: unused parameter ‘state_c’ [-Wunused-parameter]
+  182 | bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                                              ~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp: In function ‘bool arise_plugin_eval_recovery(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/nlp/nlp_plugin.cpp:201:52: warning: unused parameter ‘plugin’ [-Wunused-parameter]
+  201 | bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state_c, const char* target_c, const CTelemetryMetric* metrics, size_t num_metrics) {
+      |                                 ~~~~~~~~~~~~~~~~~~~^~~~~~
+[ 88%] Building CXX object tests/CMakeFiles/arise_rl_test.dir/__/src/plugins/rl/rl_plugin.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/nlp_test.cpp:2:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 88%] Building CXX object tests/CMakeFiles/arise_nlp_test.dir/__/src/onnx_engine.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 89%] Building CXX object tests/CMakeFiles/arise_nlp_test.dir/__/src/wal/plugin_manager.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 89%] Building CXX object tests/CMakeFiles/arise_nlp_test.dir/__/src/logger.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/asr_test.cpp: In member function ‘virtual void ASRIntegrationTest_SpecificModelHandleSubmissionTest_Test::TestBody()’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/asr_test.cpp:750:91: warning: conversion from ‘uint64_t’ {aka ‘long unsigned int’} to ‘std::unordered_map<std::__cxx11::basic_string<char>, double>::mapped_type’ {aka ‘double’} may change value [-Wconversion]
+  750 |                   << " | stale_generation=" << (res.diagnostics.at("model_generation") != base_gen ? "true" : "false")
+      |                                                                                           ^~~~~~~~
+[ 89%] Linking CXX executable arise_asr_test
+[ 89%] Built target arise_asr_test
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/timeseries/timeseries_plugin.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/timeseries/timeseries_plugin.cpp:4:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 90%] Linking CXX executable arise_nlp_test
+[ 90%] Building CXX object tests/CMakeFiles/arise_robotics_test.dir/robotics_test.cpp.o
+[ 90%] Building CXX object tests/CMakeFiles/arise_robotics_test.dir/__/src/plugins/robotics/robotics_plugin.cpp.o
+[ 90%] Built target arise_nlp_test
+[ 91%] Building CXX object tests/CMakeFiles/arise_sensor_fusion_test.dir/sensor_fusion_test.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/anomaly/anomaly_plugin.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/anomaly/anomaly_plugin.cpp:4:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/anomaly/anomaly_plugin.cpp: In function ‘int arise_plugin_backend_infer(ARISEBackendHandle*, ARISEModelHandle*, const CTensor*, size_t, CTensor*, size_t)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/anomaly/anomaly_plugin.cpp:332:47: warning: conversion to ‘long unsigned int’ from ‘long int’ may change the sign of the result [-Wsign-conversion]
+  332 |     if (inputs[0].data_size != kInputShape[0] * kInputShape[1] * sizeof(float)) return -1;
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/anomaly/anomaly_plugin.cpp: In function ‘int arise_plugin_create_workload_inputs(ARISEPluginHandle*, const char*, CWorkloadInputs*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/anomaly/anomaly_plugin.cpp:404:48: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘std::array<long int, 2>::value_type’ {aka ‘long int’} may change the sign of the result [-Wsign-conversion]
+  404 |     if (!arise::wal::input_detail::read_csv_row(plugin->observations_path, kInputShape[1], &values)) return -1;
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 91%] Building CXX object tests/CMakeFiles/arise_sensor_fusion_test.dir/__/src/plugins/sensor_fusion/sensor_fusion_plugin.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/timeseries_test.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 92%] Building CXX object tests/CMakeFiles/arise_timeseries_test.dir/__/src/logger.cpp.o
+[ 93%] Building CXX object tests/CMakeFiles/arise_arbiter_test.dir/arbiter_test.cpp.o
+[ 93%] Linking CXX executable arise_timeseries_test
+[ 93%] Built target arise_timeseries_test
+[ 93%] Building CXX object tests/CMakeFiles/arise_production_foundation_test.dir/production_foundation_test.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/anomaly_test.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 93%] Building CXX object tests/CMakeFiles/arise_anomaly_test.dir/__/src/onnx_engine.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 94%] Building CXX object tests/CMakeFiles/arise_anomaly_test.dir/__/src/wal/plugin_manager.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 94%] Building CXX object tests/CMakeFiles/arise_anomaly_test.dir/__/src/logger.cpp.o
+[ 94%] Linking CXX executable arise_anomaly_test
+[ 94%] Built target arise_anomaly_test
+[ 94%] Building CXX object tests/CMakeFiles/arise_hardware_discovery_test.dir/hardware_discovery_test.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/rl_test.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/rl_test.cpp: In function ‘std::vector<float> {anonymous}::copy_actions(const arise::backend::InferenceResult&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/rl_test.cpp:97:67: warning: conversion to ‘long unsigned int’ from ‘long int’ may change the sign of the result [-Wsign-conversion]
+   97 |         action.data.size_bytes() != kActionShape[1] * sizeof(float)) return {};
+      |                                                                   ^
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/googletest-src/googletest/include/gtest/gtest.h:71,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/rl_test.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/rl_test.cpp: In member function ‘virtual void RLPolicyPluginTest_DynamicCAbiRoutesHandlesAndReturnsOwnedRealActions_Test::TestBody()’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/tests/rl_test.cpp:276:95: warning: conversion to ‘long unsigned int’ from ‘long int’ may change the sign of the result [-Wsign-conversion]
+  276 |     EXPECT_EQ(output.data_type, 0); EXPECT_EQ(output.data_size, kActionShape[1] * sizeof(float));
+      |                                                                                               ^
+[ 94%] Building CXX object tests/CMakeFiles/arise_rl_test.dir/__/src/onnx_engine.cpp.o
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/onnx_engine.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 95%] Building CXX object tests/CMakeFiles/arise_rl_test.dir/__/src/wal/plugin_manager.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 95%] Building CXX object tests/CMakeFiles/arise_rl_test.dir/__/src/logger.cpp.o
+[ 95%] Linking CXX executable arise_robotics_test
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/rl/rl_plugin.cpp:3:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/onnx_engine.hpp:5,
+                 from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/rl/rl_plugin.cpp:4:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/rl/rl_plugin.cpp: In function ‘int arise_plugin_create_workload_inputs(ARISEPluginHandle*, const char*, CWorkloadInputs*)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/rl/rl_plugin.cpp:345:48: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘std::array<long int, 2>::value_type’ {aka ‘long int’} may change the sign of the result [-Wsign-conversion]
+  345 |     if (!arise::wal::input_detail::read_csv_row(plugin->state_path, kStateShape[1], &values)) return -1;
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 95%] Building CXX object tests/CMakeFiles/arise_arbiter_test.dir/__/src/arbiter/cgroup_manager.cpp.o
+[ 95%] Linking CXX executable arise_rl_test
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/src/plugins/sensor_fusion/sensor_fusion_plugin.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+[ 95%] Building CXX object tests/CMakeFiles/arise_observability_test.dir/observability_test.cpp.o
+[ 95%] Built target arise_robotics_test
+[ 96%] Building CXX object tests/CMakeFiles/arise_production_packaging_test.dir/production_packaging_test.cpp.o
+[ 96%] Built target arise_rl_test
+[ 97%] Building CXX object tests/CMakeFiles/arise_production_foundation_test.dir/__/src/wal/plugin_manager.cpp.o
+[ 97%] Building CXX object tests/CMakeFiles/arise_production_foundation_test.dir/__/src/logger.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp: In member function ‘bool arise::wal::PluginManager::verify_plugin_signature(const std::filesystem::__cxx11::path&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/wal/plugin_manager.cpp:611:74: warning: unused parameter ‘plugin_path’ [-Wunused-parameter]
+  611 | bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
+      |                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[ 98%] Building CXX object tests/CMakeFiles/arise_hardware_discovery_test.dir/__/src/hardware/accelerator_inventory.cpp.o
+[ 98%] Building CXX object tests/CMakeFiles/arise_hardware_discovery_test.dir/__/src/logger.cpp.o
+[ 98%] Building CXX object tests/CMakeFiles/arise_production_packaging_test.dir/__/src/logger.cpp.o
+[ 99%] Building CXX object tests/CMakeFiles/arise_observability_test.dir/__/src/observability.cpp.o
+[ 99%] Building CXX object tests/CMakeFiles/arise_observability_test.dir/__/src/hardware/accelerator_inventory.cpp.o
+[ 99%] Building CXX object tests/CMakeFiles/arise_observability_test.dir/__/src/logger.cpp.o
+[ 99%] Linking CXX executable arise_sensor_fusion_test
+[ 99%] Built target arise_sensor_fusion_test
+[ 99%] Linking CXX executable arise_hardware_discovery_test
+In file included from /tmp/claude-1000/s/562053404004/scratchpad/base/tests/production_foundation_test.cpp:1:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp: In function ‘arise::Result<std::__cxx11::basic_string<char> > arise::backend::resolve_model_file(const std::string&, const std::string&)’:
+/tmp/claude-1000/s/562053404004/scratchpad/base/include/arise/backend/model_resolver.hpp:23:42: warning: conversion to ‘unsigned char’ from ‘char’ may change the sign of the result [-Wsign-conversion]
+   23 |     for (const unsigned char character : model_id) {
+      |                                          ^~~~~~~~
+[ 99%] Linking CXX executable arise_production_foundation_test
+[ 99%] Built target arise_hardware_discovery_test
+[ 99%] Linking CXX executable arise_arbiter_test
+[ 99%] Built target arise_production_foundation_test
+[ 99%] Built target arise_arbiter_test
+[ 99%] Linking CXX executable arise_production_packaging_test
+[ 99%] Built target arise_production_packaging_test
+[100%] Linking CXX executable arise_observability_test
+[100%] Built target arise_observability_test

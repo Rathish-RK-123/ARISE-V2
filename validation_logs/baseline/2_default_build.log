@@ -1,0 +1,127 @@
+[  7%] Building CXX object CMakeFiles/arise_plugin_nlp.dir/src/plugins/nlp/nlp_plugin.cpp.o
+[  1%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/spdlog.cpp.o
+[  7%] Building CXX object CMakeFiles/arise_plugin_tts.dir/src/plugins/tts/tts_plugin.cpp.o
+[  7%] Building CXX object CMakeFiles/arise_plugin_asr.dir/src/plugins/asr/asr_plugin.cpp.o
+[  7%] Building CXX object CMakeFiles/arise_onnxruntime_lsan_repro.dir/tests/onnxruntime_lsan_repro.cpp.o
+[  7%] Building CXX object CMakeFiles/arise_plugin_cv.dir/src/plugins/cv/cv_plugin.cpp.o
+[  7%] Building C object CMakeFiles/sqlite3_lib.dir/_deps/sqlite3-src/sqlite3.c.o
+[  7%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/contrib/graphbuilder.cpp.o
+[  8%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/contrib/graphbuilderadapter.cpp.o
+[  9%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/binary.cpp.o
+[ 10%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/convert.cpp.o
+[ 11%] Linking CXX executable arise_onnxruntime_lsan_repro
+[ 11%] Built target arise_onnxruntime_lsan_repro
+[ 12%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/depthguard.cpp.o
+[ 13%] Building CXX object CMakeFiles/arise_plugin_cv.dir/src/onnx_engine.cpp.o
+[ 14%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/directives.cpp.o
+[ 15%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/emit.cpp.o
+[ 16%] Building CXX object CMakeFiles/arise_plugin_tts.dir/src/backend/espeak_engine.cpp.o
+[ 17%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/emitfromevents.cpp.o
+[ 18%] Building CXX object CMakeFiles/arise_plugin_asr.dir/src/backend/whisper_engine.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/base/src/backend/whisper_engine.cpp:2:10: fatal error: whisper.h: No such file or directory
+    2 | #include "whisper.h"
+      |          ^~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/arise_plugin_asr.dir/build.make:93: CMakeFiles/arise_plugin_asr.dir/src/backend/whisper_engine.cpp.o] Error 1
+gmake[2]: Target 'CMakeFiles/arise_plugin_asr.dir/build' not remade because of errors.
+gmake[1]: *** [CMakeFiles/Makefile2:1251: CMakeFiles/arise_plugin_asr.dir/all] Error 2
+[ 19%] Building CXX object CMakeFiles/arise_plugin_timeseries.dir/src/plugins/timeseries/timeseries_plugin.cpp.o
+[ 20%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/emitter.cpp.o
+[ 21%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/emitterstate.cpp.o
+[ 22%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/emitterutils.cpp.o
+[ 22%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/exceptions.cpp.o
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:221:11: error: ‘uint16_t’ was not declared in this scope
+  221 | std::pair<uint16_t, uint16_t> EncodeUTF16SurrogatePair(int codePoint) {
+      |           ^~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:13:1: note: ‘uint16_t’ is defined in header ‘<cstdint>’; this is probably fixable by adding ‘#include <cstdint>’
+   12 | #include "yaml-cpp/null.h"
+  +++ |+#include <cstdint>
+   13 | #include "yaml-cpp/ostream_wrapper.h"
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:221:21: error: ‘uint16_t’ was not declared in this scope
+  221 | std::pair<uint16_t, uint16_t> EncodeUTF16SurrogatePair(int codePoint) {
+      |                     ^~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:221:21: note: ‘uint16_t’ is defined in header ‘<cstdint>’; this is probably fixable by adding ‘#include <cstdint>’
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:221:29: error: template argument 1 is invalid
+  221 | std::pair<uint16_t, uint16_t> EncodeUTF16SurrogatePair(int codePoint) {
+      |                             ^
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:221:29: error: template argument 2 is invalid
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp: In function ‘int YAML::Utils::{anonymous}::EncodeUTF16SurrogatePair(int)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:222:9: error: ‘uint32_t’ does not name a type
+  222 |   const uint32_t leadOffset = 0xD800 - (0x10000 >> 10);
+      |         ^~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:222:9: note: ‘uint32_t’ is defined in header ‘<cstdint>’; this is probably fixable by adding ‘#include <cstdint>’
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:225:5: error: ‘leadOffset’ was not declared in this scope
+  225 |     leadOffset | (codePoint >> 10),
+      |     ^~~~~~~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:227:3: error: cannot convert ‘<brace-enclosed initializer list>’ to ‘int’ in return
+  227 |   };
+      |   ^
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp: In function ‘void YAML::Utils::{anonymous}::WriteDoubleQuoteEscapeSequence(YAML::ostream_wrapper&, int, YAML::StringEscaping::value)’:
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:246:55: error: request for member ‘first’ in ‘surrogatePair’, which is of non-class type ‘int’
+  246 |     WriteDoubleQuoteEscapeSequence(out, surrogatePair.first, stringEscapingStyle);
+      |                                                       ^~~~~
+/tmp/claude-1000/s/562053404004/scratchpad/audit/src/build/_deps/yaml-cpp-src/src/emitterutils.cpp:247:55: error: request for member ‘second’ in ‘surrogatePair’, which is of non-class type ‘int’
+  247 |     WriteDoubleQuoteEscapeSequence(out, surrogatePair.second, stringEscapingStyle);
+      |                                                       ^~~~~~
+gmake[2]: *** [_deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/build.make:219: _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/emitterutils.cpp.o] Error 1
+[ 23%] Building CXX object CMakeFiles/arise_plugin_anomaly.dir/src/plugins/anomaly/anomaly_plugin.cpp.o
+[ 24%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/exp.cpp.o
+[ 25%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/memory.cpp.o
+[ 26%] Building CXX object CMakeFiles/arise_plugin_nlp.dir/src/onnx_engine.cpp.o
+[ 27%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/node.cpp.o
+[ 28%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/node_data.cpp.o
+[ 29%] Linking CXX shared library arise_plugin_tts.so
+[ 29%] Linking CXX shared library arise_plugin_cv.so
+[ 29%] Built target arise_plugin_tts
+[ 30%] Building CXX object CMakeFiles/arise_plugin_rl.dir/src/plugins/rl/rl_plugin.cpp.o
+[ 30%] Built target arise_plugin_cv
+[ 31%] Building CXX object CMakeFiles/arise_plugin_robotics.dir/src/plugins/robotics/robotics_plugin.cpp.o
+[ 32%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/nodebuilder.cpp.o
+[ 33%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/nodeevents.cpp.o
+[ 34%] Linking CXX shared library arise_plugin_robotics.so
+[ 35%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/null.cpp.o
+[ 35%] Built target arise_plugin_robotics
+[ 36%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/ostream_wrapper.cpp.o
+[ 37%] Building CXX object CMakeFiles/arise_plugin_anomaly.dir/src/onnx_engine.cpp.o
+[ 38%] Building CXX object CMakeFiles/arise_plugin_timeseries.dir/src/onnx_engine.cpp.o
+[ 39%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/parse.cpp.o
+[ 40%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/parser.cpp.o
+[ 42%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/regex_yaml.cpp.o
+[ 42%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/stdout_sinks.cpp.o
+[ 43%] Linking CXX shared library arise_plugin_nlp.so
+[ 43%] Built target arise_plugin_nlp
+[ 44%] Building CXX object CMakeFiles/arise_plugin_sensor_fusion.dir/src/plugins/sensor_fusion/sensor_fusion_plugin.cpp.o
+[ 45%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/scanner.cpp.o
+[ 46%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/scanscalar.cpp.o
+[ 47%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/color_sinks.cpp.o
+[ 48%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/scantag.cpp.o
+[ 49%] Building CXX object CMakeFiles/arise_plugin_rl.dir/src/onnx_engine.cpp.o
+[ 50%] Linking CXX shared library arise_plugin_anomaly.so
+[ 51%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/file_sinks.cpp.o
+[ 51%] Built target arise_plugin_anomaly
+[ 52%] Building CXX object CMakeFiles/arise-status.dir/src/cli_status.cpp.o
+[ 53%] Linking CXX shared library arise_plugin_timeseries.so
+[ 53%] Built target arise_plugin_timeseries
+[ 54%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/scantoken.cpp.o
+[ 55%] Linking CXX shared library arise_plugin_sensor_fusion.so
+[ 56%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/simplekey.cpp.o
+[ 56%] Built target arise_plugin_sensor_fusion
+[ 57%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/async.cpp.o
+[ 58%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/singledocparser.cpp.o
+[ 59%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/stream.cpp.o
+[ 60%] Linking CXX executable arise-status
+[ 60%] Built target arise-status
+[ 61%] Building CXX object _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/src/tag.cpp.o
+[ 62%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/cfg.cpp.o
+[ 63%] Building CXX object _deps/spdlog-build/CMakeFiles/spdlog.dir/src/bundled_fmtlib_format.cpp.o
+[ 64%] Linking CXX shared library arise_plugin_rl.so
+gmake[2]: Target '_deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/build' not remade because of errors.
+gmake[1]: *** [CMakeFiles/Makefile2:1605: _deps/yaml-cpp-build/CMakeFiles/yaml-cpp.dir/all] Error 2
+[ 64%] Built target arise_plugin_rl
+[ 65%] Linking CXX static library libspdlog.a
+[ 65%] Built target spdlog
+[ 66%] Linking C static library libsqlite3_lib.a
+[ 66%] Built target sqlite3_lib
+gmake[1]: Target 'all' not remade because of errors.
+gmake: *** [Makefile:166: all] Error 2
+gmake: Target 'default_target' not remade because of errors.

@@ -1,0 +1,177 @@
+[  0%] Built target sqlite3_lib
+[  0%] Building CXX object CMakeFiles/arise_plugin_cv.dir/src/onnx_engine.cpp.o
+[  2%] Built target arise_onnxruntime_lsan_repro
+[  2%] Built target arise_plugin_tts
+[  2%] Building CXX object CMakeFiles/arise_plugin_nlp.dir/src/onnx_engine.cpp.o
+[  4%] Building CXX object CMakeFiles/arise_plugin_timeseries.dir/src/onnx_engine.cpp.o
+[  6%] Built target spdlog
+[ 18%] Built target yaml-cpp
+[ 19%] Building CXX object CMakeFiles/arise_plugin_rl.dir/src/onnx_engine.cpp.o
+[ 19%] Building CXX object CMakeFiles/arise_plugin_anomaly.dir/src/onnx_engine.cpp.o
+[ 19%] Built target arise_plugin_sensor_fusion
+[ 20%] Built target arise_plugin_robotics
+[ 20%] Built target arise-status
+[ 21%] Built target arise-arbiterd
+[ 21%] Built target gtest
+[ 21%] Built target dummy_plugin
+[ 22%] Built target bad_plugin_symbols
+[ 23%] Built target bad_plugin_version
+[ 23%] Built target bad_plugin_abi
+[ 24%] Built target duplicate_plugin
+[ 25%] Building CXX object tests/CMakeFiles/non_cv_plugin.dir/__/src/onnx_engine.cpp.o
+[ 26%] Building CXX object CMakeFiles/arised.dir/src/backend/llama_engine.cpp.o
+[ 28%] Built target arise-fsm-cascade-demo
+[ 29%] Built target gmock
+[ 30%] Built target gtest_main
+[ 31%] Built target gmock_main
+[ 32%] Built target arise_version_test
+[ 34%] Built target arise_fsm_safety_test
+[ 36%] Built target arise_contract_cal_test
+[ 37%] Built target arise_config_resolution_test
+[ 37%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/backend/llama_engine.cpp.o
+/home/rk/Documents/ARISE-V2/src/backend/llama_engine.cpp: In member function ‘virtual arise::Result<std::unique_ptr<arise::backend::IModelHandle> > arise::backend::LlamaEngine::load_model(const std::string&, const std::string&)’:
+/home/rk/Documents/ARISE-V2/src/backend/llama_engine.cpp:38:83: warning: unused parameter ‘model_path’ [-Wunused-parameter]
+   38 |                                                                const std::string& model_path) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/home/rk/Documents/ARISE-V2/src/backend/llama_engine.cpp: In member function ‘virtual arise::Result<std::unique_ptr<arise::backend::IModelHandle> > arise::backend::LlamaEngine::load_model(const std::string&, const std::string&)’:
+/home/rk/Documents/ARISE-V2/src/backend/llama_engine.cpp:38:83: warning: unused parameter ‘model_path’ [-Wunused-parameter]
+   38 |                                                                const std::string& model_path) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+[ 37%] Building CXX object CMakeFiles/arised.dir/src/onnx_engine.cpp.o
+[ 38%] Building CXX object tests/CMakeFiles/arise_backend_test.dir/__/src/onnx_engine.cpp.o
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 38%] Linking CXX shared library arise_plugin_rl.so
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 38%] Linking CXX shared library arise_plugin_timeseries.so
+[ 39%] Linking CXX shared library arise_plugin_cv.so
+[ 40%] Built target arise_plugin_rl
+[ 40%] Linking CXX shared library arise_plugin_nlp.so
+[ 40%] Built target arise_plugin_cv
+[ 40%] Built target arise_plugin_timeseries
+[ 42%] Built target arise_policy_test
+[ 45%] Built target arise_telemetry_test
+[ 45%] Built target arise_sensor_discovery_test
+[ 47%] Built target arise_wal_test
+[ 48%] Built target arise_plugin_manager_test
+[ 51%] Built target arise_non_cv_validation_test
+[ 52%] Building CXX object tests/CMakeFiles/arise_integration_test.dir/__/src/onnx_engine.cpp.o
+[ 53%] Built target arise_synthetic_plugin_fsm_test
+[ 55%] Built target arise_tts_test
+[ 56%] Built target arise_plugin_nlp
+[ 57%] Building CXX object tests/CMakeFiles/arise_timeseries_test.dir/__/src/onnx_engine.cpp.o
+[ 58%] Building CXX object tests/CMakeFiles/arise_rl_test.dir/__/src/onnx_engine.cpp.o
+[ 58%] Built target arise_robotics_test
+[ 59%] Built target arise_sensor_fusion_test
+[ 60%] Linking CXX shared module non_cv_plugin.so
+[ 60%] Linking CXX shared library arise_plugin_anomaly.so
+[ 61%] Built target arise_arbiter_test
+[ 62%] Building CXX object tests/CMakeFiles/arise_runtime_test.dir/__/src/onnx_engine.cpp.o
+[ 62%] Built target non_cv_plugin
+[ 62%] Built target arise_plugin_anomaly
+[ 63%] Built target arise_production_foundation_test
+[ 64%] Built target arise_hardware_discovery_test
+[ 66%] Built target arise_observability_test
+[ 67%] Built target arise_production_packaging_test
+[ 68%] Building CXX object tests/CMakeFiles/arise_stability_test.dir/__/src/backend/llama_engine.cpp.o
+[ 69%] Built target arise_plugin_input_contract_test
+[ 69%] Building CXX object tests/CMakeFiles/arise_nlp_test.dir/__/src/onnx_engine.cpp.o
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+/home/rk/Documents/ARISE-V2/src/backend/llama_engine.cpp: In member function ‘virtual arise::Result<std::unique_ptr<arise::backend::IModelHandle> > arise::backend::LlamaEngine::load_model(const std::string&, const std::string&)’:
+/home/rk/Documents/ARISE-V2/src/backend/llama_engine.cpp:38:83: warning: unused parameter ‘model_path’ [-Wunused-parameter]
+   38 |                                                                const std::string& model_path) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 70%] Linking CXX executable arised
+[ 71%] Linking CXX executable arise_backend_test
+[ 78%] Built target arised
+[ 78%] Building CXX object tests/CMakeFiles/arise_anomaly_test.dir/__/src/onnx_engine.cpp.o
+[ 78%] Building CXX object tests/CMakeFiles/arise_stability_test.dir/__/src/onnx_engine.cpp.o
+[ 79%] Built target arise_backend_test
+[ 79%] Building CXX object tests/CMakeFiles/arise_stability_test.dir/stability_regression_test.cpp.o
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/src/onnx_engine.cpp:1:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 80%] Linking CXX executable arise_runtime_test
+[ 80%] Linking CXX executable arise_integration_test
+[ 81%] Linking CXX executable arise_rl_test
+[ 81%] Linking CXX executable arise_timeseries_test
+[ 83%] Built target arise_runtime_test
+[ 88%] Built target arise_integration_test
+[ 90%] Built target arise_rl_test
+[ 91%] Built target arise_timeseries_test
+[ 91%] Linking CXX executable arise_nlp_test
+In file included from /home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/rk/Documents/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/rk/Documents/ARISE-V2/tests/stability_regression_test.cpp:8:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/rk/Documents/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 93%] Built target arise_nlp_test
+[ 93%] Linking CXX executable arise_anomaly_test
+[ 95%] Built target arise_anomaly_test
+[ 95%] Linking CXX executable arise_stability_test
+[100%] Built target arise_stability_test

@@ -1,0 +1,6 @@
+{
+  "lifecycle_state": "ARMED",
+  "workload_type": "TimeSeriesForecasting",
+  "autostart": false,
+  "active": false
+}
