@@ -151,6 +151,10 @@ PolicyDecision PolicyEngine::evaluate_tick(const wal::TelemetrySnapshot& snap) {
         decision.target_model_id = lightest_model_;
         decision.target_rate = 0.0;
         decision.shutdown_requested = true;
+    } else {
+        // Plugin-defined degraded state (e.g. REDUCE_INFERENCE_FREQUENCY):
+        // keep the model and lower the rate.
+        decision.target_rate = contract_.constraints.min_rate;
     }
 
     return decision;

@@ -28,7 +28,8 @@ if(TARGET GTest::gtest_main)
     arise::foundation arise_project_options GTest::gtest_main
     yaml-cpp::yaml-cpp SQLite::SQLite3 spdlog::spdlog pthread)
   arise_enable_static_analysis(arise_contract_cal_test)
-  gtest_discover_tests(arise_contract_cal_test)
+  # These suites share files in the working directory; do not run them in parallel.
+  gtest_discover_tests(arise_contract_cal_test PROPERTIES RESOURCE_LOCK shared_test_files)
 
   add_executable(arise_config_resolution_test
     config_resolution_test.cpp
@@ -38,7 +39,8 @@ if(TARGET GTest::gtest_main)
     arise::foundation arise_project_options GTest::gtest_main
     yaml-cpp::yaml-cpp spdlog::spdlog pthread)
   arise_enable_static_analysis(arise_config_resolution_test)
-  gtest_discover_tests(arise_config_resolution_test)
+  # These suites share files in the working directory; do not run them in parallel.
+  gtest_discover_tests(arise_config_resolution_test PROPERTIES RESOURCE_LOCK shared_test_files)
 
   add_executable(arise_backend_test
     backend_test.cpp
@@ -146,7 +148,8 @@ if(TARGET GTest::gtest_main)
   target_compile_definitions(arise_plugin_manager_test PRIVATE
     ARISE_CV_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_cv>")
   arise_enable_static_analysis(arise_plugin_manager_test)
-  gtest_discover_tests(arise_plugin_manager_test)
+  # These suites share files in the working directory; do not run them in parallel.
+  gtest_discover_tests(arise_plugin_manager_test PROPERTIES RESOURCE_LOCK shared_test_files)
 
   add_executable(arise_plugin_input_contract_test
     plugin_input_contract_test.cpp
@@ -156,11 +159,15 @@ if(TARGET GTest::gtest_main)
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
   add_dependencies(arise_plugin_input_contract_test
-    arise_plugin_asr arise_plugin_tts arise_plugin_nlp arise_plugin_timeseries
+    arise_plugin_tts arise_plugin_nlp arise_plugin_timeseries
     arise_plugin_anomaly arise_plugin_rl arise_plugin_robotics arise_plugin_sensor_fusion)
   target_compile_definitions(arise_plugin_input_contract_test PRIVATE
     ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     ARISE_PLUGIN_DIR="$<TARGET_FILE_DIR:arise_plugin_timeseries>")
+  if(ARISE_USE_WHISPERCPP)
+    add_dependencies(arise_plugin_input_contract_test arise_plugin_asr)
+    target_compile_definitions(arise_plugin_input_contract_test PRIVATE HAS_WHISPER)
+  endif()
   arise_enable_static_analysis(arise_plugin_input_contract_test)
   gtest_discover_tests(arise_plugin_input_contract_test)
 
@@ -176,7 +183,8 @@ if(TARGET GTest::gtest_main)
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
   arise_enable_static_analysis(arise_non_cv_validation_test)
-  gtest_discover_tests(arise_non_cv_validation_test)
+  # These suites share files in the working directory; do not run them in parallel.
+  gtest_discover_tests(arise_non_cv_validation_test PROPERTIES RESOURCE_LOCK shared_test_files)
 
   add_executable(arise_integration_test
     integration_runtime_loop_test.cpp
@@ -220,6 +228,7 @@ if(TARGET GTest::gtest_main)
   arise_enable_static_analysis(arise_synthetic_plugin_fsm_test)
   gtest_discover_tests(arise_synthetic_plugin_fsm_test)
 
+  if(ARISE_USE_WHISPERCPP)
   add_executable(arise_asr_test
     asr_test.cpp
     ${PROJECT_SOURCE_DIR}/src/plugins/asr/asr_plugin.cpp
@@ -237,6 +246,7 @@ if(TARGET GTest::gtest_main)
   endif()
   arise_enable_static_analysis(arise_asr_test)
   gtest_discover_tests(arise_asr_test)
+  endif()
 
   add_executable(arise_tts_test
     tts_test.cpp
@@ -370,7 +380,6 @@ if(TARGET GTest::gtest_main)
       ${PROJECT_SOURCE_DIR}/src/backend/backend_registry.cpp
       ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
       ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
-      ${PROJECT_SOURCE_DIR}/src/backend/whisper_engine.cpp
       ${PROJECT_SOURCE_DIR}/src/backend/espeak_engine.cpp
       ${PROJECT_SOURCE_DIR}/src/linux_sensor_provider.cpp
       ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
@@ -378,7 +387,6 @@ if(TARGET GTest::gtest_main)
       ${PROJECT_SOURCE_DIR}/src/logger.cpp)
     target_compile_definitions(arise_runtime_test PRIVATE
       HAS_ONNX
-      HAS_WHISPER
       HAS_ESPEAK
       ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     target_include_directories(arise_runtime_test PRIVATE
@@ -386,7 +394,12 @@ if(TARGET GTest::gtest_main)
       ${WHISPERCPP_INCLUDE})
     target_link_libraries(arise_runtime_test PRIVATE
       arise::foundation arise_project_options GTest::gtest_main
-      yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB} whisper)
+      yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB})
+    if(ARISE_USE_WHISPERCPP)
+      target_sources(arise_runtime_test PRIVATE ${PROJECT_SOURCE_DIR}/src/backend/whisper_engine.cpp)
+      target_compile_definitions(arise_runtime_test PRIVATE HAS_WHISPER)
+      target_link_libraries(arise_runtime_test PRIVATE whisper)
+    endif()
     arise_enable_static_analysis(arise_runtime_test)
     gtest_discover_tests(arise_runtime_test)
 
@@ -431,6 +444,31 @@ if(TARGET GTest::gtest_main)
       ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     arise_enable_static_analysis(arise_production_packaging_test)
     gtest_discover_tests(arise_production_packaging_test)
+  endif()
+  if(ARISE_USE_ONNX)
+    add_executable(arise_stability_test
+      stability_regression_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/action_executor.cpp
+      ${PROJECT_SOURCE_DIR}/src/arbiter/cgroup_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/backend/llama_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/calibration.cpp
+      ${PROJECT_SOURCE_DIR}/src/contract.cpp
+      ${PROJECT_SOURCE_DIR}/src/fsm.cpp
+      ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
+      ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp
+      ${PROJECT_SOURCE_DIR}/src/observability.cpp
+      ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/policy_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
+      ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
+      ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c)
+    target_compile_definitions(arise_stability_test PRIVATE HAS_ONNX ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    target_include_directories(arise_stability_test PRIVATE ${ONNXRUNTIME_INCLUDE})
+    target_link_libraries(arise_stability_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main
+      yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB})
+    gtest_discover_tests(arise_stability_test)
   endif()
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")

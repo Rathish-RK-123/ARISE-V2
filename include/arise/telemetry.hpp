@@ -2,6 +2,7 @@
 
 #include "arise/phase1.hpp"
 #include <chrono>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -20,6 +21,10 @@ struct TelemetrySnapshot {
     bool is_throttled;
     bool is_healthy;
     std::string source_metadata;
+    // Validity of the values above. A missing reading is never a measurement.
+    bool has_temperature{false};
+    bool has_power{false};
+    std::uint64_t sequence{0};  // 0 until the first sample has been taken
 };
 
 class ISensorProvider {

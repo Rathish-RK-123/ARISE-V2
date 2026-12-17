@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "arise/hardware/accelerator_inventory.hpp"
 
 #include <gtest/gtest.h>

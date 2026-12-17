@@ -35,6 +35,8 @@ std::set<std::string> split_words(const std::string& value) {
     return words;
 }
 
+constexpr const char* kSupervisorLeaf = "arise-supervisor";
+
 bool within(const std::filesystem::path& child, const std::filesystem::path& parent) {
     auto child_it = child.begin();
     for (auto parent_it = parent.begin(); parent_it != parent.end(); ++parent_it, ++child_it) {
@@ -163,7 +165,7 @@ CgroupResult<void> CGroupManager::initialize_locked() {
     const auto own = std::filesystem::canonical(canonical_mount / *own_relative, filesystem_error);
     if (filesystem_error) return failure(CgroupErrorCode::CgroupUnavailable, "canonicalize own cgroup: " + filesystem_error.message());
     auto boundary = own;
-    if (boundary.filename() == options_.delegated_subgroup) boundary = boundary.parent_path();
+    if (boundary.filename() == options_.delegated_subgroup || boundary.filename() == kSupervisorLeaf) boundary = boundary.parent_path();
     const auto requested = options_.root_path ? *options_.root_path : boundary;
     const auto root = std::filesystem::canonical(requested, filesystem_error);
     if (filesystem_error) return failure(CgroupErrorCode::CgroupUnavailable, "configured cgroup root is not an existing cgroup v2 directory: " + filesystem_error.message());
@@ -177,6 +179,7 @@ CgroupResult<void> CGroupManager::initialize_locked() {
     ::close(root_fd);
     if (!controllers) return controllers.error();
     if (!enabled) return enabled.error();
+    origin_ = own;
     info_ = {true, true, canonical_mount, root, split_words(controllers.value()), split_words(enabled.value()), {}};
     return {};
 }
@@ -245,6 +248,12 @@ CgroupResult<void> CGroupManager::ensure_controller_locked(const std::string_vie
         return enabled;
     };
 
+    // cgroup v2 forbids processes in a cgroup that delegates controllers to
+    // children. Without systemd's DelegateSubgroup= (systemd < 254) this
+    // process starts in the delegated root, so move it into a leaf first.
+    if (origin_ == info_.delegated_root) {
+        if (const auto moved = leave_delegated_root_locked(); !moved) return moved.error();
+    }
     const auto root_enabled = enable_at(info_.delegated_root, "delegated cgroup root");
     if (!root_enabled) return root_enabled.error();
     info_.enabled_controllers = root_enabled.value();
@@ -252,6 +261,17 @@ CgroupResult<void> CGroupManager::ensure_controller_locked(const std::string_vie
     const auto subtree_enabled = enable_at(workload_root_, "ARISE workload subtree");
     if (!subtree_enabled) return subtree_enabled.error();
     return {};
+}
+
+CgroupResult<void> CGroupManager::leave_delegated_root_locked() {
+    const auto leaf = info_.delegated_root / kSupervisorLeaf;
+    if (::mkdir(leaf.c_str(), 0755) != 0 && errno != EEXIST) return errno_failure("create supervisor cgroup", CgroupErrorCode::IoFailure);
+    const int fd = open_directory(leaf);
+    if (fd < 0) return errno_failure("open supervisor cgroup", CgroupErrorCode::IoFailure);
+    const auto moved = write_at(fd, "cgroup.procs", std::to_string(::getpid()), CgroupErrorCode::ProcessAttachFailed);
+    ::close(fd);
+    if (moved) origin_ = leaf;
+    return moved;
 }
 
 CgroupResult<void> CGroupManager::create_workload_cgroup(const std::string_view id) {
@@ -358,8 +378,10 @@ CgroupResult<void> CGroupManager::detach_process(const int pid) {
     if (pid <= 0) return failure(CgroupErrorCode::ProcessAttachFailed, "cgroup.procs requires a positive PID");
     std::lock_guard lock(mutex_);
     if (const auto usable = require_usable_locked(); !usable) return usable.error();
-    const int fd = open_directory(info_.delegated_root);
-    if (fd < 0) return errno_failure("open delegated cgroup root", CgroupErrorCode::CgroupUnavailable);
+    // Return the process to the leaf it came from. The delegated root has
+    // controllers enabled and therefore rejects processes with EBUSY.
+    const int fd = open_directory(origin_);
+    if (fd < 0) return errno_failure("open origin cgroup", CgroupErrorCode::CgroupUnavailable);
     const auto result = write_at(fd, "cgroup.procs", std::to_string(pid), CgroupErrorCode::ProcessAttachFailed);
     ::close(fd);
     return result;

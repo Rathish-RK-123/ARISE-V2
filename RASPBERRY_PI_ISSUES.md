@@ -1,0 +1,56 @@
+# Remaining bugs, blockers and risks
+
+As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
+
+## Blockers for Pi deployment
+
+| Issue | Detail |
+|---|---|
+| Nothing has run on ARM | No ARM build, test or measurement exists from this work |
+| OS requirement | CMake 3.28+: Raspberry Pi OS Bookworm is too old. Build unverified on Trixie |
+| Memory cgroup may be off | Reported disabled by default on Pi kernels (community sources). Activation requires it when enforcement is on. Verify on Pi |
+| `cpu` controller in user units | The lifecycle script needs `cpu` and `memory` delegated to your user. Verify on Pi |
+| Network needed to build | Dependencies are downloaded during configure |
+
+## Likely to bite on a Pi
+
+| Severity | Issue |
+|---|---|
+| High | **The whole daemon is capped to one core** in NOMINAL state (`ResourceArbiter`, quota 100000/100000) while ONNX Runtime uses 4 threads. In a rerun on x86 the kernel throttled it in 276 of 277 periods; usage still read 115% |
+| High | Default RC thermal parameters are not calibrated for any board. The prediction health check can then add 5 °C to the reading and throttle early |
+| Medium | Plugin thresholds are hardcoded; contract `thermal_thresholds` are ignored |
+| Medium | `SafetyLayer` returns 0 °C when no sensor exists at all. The new monitor rate-limits and records it, but does not stop the workload |
+| Medium | A single failed temperature read trips `SafetyLayer` (exit 100, no restart) |
+| Medium | `vcgencmd` throttle reading for the `arise` service user is unverified |
+| Medium | `SafetyLayer` still calls `std::exit` from its own thread on a thermal trip |
+
+## Limits of today's fixes
+
+- **Diagnosis covers one fault family**: CPU temperature missing, out of range or jumping. A stuck or slowly drifting sensor is not detected. Power, I²C, memory and backend faults are not diagnosed.
+- **Diagnostic records** are appended to `/var/lib/arise/diagnostics.jsonl` without rotation.
+- **Degradation** changes the loop rate and notifies the plugin. It has been observed in a unit test with a fake plugin, not by heating real hardware.
+- **Model-switch notification** (`model_switch`) is corrected but has no dedicated test; the time-series workload has one model.
+- **Cancellation** during calibration waits for the current inference, up to the 30 s timeout if a backend hangs.
+- **RSS grows across activation cycles** (41 → 93 MB, then level over 25 cycles). The cause is not identified; allocator retention is a guess. Run many cycles on the Pi.
+- **ONNX Runtime keeps background threads** after release (2 ARMED before first activation, 3–6 after).
+- Only the time-series workload was run through the daemon.
+- A daemon restarted by systemd comes back **ARMED**; with `autostart: false` it does not resume work by itself.
+- **No watchdog**: a hung daemon is not restarted.
+
+## Still open from the audit (not in today's list)
+
+- Plugin signature check is a stub; plugin search falls back to `./build` and `.`.
+- Camera plugin discards inference outputs.
+- Robotics has no backend; LLM backend is simulated; no GPU support.
+- Native Debian package is labelled `amd64` even when built on ARM (`CMakeLists.txt`, CPack section). Do not use `cpack` output from the Pi without checking.
+- Packages install test fixtures as data, and plugins read them by default.
+- INA219 code writes to whatever answers at I²C address `0x40`.
+- The logger truncates its log file at start, and in a source tree overwrites the tracked `arise.log`.
+- Jetson Nano: the sensor fix is tested on a fake sysfs tree only; the glibc and toolchain blockers are unchanged.
+
+## Test suite
+
+- 8 failures with Whisper on, outside the sandbox-only cgroup ones, need files that are not in the repository (models, `tiny_add.onnx`, packages).
+- Suites that share working-directory files are now serialised with a CTest `RESOURCE_LOCK`. The underlying shared paths remain.
+
+`ARISE_ARM_FIRST_AUDIT.md` describes the code **before** these changes.

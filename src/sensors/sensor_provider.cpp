@@ -57,13 +57,16 @@ void SysfsThermalZoneProvider::discover() {
         if (path.find("thermal_zone") != std::string::npos) {
             std::string type = read_string_file(path + "/type");
             double val = read_double_file(path + "/temp");
+            // Not temperatures: Jetson's PMIC-Die reports a fixed 100 C, and
+            // thermal-fan-est is a fan-control estimate.
+            if (type == "PMIC-Die" || type == "thermal-fan-est") continue;
             if (val > -900.0) {
                 candidates.push_back({path + "/temp", type, val});
             }
         }
     }
 
-    std::vector<std::string> known_names = {"cpu-thermal", "x86_pkg_temp", "soc_thermal", "coretemp", "k10temp", "bcm2835_thermal", "k10temp-Tctl"};
+    std::vector<std::string> known_names = {"cpu-thermal", "cpu-therm", "CPU-therm", "GPU-therm", "x86_pkg_temp", "soc_thermal", "coretemp", "k10temp", "bcm2835_thermal", "k10temp-Tctl"};
     if (!candidates.empty()) {
         Candidate best = candidates[0];
         bool found_known = false;

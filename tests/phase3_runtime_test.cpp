@@ -658,6 +658,9 @@ TEST_F(RuntimePhase3Test, OrchestratesRealOnnxPatchTSTWorkloadEndToEnd) {
 }
 
 TEST_F(RuntimePhase3Test, OrchestratesRealWhisperASRWorkloadEndToEndAndAdaptsModel) {
+#ifndef HAS_WHISPER
+    GTEST_SKIP() << "built with ARISE_USE_WHISPERCPP=OFF";
+#endif
     const auto asr_base = source_path("models/ggml-base.bin");
     const auto asr_tiny = source_path("models/ggml-tiny.bin");
     ASSERT_TRUE(fs::is_regular_file(asr_base));

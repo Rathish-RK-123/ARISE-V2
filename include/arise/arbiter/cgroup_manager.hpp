@@ -108,6 +108,8 @@ public:
 private:
     [[nodiscard]] CgroupResult<void> initialize_locked();
     [[nodiscard]] CgroupResult<void> ensure_workload_subtree_locked();
+    [[nodiscard]] CgroupResult<void> leave_delegated_root_locked();
+    std::filesystem::path origin_;
     [[nodiscard]] CgroupResult<void> ensure_controller_locked(std::string_view controller);
     [[nodiscard]] CgroupResult<void> validate_workload_id(std::string_view workload_id) const;
     [[nodiscard]] CgroupResult<void> require_usable_locked() const;

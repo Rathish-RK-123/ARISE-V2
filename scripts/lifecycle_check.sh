@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# End-to-end lifecycle check of a built arised, run as an ordinary user in
+# transient systemd user units. No root, no installation, no system changes.
+#
+# usage: scripts/lifecycle_check.sh [BUILD_DIR] [OUT_DIR]
+#   CYCLES=5 SOAK=60           number of activate cycles, soak seconds
+#   NO_SUBGROUP=1              emulate systemd < 254 (no DelegateSubgroup=)
+set -u
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+BUILD=$(cd "${1:-$REPO/build}" && pwd) || exit 2
+mkdir -p "${2:-$REPO/validation_logs/lifecycle}"
+OUT=$(cd "${2:-$REPO/validation_logs/lifecycle}" && pwd)
+CYCLES=${CYCLES:-5}
+SOAK=${SOAK:-60}
+FAILED=0
+PID=""
+UNIT="arise-check-$$"
+
+pass() { echo "PASS  $*"; }
+fail() { echo "FAIL  $*"; FAILED=$((FAILED + 1)); }
+info() { echo "INFO  $*"; }
+
+cleanup() {
+    [ -n "$PID" ] && kill -KILL "$PID" 2>/dev/null
+    systemctl --user stop "$UNIT.service" 2>/dev/null
+}
+trap cleanup EXIT
+
+[ -x "$BUILD/arised" ] || { echo "no arised in $BUILD"; exit 2; }
+
+SAMPLE=$REPO/tests/fixtures/timeseries_jena_climate_512x7.csv
+# thermal_test_duration_s only matters to older builds, which ran a 300 s step test.
+sed -e "s#/var/lib/arise/models/#$REPO/models/#" -e "s/n_measure: 30/n_measure: 30\n    thermal_test_duration_s: 1/" "$REPO/configs/arise.yaml" > "$OUT/contract.yaml"
+sed "s/n_measure: 30/n_measure: 1000000/" "$OUT/contract.yaml" > "$OUT/contract-slow.yaml"
+
+cat > "$OUT/launch.sh" <<'EOF'
+#!/bin/sh
+# Mimics DelegateSubgroup=main inside a delegated scope.
+if [ -z "${NO_SUBGROUP:-}" ]; then
+    cg=/sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)
+    mkdir "$cg/main" && echo $$ > "$cg/main/cgroup.procs" || exit 99
+fi
+exec "$@"
+EOF
+chmod +x "$OUT/launch.sh"
+
+export ARISE_PLUGIN_DIR=$BUILD ARISE_RESOURCE_ENFORCEMENT=required NO_SUBGROUP="${NO_SUBGROUP:-}"
+
+start_daemon() { # name contract observation-file
+    RUN=$OUT/run-$1
+    LOG=$OUT/$1.log
+    rm -rf "$RUN"; mkdir -p "$RUN"
+    ARISE_RUN_DIR=$RUN ARISE_OBSERVATION_DATA_PATH=$3 ARISE_DIAGNOSTICS_PATH=$RUN/diagnostics.jsonl \
+        systemd-run --user --scope -q -p Delegate=yes "$OUT/launch.sh" "$BUILD/arised" "$2" > "$LOG" 2>&1 &
+    PID=$!
+    wait_for 'Workload ARMED' 1 20
+}
+
+alive() { [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null && [ "$(awk '/^State:/{print $2}' "/proc/$PID/status" 2>/dev/null)" != Z ]; }
+count() { grep -c "$1" "$LOG" 2>/dev/null; }
+wait_for() { # pattern occurrences seconds
+    for _ in $(seq $(($3 * 10))); do
+        [ "$(count "$1")" -ge "$2" ] && return 0
+        alive || return 1
+        sleep 0.1
+    done
+    return 1
+}
+rss() { awk '/^VmRSS:/{print $2}' "/proc/$PID/status"; }
+threads() { awk '/^Threads:/{print $2}' "/proc/$PID/status"; }
+fds() { ls "/proc/$PID/fd" | wc -l; }
+cpu_ticks() { awk '{print $14 + $15}' "/proc/$PID/stat"; }
+cpu_percent() { # seconds
+    local a b
+    a=$(cpu_ticks); sleep "$1"; b=$(cpu_ticks)
+    awk -v d=$((b - a)) -v s="$1" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.1f", 100 * d / hz / s }'
+}
+exit_within() { # seconds -> sets STATUS; returns 1 if the daemon had to be killed
+    for _ in $(seq $(($1 * 10))); do
+        alive || { wait "$PID"; STATUS=$?; PID=""; return 0; }
+        sleep 0.1
+    done
+    kill -KILL "$PID"; wait "$PID"; STATUS=$?; PID=""
+    return 1
+}
+
+model="no device-tree model"; [ -r /proc/device-tree/model ] && model=$(tr -d '\0' < /proc/device-tree/model)
+info "host: $(uname -srm); $model"
+info "systemd $(systemctl --version | awk 'NR==1{print $2}'); NO_SUBGROUP=${NO_SUBGROUP:-0}"
+
+# 1. ARMED holds no device or model
+if start_daemon cycles "$OUT/contract.yaml" "$SAMPLE"; then pass "daemon reaches ARMED"; else fail "daemon did not reach ARMED (see $LOG)"; exit 1; fi
+sleep 1
+held=$(ls -l "/proc/$PID/fd" | grep -cE '/dev/(video|i2c|gpio)|\.onnx')
+maps=$(grep -c '\.onnx' "/proc/$PID/maps")
+[ "$held" = 0 ] && [ "$maps" = 0 ] && pass "ARMED holds no device node or model file" || fail "ARMED holds $held fds and $maps model mappings"
+ARMED_THREADS=$(threads)
+info "ARMED rss=$(rss)kB threads=$ARMED_THREADS fds=$(fds) cpu=$(cpu_percent 5)%"
+
+# 2. repeated ACTIVE -> ARMED -> ACTIVE
+for i in $(seq "$CYCLES"); do
+    n=$(count 'Inference #')
+    kill -USR1 "$PID"
+    if ! wait_for 'Inference #' $((n + 5)) 30; then fail "cycle $i: no inference after activation"; break; fi
+    active="rss=$(rss)kB threads=$(threads)"
+    a=$(count 'resources have been released')
+    kill -USR2 "$PID"
+    if ! wait_for 'resources have been released' $((a + 1)) 15; then fail "cycle $i: release did not complete"; break; fi
+    sleep 0.5
+    info "cycle $i: ACTIVE $active | ARMED rss=$(rss)kB threads=$(threads) fds=$(fds)"
+done
+alive && pass "$CYCLES activate/release cycles, daemon still running" || fail "daemon exited during cycles"
+bad=$(grep -cE 'Resource-control .*failed|Device or resource busy' "$LOG")
+[ "$bad" = 0 ] && pass "no cgroup errors" || fail "$bad cgroup error lines"
+if alive; then
+    # ONNX Runtime keeps a few background threads that come and go. A leaked
+    # ARISE thread would add at least one per cycle, so 5+ cycles exceed this.
+    [ "$(threads)" -le $((ARMED_THREADS + 4)) ] && pass "ACTIVE threads are released" || fail "threads: $ARMED_THREADS before, $(threads) after"
+fi
+
+# 3. memory and CPU while ACTIVE
+if alive; then
+    n=$(count 'Inference #'); kill -USR1 "$PID"; wait_for 'Inference #' $((n + 25)) 60
+    r0=$(rss); n0=$(count 'Inference #')
+    cpu=$(cpu_percent "$SOAK")
+    r1=$(rss); n1=$(count 'Inference #')
+    info "ACTIVE soak ${SOAK}s: inferences=$((n1 - n0)) rss_start=${r0}kB rss_end=${r1}kB growth=$((r1 - r0))kB cpu=${cpu}%"
+    info "readings: $(grep -E '"(temp_c|power_w|throttled)"' "$RUN/status.json" | tr -d ' \n')"
+    [ $((r1 - r0)) -lt 4096 ] && pass "memory growth below 4 MB during soak" || fail "memory grew $((r1 - r0)) kB"
+    kill -TERM "$PID"
+    if exit_within 10 && [ "$STATUS" = 0 ]; then pass "SIGTERM while ACTIVE: exit 0"; else fail "SIGTERM while ACTIVE: status $STATUS"; fi
+fi
+
+# 4. SIGTERM during calibration
+start_daemon calibration "$OUT/contract-slow.yaml" "$SAMPLE"
+kill -USR1 "$PID"; wait_for 'Starting calibration' 1 20; sleep 2
+kill -TERM "$PID"
+if exit_within 10 && [ "$STATUS" = 0 ]; then pass "SIGTERM during calibration: exit 0"; else fail "SIGTERM during calibration: status $STATUS"; fi
+
+# 5. fatal error gives a non-zero exit status
+cp "$SAMPLE" "$OUT/observations.csv"
+start_daemon fatal "$OUT/contract.yaml" "$OUT/observations.csv"
+kill -USR1 "$PID"; wait_for 'Inference #' 5 30
+: > "$OUT/observations.csv"
+if exit_within 10 && [ "$STATUS" != 0 ]; then pass "fatal error: exit status $STATUS"; else fail "fatal error: exit status $STATUS"; fi
+grep -q 'Resource deadlock' "$LOG" && fail "executor self-join deadlock" || pass "no self-join deadlock"
+
+# 6. systemd restarts the daemon after that failure
+cp "$SAMPLE" "$OUT/observations.csv"
+SUB=(); [ -z "$NO_SUBGROUP" ] && SUB=(-p DelegateSubgroup=main)
+mkdir -p "$OUT/run-restart"
+if systemd-run --user -q --unit="$UNIT" -p Delegate=yes "${SUB[@]}" -p Restart=on-failure -p RestartSec=1 \
+    -p RestartPreventExitStatus=100 \
+    --setenv=ARISE_PLUGIN_DIR="$BUILD" --setenv=ARISE_RUN_DIR="$OUT/run-restart" \
+    --setenv=ARISE_RESOURCE_ENFORCEMENT=required --setenv=ARISE_OBSERVATION_DATA_PATH="$OUT/observations.csv" \
+    --setenv=ARISE_DIAGNOSTICS_PATH="$OUT/run-restart/diagnostics.jsonl" \
+    "$BUILD/arised" "$OUT/contract.yaml"; then
+    sleep 2; systemctl --user kill --kill-whom=main -s USR1 "$UNIT"; sleep 5
+    : > "$OUT/observations.csv"; sleep 1; cp "$SAMPLE" "$OUT/observations.csv"; sleep 4
+    restarts=$(systemctl --user show -p NRestarts --value "$UNIT")
+    state=$(systemctl --user is-active "$UNIT")
+    [ "$restarts" -ge 1 ] && [ "$state" = active ] && pass "systemd restarted the daemon ($restarts restart, $state)" ||
+        fail "restart: NRestarts=$restarts state=$state"
+    systemctl --user stop "$UNIT"
+else
+    fail "could not start the transient service"
+fi
+
+echo
+[ "$FAILED" = 0 ] && echo "RESULT: all checks passed" || echo "RESULT: $FAILED check(s) failed"
+exit $((FAILED > 0))

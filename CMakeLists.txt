@@ -147,6 +147,7 @@ target_include_directories(arise_plugin_cv PRIVATE include)
 target_compile_features(arise_plugin_cv PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_cv PROPERTIES PREFIX "")
 
+if(ARISE_USE_WHISPERCPP)
 add_library(arise_plugin_asr SHARED src/plugins/asr/asr_plugin.cpp src/backend/whisper_engine.cpp)
 target_include_directories(arise_plugin_asr PRIVATE 
   include 
@@ -158,7 +159,7 @@ if(TARGET whisper)
   # carries its actual ggml dependency, which may be shared with llama.cpp.
   target_link_libraries(arise_plugin_asr PRIVATE whisper)
 endif()
-
+endif()
 
 add_library(arise_plugin_tts SHARED src/plugins/tts/tts_plugin.cpp src/backend/espeak_engine.cpp)
 target_include_directories(arise_plugin_tts PRIVATE include)
@@ -303,7 +304,6 @@ install(TARGETS arise_foundation arised arise-status arise-arbiterd
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(TARGETS
   arise_plugin_cv
-  arise_plugin_asr
   arise_plugin_tts
   arise_plugin_nlp
   arise_plugin_timeseries
@@ -312,6 +312,9 @@ install(TARGETS
   arise_plugin_robotics
   arise_plugin_sensor_fusion
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/plugins)
+if(ARISE_USE_WHISPERCPP)
+  install(TARGETS arise_plugin_asr LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/plugins)
+endif()
 if(NOT CMAKE_CROSSCOMPILING)
   install(RUNTIME_DEPENDENCY_SET arise_runtime_dependencies
     PRE_EXCLUDE_REGEXES "^linux-vdso\\.so" "^ld-linux.*"
@@ -323,7 +326,7 @@ if(TARGET spdlog)
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 endif()
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(FILES configs/arise.env configs/arise.yaml DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
+install(FILES configs/arise.env configs/arise.yaml configs/arise.cv.yaml DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
 install(DIRECTORY models/ DESTINATION ${CMAKE_INSTALL_LOCALSTATEDIR}/lib/arise/models)
 install(DIRECTORY tests/fixtures/ DESTINATION ${CMAKE_INSTALL_LOCALSTATEDIR}/lib/arise/data)
 configure_file(systemd/arised.service.in arised.service @ONLY)

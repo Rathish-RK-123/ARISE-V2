@@ -1,0 +1,64 @@
+arise_contract:
+  mission: visual_inspection
+  version: '2.0'
+  workload_type: ComputerVision
+  autostart: false
+  constraints:
+    min_rate: 25
+    max_latency_p99_ms: 80
+    min_quality_score: 0.18
+    max_power_w: 8.0
+    max_temp_c: 78
+  priority_order: [latency, accuracy, fps, power]
+  model_degradation_order: [heavy, medium, light]
+  
+  # Bug B Fix: Distinct models for meaningful degradation
+  # heavy: Baseline fp32 model with 640x640 input resolution.
+  # medium: Int8 quantized model with 640x640 input resolution for lower latency/power.
+  # light: Base model executed at 320x320 resolution for max thermal relief.
+  # 
+  # Reproduction commands from ultralytics:
+  # yolo export model=yolov8n.pt format=onnx imgsz=640 opset=12
+  # yolo export model=yolov8n.pt format=onnx imgsz=640 half=True int8=True
+  # yolo export model=yolov8n.pt format=onnx imgsz=320 opset=12
+  
+  models:
+    - id: heavy
+      path: /var/lib/arise/data/heavy.onnx
+      backend: onnx
+      quality_score: 0.282
+      input_shape: [640, 640, 3]
+    - id: medium
+      path: /var/lib/arise/data/medium.onnx
+      backend: onnx
+      quality_score: 0.260
+      input_shape: [480, 480, 3]
+    - id: light
+      path: /var/lib/arise/data/light.onnx
+      backend: onnx
+      quality_score: 0.181
+      input_shape: [320, 320, 3]
+      
+  degradation_steps:
+    - action: switch_model
+    - action: reduce_fps
+    - action: reduce_resolution
+    - action: emergency_alert
+  thermal_thresholds:
+    t_safe: 65
+    t_warn: 70
+    t_action: 74
+    t_crit: 77
+    t_hard: 80
+    t_shutdown: 85
+  calibration:
+    n_warmup: 10
+    n_measure: 100
+    thermal_test_duration_s: 300
+  policy:
+    control_interval_ms: 200
+    prediction_horizon_steps: 25
+  safety:
+    hardware_trip_c: 85
+    register_kernel_trip: true
+  contract_infeasible_policy: warn_and_use_lightest

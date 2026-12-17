@@ -1,5 +1,6 @@
 #include "arise/wal/plugin_manager.hpp"
 #include <atomic>
+#include <deque>
 #include <dlfcn.h>
 #include <filesystem>
 #include <iostream>
@@ -140,6 +141,11 @@ public:
         item->result.status = arise::backend::InferenceStatus::Pending;
 
         all_requests_[id] = item;
+        request_history_.push_back(id);
+        while (request_history_.size() > kRetainedRequests) {
+            all_requests_.erase(request_history_.front());
+            request_history_.pop_front();
+        }
 
         if (!item->request.model_handle) {
             item->status = arise::backend::InferenceStatus::Failed;
@@ -179,6 +185,7 @@ public:
         // count, then copy every plugin-owned buffer into RAII Tensor storage.
         std::vector<arise::backend::Tensor> outputs(output_count);
         auto infer_res = infer(item->request.model_handle, item->request.inputs, outputs);
+        item->request.inputs.clear();
         if (!infer_res) {
             item->status = arise::backend::InferenceStatus::Failed;
             item->result.status = arise::backend::InferenceStatus::Failed;
@@ -231,6 +238,9 @@ private:
     std::atomic<uint64_t> next_request_id_{1};
     mutable std::mutex mutex_;
     std::unordered_map<uint64_t, std::shared_ptr<RequestItem>> all_requests_;
+    // submit() is synchronous, so every older entry is already finished.
+    static constexpr std::size_t kRetainedRequests = 16;
+    std::deque<uint64_t> request_history_;
 };
 
 // PluginWrapper Implementation
@@ -379,10 +389,7 @@ StateGraph PluginWrapper::state_graph() const {
     return result;
 }
 
-void PluginWrapper::register_actions(ActionRegistry& registry) {
-    if (!fn_execute_action) return;
-
-    auto handler = [this](const std::string& name, const std::any& arg) {
+void PluginWrapper::execute_action(const std::string& name, const std::any& arg) {
         if (!fn_execute_action) return;
         CActionPayload payload;
         
@@ -436,7 +443,11 @@ void PluginWrapper::register_actions(ActionRegistry& registry) {
         } catch (...) {
             if (logger_) logger_->log(LogLevel::error, "PluginWrapper", "Plugin crashed during execute_action: " + name);
         }
-    };
+}
+
+void PluginWrapper::register_actions(ActionRegistry& registry) {
+    if (!fn_execute_action) return;
+    const auto handler = [this](const std::string& name, const std::any& arg) { execute_action(name, arg); };
 
     registry.register_action("model_switch", [handler](const std::any& arg) { handler("model_switch", arg); });
     registry.register_action("rate_change", [handler](const std::any& arg) { handler("rate_change", arg); });
