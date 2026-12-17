@@ -12,7 +12,9 @@ ARISE is the Adaptive Runtime for Inference Service Continuity at the Edge: a C+
 4. The runtime applies it: it lowers the inference rate and notifies the plugin. Contracts with several models can also switch model (not validated end to end).
 5. When the temperature falls below the recovery point, the normal rate returns.
 
-Fault diagnosis currently covers one family: an unusable CPU temperature sensor.
+## Fault diagnosis and recovery
+
+ARISE detects inference, input, plugin, activation, resource and sensor faults, records them with evidence and a probable cause, and tries bounded recovery: slow down, reload the backend, restart the plugin. A recovery counts only after successful inferences verify it. If it fails, the workload is released and left ARMED and `DEGRADED`; the daemon keeps running. See [diagnosis](docs/PHASE5_FAULT_DIAGNOSIS.md), [recovery](docs/PHASE5_AUTONOMOUS_RECOVERY.md) and [testing](docs/PHASE5_TESTING.md).
 
 **Validation status:** tested on x86_64 Linux. **Not yet validated on a Raspberry Pi**; see [docs/RASPBERRY_PI4_VERIFICATION.md](docs/RASPBERRY_PI4_VERIFICATION.md).
 

@@ -26,7 +26,7 @@ As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
 
 ## Limits of today's fixes
 
-- **Diagnosis covers one fault family**: CPU temperature missing, out of range or jumping. A stuck or slowly drifting sensor is not detected. Power, I²C, memory and backend faults are not diagnosed.
+- **Sensor diagnosis is partial**: CPU temperature missing, out of range or jumping. A stuck or slowly drifting sensor is not detected, and power and I²C faults are not diagnosed.
 - **Diagnostic records** are appended to `/var/lib/arise/diagnostics.jsonl` without rotation.
 - **Degradation** changes the loop rate and notifies the plugin. It has been observed in a unit test with a fake plugin, not by heating real hardware.
 - **Model-switch notification** (`model_switch`) is corrected but has no dedicated test; the time-series workload has one model.
@@ -37,7 +37,6 @@ As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
 - A daemon restarted by systemd comes back **ARMED**; with `autostart: false` it does not resume work by itself.
 - **No watchdog**: a hung daemon is not restarted.
 - **CPU use at 5 Hz varies between runs on x86** (about 70% to 130% of a core) while inference latency stays the same. Cause unknown.
-- **`health_state` stays `STARTING`** in `status.json` while the workload runs, so `arise-status` cannot be used as a health check.
 
 ## Still open from the audit (not in today's list)
 
@@ -56,3 +55,14 @@ As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
 - Suites that share working-directory files are now serialised with a CTest `RESOURCE_LOCK`. The underlying shared paths remain.
 
 `ARISE_ARM_FIRST_AUDIT.md` describes the code **before** these changes.
+
+## Phase 5 (fault recovery): open items
+
+- Nothing in Phase 5 has run on ARM.
+- A hung synchronous backend is only reported; shutdown waits for it.
+- A crashing plugin or backend still kills the daemon.
+- A degraded workload does not make systemd restart the daemon; monitoring must check `health_state`.
+- Cgroup memory-limit events are not monitored; PSI thresholds have not been tried against real pressure.
+- No shipped plugin implements the optional health probe.
+
+Since Phase 5, input and resource errors no longer exit the daemon.

@@ -29,4 +29,4 @@ The start-up banner prints only when standard output is a terminal, so services,
 
 Version, architecture and compiler come from the binary. Runtime state, workload, model, adaptation, health and CPU temperature come from `status.json`, and are shown only while an `arised` process exists. Missing values are omitted. "Reported" is the age of that file.
 
-Limits: the process check does not confirm that the running daemon wrote that particular file, and `health_state` currently stays `STARTING` (a daemon issue). Diagnostic records are not shown; read `diagnostics.jsonl`.
+Limits: the process check does not confirm that the running daemon wrote that particular file. Diagnostic records are not shown; read `diagnostics.jsonl`.
