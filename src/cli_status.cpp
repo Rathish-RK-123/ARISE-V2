@@ -1,8 +1,12 @@
+#include "arise/branding/banner.hpp"
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <string_view>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -41,6 +45,58 @@ std::vector<std::pair<std::string, std::string>> parse_flat_json(const std::stri
     return fields;
 }
 
+bool daemon_running() {
+    std::error_code ec;
+    for (std::filesystem::directory_iterator it("/proc", ec), end; !ec && it != end; it.increment(ec)) {
+        std::ifstream comm(it->path() / "comm");
+        std::string name;
+        if (std::getline(comm, name) && name == "arised") return true;
+    }
+    return false;
+}
+
+std::string field(const std::vector<std::pair<std::string, std::string>>& fields, const std::string& key) {
+    for (const auto& [name, value] : fields) {
+        if (name == key) return value == "null" ? "" : value;
+    }
+    return "";
+}
+
+// Branding plus what the daemon last reported. A status file outlives its
+// daemon, so nothing from it is shown unless an arised process exists.
+int show_banner(const std::string& run_dir) {
+    auto rows = arise::branding::build_info();
+    const std::string status_path = run_dir + "/status.json";
+    std::ifstream file(status_path);
+    if (!daemon_running()) {
+        rows.emplace_back("Runtime", "not running");
+    } else if (!file) {
+        rows.emplace_back("Runtime", "running, no status at " + status_path);
+    } else {
+        const auto fields = parse_flat_json(std::string((std::istreambuf_iterator<char>(file)), {}));
+        auto state = field(fields, "lifecycle_state");
+        if (state.empty() && !field(fields, "total_inferences").empty()) state = "ACTIVE";
+        const auto add = [&rows](const char* label, const std::string& value) {
+            if (!value.empty()) rows.emplace_back(label, value);
+        };
+        add("Runtime", state);
+        add("Workload", field(fields, "workload_type"));
+        add("Model", field(fields, "active_model_id"));
+        add("Adaptation", field(fields, "state"));
+        add("Health", field(fields, "health_state"));
+        if (const auto temp = field(fields, "temp_c"); !temp.empty()) add("CPU temp", temp + " C");
+        std::error_code ec;
+        const auto written = std::filesystem::last_write_time(status_path, ec);
+        if (!ec) {
+            const auto age = std::chrono::duration_cast<std::chrono::seconds>(
+                std::filesystem::file_time_type::clock::now() - written).count();
+            add("Reported", std::to_string(age) + " s ago");
+        }
+    }
+    std::cout << arise::branding::render(arise::branding::terminal_options(STDOUT_FILENO), rows);
+    return 0;
+}
+
 } // namespace
 
 #ifndef ARISE_DEFAULT_RUN_DIR
@@ -53,6 +109,11 @@ int main(int argc, char** argv) {
         run_dir = env;
     } else if (!std::filesystem::exists(run_dir + "/status.json") && std::filesystem::exists("/tmp/arise/status.json")) {
         run_dir = "/tmp/arise";
+    }
+    if (argc > 1) {
+        if (std::string_view(argv[1]) == "--banner") return show_banner(run_dir);
+        std::cerr << "usage: arise-status [--banner]\n";
+        return 2;
     }
     const std::string status_path = run_dir + "/status.json";
     if (!std::filesystem::exists(status_path)) {

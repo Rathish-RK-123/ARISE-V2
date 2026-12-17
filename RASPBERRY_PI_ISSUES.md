@@ -36,6 +36,8 @@ As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
 - Only the time-series workload was run through the daemon.
 - A daemon restarted by systemd comes back **ARMED**; with `autostart: false` it does not resume work by itself.
 - **No watchdog**: a hung daemon is not restarted.
+- **CPU use at 5 Hz varies between runs on x86** (about 70% to 130% of a core) while inference latency stays the same. Cause unknown.
+- **`health_state` stays `STARTING`** in `status.json` while the workload runs, so `arise-status` cannot be used as a health check.
 
 ## Still open from the audit (not in today's list)
 

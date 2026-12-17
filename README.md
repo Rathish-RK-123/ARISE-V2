@@ -1,10 +1,28 @@
 # ARISE
 
-ARISE is the Adaptive Runtime for Inference Service Continuity at the Edge. This repository currently provides the production-oriented C++20 project foundation; runtime and inference behavior are intentionally outside this initial scope.
+ARISE is the Adaptive Runtime for Inference Service Continuity at the Edge: a C++20 daemon that runs an AI inference workload and lowers its intensity when the board is at risk.
+
+![Animated ARISE control flow: workload, telemetry, risk assessment, policy, runtime action, recovery](docs/assets/arise-workflow.gif)
+
+## How it works
+
+1. A workload plugin and its model are validated at start-up. The daemon waits **ARMED**, holding no model or device, until it is explicitly activated (`SIGUSR1`). `SIGUSR2` releases the workload again.
+2. While **ACTIVE**, telemetry samples the CPU temperature and checks that the sensor reading is plausible.
+3. The plugin's state graph and `PolicyEngine` decide whether the thermal state calls for an adaptation.
+4. The runtime applies it: it lowers the inference rate and notifies the plugin. Contracts with several models can also switch model (not validated end to end).
+5. When the temperature falls below the recovery point, the normal rate returns.
+
+Fault diagnosis currently covers one family: an unusable CPU temperature sensor.
+
+**Validation status:** tested on x86_64 Linux. **Not yet validated on a Raspberry Pi**; see [docs/RASPBERRY_PI4_VERIFICATION.md](docs/RASPBERRY_PI4_VERIFICATION.md).
+
+## Terminal
+
+Run `arised` in a terminal, or `arise-status --banner`, to see the ARISE banner. Set `ARISE_BANNER=0` to turn off the start-up banner and `NO_COLOR=1` for plain text. See [docs/ARISE_TERMINAL_BRANDING.md](docs/ARISE_TERMINAL_BRANDING.md).
 
 ## Prerequisites
 
-Ubuntu 24.04 with CMake 3.28+, a C++20 compiler, and optionally `libgtest-dev`, `clang-format`, `clang-tidy`, and Doxygen. The foundation supports Raspberry Pi 4 through standard Linux ARM64 or ARMv7 toolchains.
+Ubuntu 24.04 with CMake 3.28+, a C++20 compiler, and optionally `libgtest-dev`, `clang-format`, `clang-tidy`, and Doxygen. Raspberry Pi 4 (Linux ARM64) is the target platform; it has not yet been validated.
 
 ## Build
 

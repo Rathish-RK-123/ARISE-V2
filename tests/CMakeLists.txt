@@ -463,13 +463,18 @@ if(TARGET GTest::gtest_main)
       ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
       ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
       ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c)
-    target_compile_definitions(arise_stability_test PRIVATE HAS_ONNX ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+    add_dependencies(arise_stability_test arise_plugin_timeseries)
+    target_compile_definitions(arise_stability_test PRIVATE HAS_ONNX ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+      ARISE_TIMESERIES_PLUGIN="$<TARGET_FILE:arise_plugin_timeseries>")
     target_include_directories(arise_stability_test PRIVATE ${ONNXRUNTIME_INCLUDE})
     target_link_libraries(arise_stability_test PRIVATE
       arise::foundation arise_project_options GTest::gtest_main
       yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB})
     gtest_discover_tests(arise_stability_test)
   endif()
+  add_executable(arise_banner_test banner_test.cpp)
+  target_link_libraries(arise_banner_test PRIVATE arise_branding arise_project_options GTest::gtest_main)
+  gtest_discover_tests(arise_banner_test)
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")
 endif()

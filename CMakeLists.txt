@@ -244,8 +244,15 @@ target_link_libraries(arise-fsm-cascade-demo PRIVATE
   arise::foundation arise_project_options
   yaml-cpp::yaml-cpp spdlog::spdlog pthread)
 
+# Terminal branding is presentation only and links no runtime code.
+add_library(arise_branding STATIC src/branding/banner.cpp)
+target_include_directories(arise_branding PUBLIC include)
+target_compile_features(arise_branding PUBLIC cxx_std_20)
+target_compile_definitions(arise_branding PRIVATE ARISE_VERSION_STRING="${PROJECT_VERSION}")
+target_link_libraries(arised PRIVATE arise_branding)
+
 add_executable(arise-status src/cli_status.cpp)
-target_link_libraries(arise-status PRIVATE arise::foundation)
+target_link_libraries(arise-status PRIVATE arise::foundation arise_branding)
 
 if(ARISE_USE_OPENCV)
   target_link_libraries(arised PRIVATE ${OpenCV_LIBS})

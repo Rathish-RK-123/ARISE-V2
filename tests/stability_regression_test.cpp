@@ -8,7 +8,9 @@
 #include "arise/backend/onnx_engine.hpp"
 #include "arise/calibration.hpp"
 #include "arise/sensors/sensor_provider.hpp"
+#include "arise/wal/plugin_abi.h"
 
+#include <dlfcn.h>
 #include <gtest/gtest.h>
 
 #include <atomic>
@@ -296,6 +298,49 @@ TEST(StabilityRegression, EngineShutdownNeverHangs) {
         backend::ONNXEngine onnx;
         backend::LlamaEngine llama;
     }
+}
+
+TEST(StabilityRegression, ThermalLimitOverrideCanOnlyMakeThrottlingEarlier) {
+    void* library = ::dlopen(ARISE_TIMESERIES_PLUGIN, RTLD_NOW | RTLD_LOCAL);
+    ASSERT_NE(library, nullptr) << ::dlerror();
+    const auto create = reinterpret_cast<ARISEPluginHandle* (*)()>(::dlsym(library, "arise_plugin_create"));
+    const auto destroy = reinterpret_cast<void (*)(ARISEPluginHandle*)>(::dlsym(library, "arise_plugin_destroy"));
+    using Eval = bool (*)(ARISEPluginHandle*, const char*, const char*, const CTelemetryMetric*, size_t);
+    const auto escalate = reinterpret_cast<Eval>(::dlsym(library, "arise_plugin_eval_escalation"));
+    const auto recover = reinterpret_cast<Eval>(::dlsym(library, "arise_plugin_eval_recovery"));
+    ASSERT_TRUE(create && destroy && escalate && recover);
+    auto* plugin = create();
+    const auto hot = [&](double c) {
+        const CTelemetryMetric metric{"temp_cpu", c};
+        return escalate(plugin, "NOMINAL", "REDUCE_INFERENCE_FREQUENCY", &metric, 1);
+    };
+    const auto cool = [&](double c) {
+        const CTelemetryMetric metric{"temp_cpu", c};
+        return recover(plugin, "REDUCE_INFERENCE_FREQUENCY", "NOMINAL", &metric, 1);
+    };
+    ::unsetenv("ARISE_TS_THROTTLE_C");
+    ::unsetenv("ARISE_TS_RECOVER_C");
+    EXPECT_FALSE(hot(73.9));
+    EXPECT_TRUE(hot(74.0));
+    EXPECT_TRUE(cool(67.9));
+
+    ::setenv("ARISE_TS_THROTTLE_C", "55", 1);
+    EXPECT_TRUE(hot(55.0));
+    EXPECT_FALSE(cool(52.0));  // default recovery point is 3 C below the limit
+    EXPECT_TRUE(cool(51.9));
+    ::setenv("ARISE_TS_RECOVER_C", "50", 1);
+    EXPECT_FALSE(cool(50.0));
+
+    // Raising or garbage values are ignored.
+    for (const char* bad : {"90", "abc", "55x", "nan", "5"}) {
+        ::setenv("ARISE_TS_THROTTLE_C", bad, 1);
+        EXPECT_TRUE(hot(74.0)) << bad;
+        EXPECT_FALSE(hot(73.9)) << bad;
+    }
+    ::unsetenv("ARISE_TS_THROTTLE_C");
+    ::unsetenv("ARISE_TS_RECOVER_C");
+    destroy(plugin);
+    ::dlclose(library);
 }
 
 TEST(StabilityRegression, CgroupReleaseAllowsReactivation) {
