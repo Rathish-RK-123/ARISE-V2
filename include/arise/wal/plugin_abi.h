@@ -108,6 +108,12 @@ int arise_plugin_shutdown(ARISEPluginHandle* plugin);
 int arise_plugin_acquire(ARISEPluginHandle* plugin);
 int arise_plugin_release(ARISEPluginHandle* plugin);
 
+// Optional health probe (resolved dynamically; older plugins lack it):
+// 1 healthy, 0 unhealthy, negative unknown. Must not acquire anything.
+// A plugin whose manifest capabilities contain "no_auto_restart" is monitored
+// but never stopped and restarted by recovery.
+int arise_plugin_health_check(ARISEPluginHandle* plugin);
+
 // Contract: Graph & Metrics
 size_t arise_plugin_get_metrics(ARISEPluginHandle* plugin, CMetricDef** out_metrics);
 void arise_plugin_free_metrics(CMetricDef* metrics);

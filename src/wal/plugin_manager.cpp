@@ -260,6 +260,7 @@ PluginWrapper::PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginM
     fn_shutdown = BIND_SYM(raw_handle, shutdown);
     fn_acquire = reinterpret_cast<decltype(fn_acquire)>(dlsym(raw_handle, "arise_plugin_acquire"));
     fn_release = reinterpret_cast<decltype(fn_release)>(dlsym(raw_handle, "arise_plugin_release"));
+    fn_health_check = reinterpret_cast<decltype(fn_health_check)>(dlsym(raw_handle, "arise_plugin_health_check"));
     fn_get_metrics = BIND_SYM(raw_handle, get_metrics);
     fn_free_metrics = BIND_SYM(raw_handle, free_metrics);
     fn_get_graph = BIND_SYM(raw_handle, get_graph);
@@ -308,6 +309,18 @@ PluginWrapper::~PluginWrapper() {
 
 std::string PluginWrapper::plugin_name() const {
     return manifest_ ? manifest_->plugin_name : "Unknown";
+}
+
+std::optional<bool> PluginWrapper::health_check() {
+    if (!fn_health_check) return std::nullopt;
+    const int result = fn_health_check(instance_);
+    if (result < 0) return std::nullopt;
+    return result > 0;
+}
+
+bool PluginWrapper::supports_restart() const {
+    return !manifest_ || !manifest_->capabilities ||
+           std::string(manifest_->capabilities).find("no_auto_restart") == std::string::npos;
 }
 
 std::vector<MetricDef> PluginWrapper::declared_metrics() const {

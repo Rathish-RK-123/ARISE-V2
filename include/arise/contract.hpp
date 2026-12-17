@@ -69,6 +69,22 @@ struct PolicyConfig {
     int prediction_horizon_steps;
 };
 
+// Automatic fault recovery. All limits are per ACTIVE period.
+struct RecoverySpec {
+    bool enabled{true};
+    int failure_threshold{3};        // consecutive failures before acting
+    int verify_successes{5};         // consecutive successes that prove recovery
+    int verify_timeout_s{60};
+    int max_backend_restarts{2};
+    int max_workload_restarts{1};
+    int max_activation_retries{2};
+    int backoff_initial_ms{1000};    // doubles per restart
+    int backoff_max_ms{30000};
+    int max_episodes{3};             // recoveries within the window before giving up
+    int episode_window_s{600};
+    int inference_timeout_ms{30000};
+};
+
 struct QoSContract {
     std::string mission;
     std::string version;
@@ -86,6 +102,7 @@ struct QoSContract {
     PolicyConfig policy;
     SafetyConfig safety;
     InfeasiblePolicy infeasible_policy;
+    RecoverySpec recovery;
 };
 
 class ContractParser {

@@ -135,6 +135,8 @@ add_executable(arised
   src/wal/plugin_manager.cpp
   src/sensors/sensor_provider.cpp
   src/action_executor.cpp
+  src/diagnostics/fault_manager.cpp
+  src/diagnostics/recovery_manager.cpp
   src/arbiter/cgroup_manager.cpp
   src/linux_sensor_provider.cpp
   src/ina219_provider.cpp

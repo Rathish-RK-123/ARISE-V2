@@ -74,6 +74,28 @@ double PolicyEngine::predict_temperature(const wal::TelemetrySnapshot& snap) con
     }
 }
 
+diagnostics::RecoveryAction PolicyEngine::select_recovery(const diagnostics::RecoveryContext& context,
+                                                         const RecoverySpec& limits) {
+    using diagnostics::FaultCode;
+    using diagnostics::RecoveryAction;
+    if (!diagnostics::traits(context.code).recoverable || context.episodes > limits.max_episodes) {
+        return RecoveryAction::Degrade;
+    }
+    if (context.adaptations == 0) return RecoveryAction::Adapt;
+
+    // Reloading the backend cannot fix a broken input source or plugin.
+    const bool backend_can_help = context.code != FaultCode::InputUnavailable &&
+                                  context.code != FaultCode::PluginExecution;
+    const bool backend = backend_can_help && context.can_restart_backend &&
+                         context.backend_restarts < limits.max_backend_restarts;
+    const bool workload = context.can_restart_workload && context.workload_restarts < limits.max_workload_restarts &&
+                          context.code != FaultCode::AllocationFailure;
+    if (!backend && !workload) return RecoveryAction::Degrade;
+    // Thermal safety outranks recovery: reloading models adds load.
+    if (context.thermal_critical) return RecoveryAction::Defer;
+    return backend ? RecoveryAction::RestartBackend : RecoveryAction::RestartWorkload;
+}
+
 PolicyDecision PolicyEngine::evaluate_tick(const wal::TelemetrySnapshot& snap) {
     double current_temp = snap.count("temp_cpu") ? snap.at("temp_cpu") : 0.0;
     

@@ -2,6 +2,7 @@
 
 #include "arise/contract.hpp"
 #include "arise/calibration.hpp"
+#include "arise/diagnostics/recovery_policy.hpp"
 #include "arise/fsm.hpp"
 #include "arise/wal/workload_plugin.hpp"
 #include <string>
@@ -27,6 +28,11 @@ public:
                  const RCParams& rc_params,
                  std::shared_ptr<MissionFSM> fsm,
                  std::shared_ptr<Logger> logger = nullptr);
+
+    // Chooses the least disruptive recovery still allowed for a fault. Pure,
+    // so it also serves activation failures, before an engine instance exists.
+    [[nodiscard]] static diagnostics::RecoveryAction select_recovery(const diagnostics::RecoveryContext& context,
+                                                                     const RecoverySpec& limits);
 
     // Run the control loop logic
     PolicyDecision evaluate_tick(const wal::TelemetrySnapshot& snap);

@@ -66,7 +66,9 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/policy_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
-    ${PROJECT_SOURCE_DIR}/src/contract.cpp)
+    ${PROJECT_SOURCE_DIR}/src/contract.cpp
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
   target_link_libraries(arise_policy_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread)
@@ -178,7 +180,9 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
     ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
-    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
   target_link_libraries(arise_non_cv_validation_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
@@ -202,7 +206,9 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
     ${PROJECT_SOURCE_DIR}/src/observability.cpp
-    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
   target_link_libraries(arise_integration_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
@@ -462,7 +468,9 @@ if(TARGET GTest::gtest_main)
       ${PROJECT_SOURCE_DIR}/src/policy_engine.cpp
       ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
       ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
-      ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c)
+      ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
     add_dependencies(arise_stability_test arise_plugin_timeseries)
     target_compile_definitions(arise_stability_test PRIVATE HAS_ONNX ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
       ARISE_TIMESERIES_PLUGIN="$<TARGET_FILE:arise_plugin_timeseries>")
@@ -472,6 +480,46 @@ if(TARGET GTest::gtest_main)
       yaml-cpp::yaml-cpp spdlog::spdlog pthread dl ${ONNXRUNTIME_LIB})
     gtest_discover_tests(arise_stability_test)
   endif()
+  if(ARISE_USE_ONNX)
+    add_executable(arise_fault_recovery_test fault_recovery_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/action_executor.cpp
+      ${PROJECT_SOURCE_DIR}/src/arbiter/cgroup_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/backend/llama_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/calibration.cpp
+      ${PROJECT_SOURCE_DIR}/src/contract.cpp
+      ${PROJECT_SOURCE_DIR}/src/fsm.cpp
+      ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
+      ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp
+      ${PROJECT_SOURCE_DIR}/src/observability.cpp
+      ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/policy_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/sensors/sensor_provider.cpp
+      ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
+      ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
+    target_compile_definitions(arise_fault_recovery_test PRIVATE HAS_ONNX)
+    target_include_directories(arise_fault_recovery_test PRIVATE ${ONNXRUNTIME_INCLUDE})
+    target_link_libraries(arise_fault_recovery_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main spdlog::spdlog yaml-cpp::yaml-cpp pthread dl
+      ${ONNXRUNTIME_LIB})
+    gtest_discover_tests(arise_fault_recovery_test)
+
+    # Test-only plugin, kept in its own directory so nothing else discovers it.
+    add_library(arise_plugin_fault_injection SHARED fault_injection_plugin.cpp)
+    target_include_directories(arise_plugin_fault_injection PRIVATE ${PROJECT_SOURCE_DIR}/include)
+    set_target_properties(arise_plugin_fault_injection PROPERTIES PREFIX ""
+      LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fault_plugin)
+    add_executable(arise_recovery_daemon_test recovery_daemon_test.cpp)
+    add_dependencies(arise_recovery_daemon_test arised arise_plugin_fault_injection)
+    target_compile_definitions(arise_recovery_daemon_test PRIVATE
+      ARISE_DAEMON_PATH="$<TARGET_FILE:arised>"
+      ARISE_FAULT_PLUGIN_DIR="$<TARGET_FILE_DIR:arise_plugin_fault_injection>")
+    target_link_libraries(arise_recovery_daemon_test PRIVATE arise_project_options GTest::gtest_main pthread)
+    gtest_discover_tests(arise_recovery_daemon_test PROPERTIES TIMEOUT 120)
+  endif()
+
   add_executable(arise_banner_test banner_test.cpp)
   target_link_libraries(arise_banner_test PRIVATE arise_branding arise_project_options GTest::gtest_main)
   gtest_discover_tests(arise_banner_test)

@@ -22,6 +22,13 @@ public:
     // Pre-load all models specified in the QoS contract to guarantee fast context switching
     Result<void> initialize(const QoSContract& contract);
 
+    // Destroys model handles, then the backend. Used before a backend restart.
+    void unload();
+    // Installs a fresh backend after unload() and preloads the models again.
+    Result<void> reload(std::shared_ptr<IBackendEngine> engine, const QoSContract& contract);
+    // False while the backend is still working on the request.
+    [[nodiscard]] bool request_finished(uint64_t request_id);
+
     // O(1) context switch to another loaded model. Should take < 10us.
     Result<void> switch_model(const std::string& model_id);
 

@@ -18,7 +18,8 @@ struct DaemonEvent {
         Stop,
         FatalError,
         Shutdown,
-        CalibrationComplete
+        CalibrationComplete,
+        WorkloadUnavailable  // recovery gave up; release the workload, keep the daemon
     };
     Type type;
 };

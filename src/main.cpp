@@ -20,6 +20,7 @@
 #include <limits>
 #include <atomic>
 #include <chrono>
+#include <algorithm>
 #include <csignal>
 #include <unistd.h>
 #include <cstdlib>
@@ -47,7 +48,7 @@ namespace {
     }
 
     bool write_lifecycle_status(const std::string& run_dir, const arise::WorkloadLifecycleState state,
-                                const arise::QoSContract& contract) {
+                                const arise::QoSContract& contract, const std::string& degraded_reason = {}) {
         std::error_code error;
         std::filesystem::create_directories(run_dir, error);
         std::ofstream status(run_dir + "/status.json", std::ios::trunc);
@@ -56,7 +57,9 @@ namespace {
                << "  \"lifecycle_state\": \"" << arise::to_string(state) << "\",\n"
                << "  \"workload_type\": \"" << json_escape(contract.workload_type) << "\",\n"
                << "  \"autostart\": " << (contract.autostart ? "true" : "false") << ",\n"
-               << "  \"active\": " << (state == arise::WorkloadLifecycleState::Active ? "true" : "false") << "\n"
+               << "  \"active\": " << (state == arise::WorkloadLifecycleState::Active ? "true" : "false") << ",\n"
+               << "  \"health_state\": \"" << (degraded_reason.empty() ? "HEALTHY" : "DEGRADED") << "\",\n"
+               << "  \"degraded_reason\": \"" << json_escape(degraded_reason) << "\"\n"
                << "}\n";
         return status.good();
     }
@@ -227,12 +230,22 @@ int main(int argc, char** argv) {
         std::shared_ptr<arise::TelemetryEngine> telemetry;
         std::unique_ptr<arise::ActionExecutor> action_executor;
 
+        // One fault history for the whole daemon; retry state for activation.
+        auto faults = std::make_shared<arise::diagnostics::FaultManager>(logger, arise::diagnostics::default_history_path());
+        std::atomic<bool> workload_unavailable{false};
+        auto unavailable_sub = daemon_bus->subscribe([&](arise::DaemonEvent const& event) {
+            if (event.type == arise::DaemonEvent::Type::WorkloadUnavailable) workload_unavailable = true;
+        });
+        int activation_attempts = 0;
+        std::optional<std::chrono::steady_clock::time_point> activation_retry_at;
+
         const auto activate_workload = [&]() {
             if (!lifecycle.activate()) {
                 throw std::runtime_error("Workload activation requested outside the ARMED lifecycle state");
             }
             logger->log(arise::LogLevel::info, "main", "Explicit activation accepted; entering ACTIVE workload lifecycle state");
 
+            workload_unavailable = false;  // never carry a verdict into a new activation
             // Every side effect below is deliberately after the ACTIVE transition.
             // acquire()/release() are optional ABI hooks: non-hardware
             // workloads use no-op ownership hooks, while CV and future device
@@ -270,7 +283,18 @@ int main(int argc, char** argv) {
             }
 
             std::shared_ptr<CameraPipeline> camera = nullptr;
-            arise::CalibrationModule calibration(contract, logger, daemon_bus);
+            // With recovery on, a calibration failure fails this activation
+            // instead of ending the daemon.
+            auto calibration_bus = daemon_bus;
+            std::atomic<bool> calibration_failed{false};
+            arise::EventBus<arise::DaemonEvent>::Subscription calibration_sub;
+            if (contract.recovery.enabled) {
+                calibration_bus = std::make_shared<arise::EventBus<arise::DaemonEvent>>();
+                calibration_sub = calibration_bus->subscribe([&](const arise::DaemonEvent& event) {
+                    if (event.type == arise::DaemonEvent::Type::FatalError) calibration_failed = true;
+                });
+            }
+            arise::CalibrationModule calibration(contract, logger, calibration_bus);
             for (const auto& m : contract.models) {
                 calibration.set_inference_fn(m.id, [&, m_spec = m]() -> double {
                     inference_manager->switch_model(m_spec.id);
@@ -316,7 +340,7 @@ int main(int argc, char** argv) {
             if (calibration.cancelled()) {
                 throw ActivationCancelled{};
             }
-            if (g_shutdown_requested.load(std::memory_order_relaxed)) {
+            if (g_shutdown_requested.load(std::memory_order_relaxed) || calibration_failed.load()) {
                 throw std::runtime_error("Calibration stopped because the workload input contract or real inference failed");
             }
 
@@ -339,10 +363,48 @@ int main(int argc, char** argv) {
             action_executor = std::make_unique<arise::ActionExecutor>(
                 daemon_bus, inference_bus, logger, policy_engine, inference_manager, telemetry, camera, plugin,
                 *workload_input_provider, std::move(resource_control));
-            action_executor->start();
-                if (!write_lifecycle_status(run_dir, lifecycle.state(), contract)) {
-                    logger->log(arise::LogLevel::warning, "main", "Unable to write ACTIVE workload status to " + run_dir);
+            if (contract.recovery.enabled) {
+                const std::string name = backend_name;
+                const auto reload = [&plugin, &contract, inference_manager, name]() -> arise::Result<void> {
+                    inference_manager->unload();  // free the old backend first
+                    auto engine = plugin->create_backend(name);
+                    if (!engine) return arise::Error(arise::ErrorCode::io_failure, "plugin created no backend");
+                    return inference_manager->reload(std::move(engine), contract);
+                };
+                arise::ActionExecutor::RecoveryHooks hooks;
+                hooks.restart_backend = reload;
+                if (plugin->supports_restart()) {
+                    hooks.restart_workload = [&plugin, inference_manager, reload]() -> arise::Result<void> {
+                        inference_manager->unload();
+                        if (!plugin->stop() || !plugin->release() || !plugin->acquire() || !plugin->start()) {
+                            return arise::Error(arise::ErrorCode::io_failure, "plugin restart failed");
+                        }
+                        return reload();
+                    };
                 }
+                hooks.health = [&plugin]() -> std::optional<std::string> {
+                    if (plugin->health_check() == std::optional<bool>(false)) return "plugin reports unhealthy";
+                    return std::nullopt;
+                };
+                action_executor->enable_recovery(contract.recovery, faults, contract.workload_type, std::move(hooks));
+            }
+            if (!action_executor->start() && contract.recovery.enabled) {
+                throw std::runtime_error("Resource control could not be established: " + action_executor->resource_control_error());
+            }
+                // The executor owns status.json once it has inferred; do not
+                // overwrite a richer report it may already have written.
+                if (!std::filesystem::exists(run_dir + "/status.json") || action_executor->get_inference_count() == 0) {
+                    if (!write_lifecycle_status(run_dir, lifecycle.state(), contract)) {
+                        logger->log(arise::LogLevel::warning, "main", "Unable to write ACTIVE workload status to " + run_dir);
+                    }
+                }
+                if (faults->open_fault(arise::diagnostics::FaultCode::ActivationFailure, contract.workload_type)) {
+                    faults->record_event("recovery_verified", arise::diagnostics::FaultCode::ActivationFailure,
+                                         contract.workload_type, "activation succeeded", activation_attempts);
+                    faults->set_resolution(arise::diagnostics::FaultCode::ActivationFailure, contract.workload_type,
+                                           arise::diagnostics::Resolution::Resolved);
+                }
+                activation_attempts = 0;
             } catch (...) {
                 // A failure after device acquisition must never strand a
                 // camera, model worker, or telemetry thread while the daemon
@@ -373,7 +435,32 @@ int main(int argc, char** argv) {
                 } catch (const ActivationCancelled&) {
                     g_deactivation_requested.store(false, std::memory_order_release);
                     logger->log(arise::LogLevel::info, "main", "Activation cancelled during calibration; workload remains ARMED");
+                } catch (const std::exception& e) {
+                    if (!contract.recovery.enabled || g_shutdown_requested.load(std::memory_order_relaxed)) throw;
+                    using arise::diagnostics::FaultCode;
+                    const std::string reason = e.what();
+                    if (reason.find("acquire") != std::string::npos || reason.find("Resource") != std::string::npos ||
+                        reason.find("start its ACTIVE") != std::string::npos) {
+                        faults->signal(arise::diagnostics::Signal::ActivationResourceError, reason);
+                    }
+                    faults->raise(FaultCode::ActivationFailure, contract.workload_type, "lifecycle", reason);
+                    if (++activation_attempts <= contract.recovery.max_activation_retries) {
+                        const auto delay = std::chrono::milliseconds(std::min<long long>(
+                            static_cast<long long>(contract.recovery.backoff_initial_ms) << (activation_attempts - 1),
+                            contract.recovery.backoff_max_ms));
+                        activation_retry_at = std::chrono::steady_clock::now() + delay;
+                        faults->record_event("activation_retry_planned", FaultCode::ActivationFailure,
+                                             contract.workload_type, std::to_string(delay.count()) + " ms", activation_attempts);
+                    } else {
+                        faults->record_event("recovery_abandoned", FaultCode::ActivationFailure, contract.workload_type,
+                                             "activation retries exhausted", activation_attempts - 1);
+                        faults->set_resolution(FaultCode::ActivationFailure, contract.workload_type,
+                                               arise::diagnostics::Resolution::Unresolved);
+                        write_lifecycle_status(run_dir, lifecycle.state(), contract, "activation failed: " + std::string(e.what()));
+                    }
+                    return;
                 }
+                return;
             }
         };
 
@@ -400,6 +487,11 @@ int main(int argc, char** argv) {
             }
             const bool stopped = plugin->stop();
             const bool released = plugin->release();
+            faults->close_workload(contract.workload_type);
+            if (!stopped || !released) {
+                faults->raise(arise::diagnostics::FaultCode::ReleaseFailure, contract.workload_type, "plugin",
+                              !stopped ? "stop failed" : "release failed");
+            }
             if (!lifecycle.deactivate()) {
                 throw std::runtime_error("Workload lifecycle failed to transition from ACTIVE to ARMED");
             }
@@ -426,14 +518,29 @@ int main(int argc, char** argv) {
                 g_deactivation_requested.exchange(false, std::memory_order_acq_rel)) {
                 release_workload();
             }
+            if (lifecycle.state() == arise::WorkloadLifecycleState::Active && workload_unavailable.exchange(false)) {
+                // Safe degraded operation: give the resources back, keep the
+                // daemon up, and wait for an explicit activation.
+                release_workload();
+                write_lifecycle_status(run_dir, lifecycle.state(), contract,
+                                       "recovery failed; see " + faults->history_path().string());
+                logger->log(arise::LogLevel::critical, "main",
+                            "Workload unavailable after failed recovery; SIGUSR1 is required to try again");
+            }
             if (lifecycle.state() == arise::WorkloadLifecycleState::Armed) {
                 // A stop request received before activation is intentionally a
                 // no-op, rather than a deferred stop of a future activation.
-                g_deactivation_requested.store(false, std::memory_order_release);
+                // It does cancel a pending automatic activation retry.
+                if (g_deactivation_requested.exchange(false, std::memory_order_acq_rel)) activation_retry_at.reset();
             }
-            if (lifecycle.state() == arise::WorkloadLifecycleState::Armed &&
-                g_activation_requested.exchange(false, std::memory_order_acq_rel)) {
-                activate_workload();
+            if (lifecycle.state() == arise::WorkloadLifecycleState::Armed) {
+                const bool requested = g_activation_requested.exchange(false, std::memory_order_acq_rel);
+                const bool retry_due = activation_retry_at && std::chrono::steady_clock::now() >= *activation_retry_at;
+                if (requested) activation_attempts = 0;
+                if (requested || retry_due) {
+                    activation_retry_at.reset();
+                    activate_workload();
+                }
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }

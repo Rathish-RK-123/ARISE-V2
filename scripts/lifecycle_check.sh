@@ -86,6 +86,7 @@ exit_within() { # seconds -> sets STATUS; returns 1 if the daemon had to be kill
 
 model="no device-tree model"; [ -r /proc/device-tree/model ] && model=$(tr -d '\0' < /proc/device-tree/model)
 info "host: $(uname -srm); $model"
+export ARISE_DIAGNOSTICS_PATH=$OUT/diagnostics.jsonl
 info "systemd $(systemctl --version | awk 'NR==1{print $2}'); NO_SUBGROUP=${NO_SUBGROUP:-0}"
 
 # 1. ARMED holds no device or model
@@ -137,15 +138,31 @@ kill -USR1 "$PID"; wait_for 'Starting calibration' 1 20; sleep 2
 kill -TERM "$PID"
 if exit_within 10 && [ "$STATUS" = 0 ]; then pass "SIGTERM during calibration: exit 0"; else fail "SIGTERM during calibration: status $STATUS"; fi
 
-# 5. fatal error gives a non-zero exit status
+# 5. with recovery (the default), losing the input does not kill the daemon
 cp "$SAMPLE" "$OUT/observations.csv"
-start_daemon fatal "$OUT/contract.yaml" "$OUT/observations.csv"
+start_daemon recovery "$OUT/contract.yaml" "$OUT/observations.csv"
+kill -USR1 "$PID"; wait_for 'Inference #' 5 30
+: > "$OUT/observations.csv"
+if wait_for 'Workload unavailable after failed recovery' 1 60 && alive; then
+    pass "input lost: recovery gave up, daemon stays ARMED"
+else
+    fail "input lost: daemon did not reach the degraded ARMED state"
+fi
+kill -TERM "$PID"
+if exit_within 10 && [ "$STATUS" = 0 ]; then pass "SIGTERM while degraded: exit 0"; else fail "SIGTERM while degraded: status $STATUS"; fi
+
+# Steps 6 and 7 exercise the fatal path, which recovery now pre-empts.
+printf '  recovery: {enabled: false}\n' | cat "$OUT/contract.yaml" - > "$OUT/contract-fatal.yaml"
+
+# 6. fatal error gives a non-zero exit status
+cp "$SAMPLE" "$OUT/observations.csv"
+start_daemon fatal "$OUT/contract-fatal.yaml" "$OUT/observations.csv"
 kill -USR1 "$PID"; wait_for 'Inference #' 5 30
 : > "$OUT/observations.csv"
 if exit_within 10 && [ "$STATUS" != 0 ]; then pass "fatal error: exit status $STATUS"; else fail "fatal error: exit status $STATUS"; fi
 grep -q 'Resource deadlock' "$LOG" && fail "executor self-join deadlock" || pass "no self-join deadlock"
 
-# 6. systemd restarts the daemon after that failure
+# 7. systemd restarts the daemon after that failure
 cp "$SAMPLE" "$OUT/observations.csv"
 SUB=(); [ -z "$NO_SUBGROUP" ] && SUB=(-p DelegateSubgroup=main)
 mkdir -p "$OUT/run-restart"
@@ -154,7 +171,7 @@ if systemd-run --user -q --unit="$UNIT" -p Delegate=yes "${SUB[@]}" -p Restart=o
     --setenv=ARISE_PLUGIN_DIR="$BUILD" --setenv=ARISE_RUN_DIR="$OUT/run-restart" \
     --setenv=ARISE_RESOURCE_ENFORCEMENT=required --setenv=ARISE_OBSERVATION_DATA_PATH="$OUT/observations.csv" \
     --setenv=ARISE_DIAGNOSTICS_PATH="$OUT/run-restart/diagnostics.jsonl" \
-    "$BUILD/arised" "$OUT/contract.yaml"; then
+    "$BUILD/arised" "$OUT/contract-fatal.yaml"; then
     sleep 2; systemctl --user kill --kill-whom=main -s USR1 "$UNIT"; sleep 5
     : > "$OUT/observations.csv"; sleep 1; cp "$SAMPLE" "$OUT/observations.csv"; sleep 4
     restarts=$(systemctl --user show -p NRestarts --value "$UNIT")

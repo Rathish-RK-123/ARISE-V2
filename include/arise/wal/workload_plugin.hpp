@@ -4,6 +4,7 @@
 #include <map>
 #include <functional>
 #include <any>
+#include <optional>
 #include "arise/core/result.hpp"
 #include "arise/backend/backend_interface.hpp"
 
@@ -81,6 +82,10 @@ public:
     // Delivers a named adaptation (for example an FSM state name) to the plugin.
     virtual void execute_action(const std::string& /*name*/, const std::any& /*arg*/) {}
     
+    // Recovery capabilities. nullopt means the plugin offers no health probe.
+    virtual std::optional<bool> health_check() { return std::nullopt; }
+    virtual bool supports_restart() const { return true; }
+
     virtual std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) = 0;
     
     virtual ResourceProfile resource_profile() const = 0;

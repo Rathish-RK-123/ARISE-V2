@@ -27,9 +27,16 @@ constexpr double kDegradedMaxRate = 2.5;
 // Rate used while the temperature sensor cannot be trusted.
 constexpr double kSensorFaultRate = 1.0;
 
-std::string diagnostics_path() {
-    if (const char* env = std::getenv("ARISE_DIAGNOSTICS_PATH")) return env;
-    return "/var/lib/arise/diagnostics.jsonl";
+std::int64_t steady_ms() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+diagnostics::FaultCode classify_inference_error(const std::string& message) {
+    for (const char* marker : {"bad_alloc", "bad allocation", "Failed to allocate", "out of memory"}) {
+        if (message.find(marker) != std::string::npos) return diagnostics::FaultCode::AllocationFailure;
+    }
+    return diagnostics::FaultCode::InferenceFailure;
 }
 } // namespace
 
@@ -82,24 +89,35 @@ ActionExecutor::~ActionExecutor() {
     stop();
 }
 
-void ActionExecutor::start() {
-    if (running_.exchange(true)) return;
+bool ActionExecutor::start() {
+    if (running_.exchange(true)) return true;
     if (!workload_input_provider_) {
         running_.store(false, std::memory_order_release);
         logger_->log(LogLevel::critical, "ActionExecutor", "No workload-owned input provider is configured");
         daemon_bus_->publish({DaemonEvent::Type::FatalError});
-        return;
+        return false;
     }
     if (!initialize_resource_control()) {
         running_.store(false, std::memory_order_release);
-        daemon_bus_->publish({DaemonEvent::Type::FatalError});
-        return;
+        if (faults_) {
+            faults_->signal(diagnostics::Signal::ActivationResourceError, resource_control_error());
+            faults_->raise(diagnostics::FaultCode::ResourceControlFailure, workload_, "resource arbiter",
+                           resource_control_error());
+        } else {
+            daemon_bus_->publish({DaemonEvent::Type::FatalError});
+        }
+        return false;
     }
     halt_requested_.store(false);
     // Plugin instances outlive the executor; clear any earlier degradation.
     if (plugin_) plugin_->execute_action("RESTORE_NOMINAL", 0.0F);
     logger_->log(LogLevel::info, "ActionExecutor", "Starting execution loop");
+    publish_health();
+    if (faults_) {
+        stall_watchdog_ = std::jthread([this](std::stop_token token) { watch_for_stall(std::move(token)); });
+    }
     executor_thread_ = std::jthread(&ActionExecutor::execution_loop, this);
+    return true;
 }
 
 std::string ActionExecutor::resource_control_error() const {
@@ -159,6 +177,87 @@ void ActionExecutor::enter_state(const std::string& state, const std::optional<d
     logger_->log(LogLevel::info, "ActionExecutor", "Adaptation: " + adaptation_state_ + " -> " + state +
                  (target_rate ? " at " + std::to_string(*target_rate) + " Hz" : std::string()));
     adaptation_state_ = state;
+    if (faults_) {
+        using diagnostics::FaultCode;
+        if (state == "NOMINAL") {
+            faults_->set_resolution(FaultCode::ThermalLimit, workload_, diagnostics::Resolution::Resolved);
+        } else {
+            faults_->signal(diagnostics::Signal::ThermalAdaptation, state);
+            faults_->raise(FaultCode::ThermalLimit, workload_, "policy engine", "state " + state);
+        }
+    }
+}
+
+void ActionExecutor::enable_recovery(const RecoverySpec& spec, std::shared_ptr<diagnostics::FaultManager> faults,
+                                     std::string workload, RecoveryHooks hooks) {
+    faults_ = std::move(faults);
+    workload_ = std::move(workload);
+    hooks_ = std::move(hooks);
+    inference_timeout_ = std::chrono::milliseconds(spec.inference_timeout_ms);
+    recovery_ = std::make_unique<diagnostics::RecoveryManager>(
+        spec, *faults_, workload_,
+        diagnostics::RecoveryManager::Capabilities{static_cast<bool>(hooks_.restart_backend),
+                                                   static_cast<bool>(hooks_.restart_workload)},
+        hooks_.health);
+}
+
+void ActionExecutor::run_recovery_action(const diagnostics::RecoveryAction action) {
+    using diagnostics::RecoveryAction;
+    if (action == RecoveryAction::Adapt) {
+        // The lower rate comes from RecoveryManager::rate_limit_hz().
+        recovery_->action_completed(true, "rate limited to 1 Hz");
+        return;
+    }
+    // Tearing down a backend that is still executing would block forever.
+    if (unfinished_request_ && !inference_manager_->request_finished(*unfinished_request_)) {
+        recovery_->action_completed(false, "a request is still executing and cannot be cancelled");
+        return;
+    }
+    unfinished_request_.reset();
+    const auto& hook = action == RecoveryAction::RestartBackend ? hooks_.restart_backend : hooks_.restart_workload;
+    try {
+        const auto result = hook ? hook() : Result<void>(Error(ErrorCode::invalid_argument, "not supported"));
+        if (result) {
+            // A new backend has no memory of earlier adaptation: send it again.
+            adaptation_state_ = "NOMINAL";
+            recovery_->action_completed(true, "");
+        } else {
+            recovery_->action_completed(false, result.error().what());
+        }
+    } catch (const std::exception& e) {
+        recovery_->action_completed(false, e.what());
+    }
+}
+
+void ActionExecutor::publish_health() {
+    using arise::observability::DaemonHealthState;
+    const bool degraded = (recovery_ && (recovery_->recovering() || recovery_->unavailable())) ||
+                          adaptation_state_ != "NOMINAL" ||
+                          sensor_monitor_.active_fault() != diagnostics::SensorFault::None;
+    arise::observability::ObservabilityManager::instance().set_health_state(
+        degraded ? DaemonHealthState::Degraded : DaemonHealthState::Healthy);
+}
+
+void ActionExecutor::wait_until(std::stop_token& stoken, const std::chrono::steady_clock::time_point until) {
+    std::unique_lock lock(wait_mutex_);
+    wait_cv_.wait_until(lock, stoken, until, [this] { return halt_requested_.load(); });
+}
+
+// A synchronous backend that hangs cannot be interrupted from inside the
+// process. Say so, once, instead of looking healthy.
+void ActionExecutor::watch_for_stall(std::stop_token stoken) {
+    std::int64_t reported = 0;
+    while (!stoken.stop_requested()) {
+        const auto since = inflight_since_ms_.load();
+        if (since != 0 && since != reported && steady_ms() - since > inference_timeout_.count()) {
+            reported = since;
+            faults_->raise(diagnostics::FaultCode::ExecutionStalled, workload_, "inference backend",
+                           "no result after " + std::to_string(inference_timeout_.count()) + " ms");
+            arise::observability::ObservabilityManager::instance().set_health_state(
+                arise::observability::DaemonHealthState::Error);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
 }
 
 void ActionExecutor::check_sensor_health(const TelemetrySnapshot& snap) {
@@ -171,8 +270,18 @@ void ActionExecutor::check_sensor_health(const TelemetrySnapshot& snap) {
     logger_->log(record->raised ? LogLevel::critical : LogLevel::info, "Diagnostics",
                  std::string(diagnostics::to_string(record->fault)) + (record->raised ? " raised" : " cleared") +
                  " confidence=" + std::to_string(record->confidence) + " response=" + response);
-    if (!diagnostics::append_record(diagnostics_path(), *record, response)) {
-        logger_->log(LogLevel::error, "Diagnostics", "Unable to write diagnostic record to " + diagnostics_path());
+    if (!diagnostics::append_record(diagnostics::default_history_path(), *record, response)) {
+        logger_->log(LogLevel::error, "Diagnostics", "Unable to write diagnostic record to " + diagnostics::default_history_path().string());
+    }
+    if (faults_) {
+        using diagnostics::FaultCode;
+        if (record->raised) {
+            faults_->signal(diagnostics::Signal::SensorFault, response);
+            faults_->raise(FaultCode::ThermalSensor, workload_, "thermal sensor",
+                           diagnostics::to_string(record->fault));
+        } else {
+            faults_->set_resolution(FaultCode::ThermalSensor, workload_, diagnostics::Resolution::Resolved);
+        }
     }
 }
 
@@ -182,6 +291,10 @@ void ActionExecutor::stop() {
             executor_thread_.request_stop();
             wait_cv_.notify_all();
             executor_thread_.join();
+        }
+        if (stall_watchdog_.joinable()) {
+            stall_watchdog_.request_stop();
+            stall_watchdog_.join();
         }
         if (resource_control_) {
             const auto tenant_id = resource_control_->tenant.id;
@@ -217,8 +330,13 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 decision = policy_engine_->evaluate_tick(tsnap);
 
                 if (!apply_resource_control(snap.current_temp_c, snap.current_power_w)) {
-                    daemon_bus_->publish({DaemonEvent::Type::FatalError});
-                    break;
+                    if (!recovery_) {
+                        daemon_bus_->publish({DaemonEvent::Type::FatalError});
+                        break;
+                    }
+                    // Required limits are gone: stop rather than run unbounded.
+                    recovery_->report_failure(diagnostics::FaultCode::ResourceControlFailure, "resource arbiter",
+                                              resource_control_error());
                 }
             }
 
@@ -238,6 +356,44 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 rate = std::min(rate.value_or(kSensorFaultRate), kSensorFaultRate);
             }
 
+            if (recovery_) {
+                if (start_time - last_pressure_sample_ >= std::chrono::seconds(1)) {
+                    last_pressure_sample_ = start_time;
+                    pressure_.sample(*faults_, workload_);
+                    if (state != "NOMINAL") faults_->signal(diagnostics::Signal::ThermalAdaptation, state);
+                    // Three unhealthy probes in a row, even if inferences "succeed".
+                    const auto unhealthy = hooks_.health && !recovery_->recovering() ? hooks_.health() : std::nullopt;
+                    unhealthy_probes_ = unhealthy ? unhealthy_probes_ + 1 : 0;
+                    if (unhealthy_probes_ >= 3) {
+                        unhealthy_probes_ = 0;
+                        recovery_->report_failure(diagnostics::FaultCode::PluginHealth, "health probe", *unhealthy, true);
+                    }
+                }
+                recovery_->set_thermal_critical(state == "EMERGENCY" || state == "SHUTDOWN");
+                const auto directive = recovery_->next();
+                using Kind = diagnostics::Directive::Kind;
+                if (directive.kind == Kind::Unavailable) {
+                    publish_health();
+                    if (unfinished_request_ && !inference_manager_->request_finished(*unfinished_request_)) {
+                        // Releasing would hang on the stuck request. Stay idle
+                        // and responsive; an operator has to restart the daemon.
+                        wait_until(stoken, start_time + std::chrono::milliseconds(200));
+                        continue;
+                    }
+                    daemon_bus_->publish({DaemonEvent::Type::WorkloadUnavailable});
+                    break;
+                }
+                if (directive.kind == Kind::Execute) run_recovery_action(directive.action);
+                if (directive.kind != Kind::Run) {
+                    publish_health();
+                    wait_until(stoken, start_time + std::chrono::milliseconds(200));
+                    continue;
+                }
+                if (const auto limit = recovery_->rate_limit_hz()) {
+                    rate = std::min(rate.value_or(*limit), *limit);
+                }
+            }
+
             auto active_model_id = inference_manager_->get_active_model_id();
             if (active_model_id != decision.target_model_id && !decision.target_model_id.empty()) {
                 auto res = inference_manager_->switch_model(decision.target_model_id);
@@ -252,32 +408,89 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
 
             // The workload owns names, shape, type, and lifetime of its input
             // tensors. ActionExecutor only orchestrates the selected model.
+            using diagnostics::FaultCode;
+            const auto failed = [this](const FaultCode code, const char* subsystem, const std::string& reason) {
+                arise::observability::ObservabilityManager::instance().record_error();
+                recovery_->report_failure(code, subsystem, reason);
+                publish_health();
+            };
             auto spec_opt = inference_manager_->get_model_spec(active_model_id);
             if (!spec_opt) {
                 logger_->log(LogLevel::critical, "ActionExecutor", "Active model has no input contract: " + active_model_id);
-                daemon_bus_->publish({DaemonEvent::Type::FatalError});
-                break;
-            }
-            auto inputs = workload_input_provider_(*spec_opt);
-            if (!inputs) {
-                logger_->log(LogLevel::critical, "ActionExecutor", std::string("Workload input acquisition failed: ") + inputs.error().what());
-                daemon_bus_->publish({DaemonEvent::Type::FatalError});
-                break;
+                if (!recovery_) {
+                    daemon_bus_->publish({DaemonEvent::Type::FatalError});
+                    break;
+                }
+                failed(FaultCode::BackendFailure, "inference manager", "no usable model");
+                wait_until(stoken, start_time + std::chrono::milliseconds(200));
+                continue;
             }
 
             auto infer_start = std::chrono::steady_clock::now();
-            auto submitted = inference_manager_->submit_async(std::move(inputs.value()));
-            auto infer_res = submitted ? inference_manager_->wait_request(submitted.value(), std::chrono::seconds(30))
-                                       : Result<backend::InferenceResult>(submitted.error());
+            std::optional<Result<backend::InferenceResult>> outcome;
+            FaultCode thrown = FaultCode::Unknown;
+            std::string thrown_reason;
+            std::optional<std::uint64_t> request_id;
+            try {
+                auto inputs = workload_input_provider_(*spec_opt);
+                if (!inputs) {
+                    logger_->log(LogLevel::critical, "ActionExecutor", std::string("Workload input acquisition failed: ") + inputs.error().what());
+                    if (!recovery_) {
+                        daemon_bus_->publish({DaemonEvent::Type::FatalError});
+                        break;
+                    }
+                    failed(FaultCode::InputUnavailable, "workload input", inputs.error().what());
+                    wait_until(stoken, start_time + std::chrono::seconds(1));
+                    continue;
+                }
+                infer_start = std::chrono::steady_clock::now();
+                inflight_since_ms_.store(steady_ms());
+                auto submitted = inference_manager_->submit_async(std::move(inputs.value()));
+                if (submitted) request_id = submitted.value();
+                outcome = submitted ? inference_manager_->wait_request(submitted.value(), inference_timeout_)
+                                    : Result<backend::InferenceResult>(submitted.error());
+                if (!submitted) thrown = FaultCode::BackendFailure;
+            } catch (const std::bad_alloc& e) {
+                if (!recovery_) throw;
+                thrown = FaultCode::AllocationFailure;
+                thrown_reason = e.what();
+            } catch (const std::exception& e) {
+                if (!recovery_) throw;
+                thrown = FaultCode::PluginExecution;
+                thrown_reason = e.what();
+            }
+            inflight_since_ms_.store(0);
             auto infer_end = std::chrono::steady_clock::now();
 
-            if (!infer_res || infer_res.value().status != backend::InferenceStatus::Completed) {
-                const std::string reason = !infer_res ? infer_res.error().what()
+            if (!outcome) {
+                failed(thrown, "inference", thrown_reason);
+            } else if (auto& infer_res = *outcome;
+                       !infer_res || infer_res.value().status != backend::InferenceStatus::Completed) {
+                std::string reason = !infer_res ? infer_res.error().what()
                     : "request completed with non-success status " + std::to_string(static_cast<int>(infer_res.value().status));
+                if (infer_res && infer_res.value().error) reason += std::string(": ") + infer_res.value().error->what();
                 logger_->log(LogLevel::error, "ActionExecutor", "Inference failed: " + reason);
+                if (recovery_) {
+                    auto code = thrown != FaultCode::Unknown ? thrown : classify_inference_error(reason);
+                    if (infer_res && infer_res.value().status == backend::InferenceStatus::Timeout) {
+                        code = FaultCode::InferenceTimeout;
+                        unfinished_request_ = request_id;
+                    }
+                    failed(code, "inference backend", reason);
+                }
             } else {
                 double latency_ms = std::chrono::duration<double, std::milli>(infer_end - infer_start).count();
                 uint64_t count = ++inference_count_;
+                if (recovery_) {
+                    // A synchronous backend can only be found slow afterwards.
+                    if (infer_end - infer_start > inference_timeout_) {
+                        recovery_->report_failure(FaultCode::InferenceTimeout, "inference backend",
+                                                  "took " + std::to_string(latency_ms) + " ms");
+                    } else {
+                        recovery_->report_success();
+                    }
+                }
+                publish_health();
 
                 InferenceEvent evt;
                 evt.timestamp = std::chrono::system_clock::now();
@@ -328,10 +541,7 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 target_rate > 0 ? static_cast<int>(1000.0 / target_rate) : 1000);
             // Base control frequency is 200ms. The wait ends early on stop.
             const auto wait_time = std::max(std::chrono::milliseconds(200), frame_budget);
-            if (duration < wait_time) {
-                std::unique_lock lock(wait_mutex_);
-                wait_cv_.wait_until(lock, stoken, start_time + wait_time, [this] { return halt_requested_.load(); });
-            }
+            if (duration < wait_time) wait_until(stoken, start_time + wait_time);
         }
     } catch (const std::exception& e) {
         logger_->log(LogLevel::critical, "ActionExecutor", std::string("Exception in executor loop: ") + e.what());

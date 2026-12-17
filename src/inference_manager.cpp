@@ -41,6 +41,30 @@ Result<void> InferenceManager::initialize(const QoSContract& contract) {
     return {};
 }
 
+void InferenceManager::unload() {
+    std::lock_guard<std::mutex> lock(switch_mutex_);
+    active_model_atomic_.store(nullptr, std::memory_order_release);
+    active_model_ = nullptr;
+    preloaded_models_.clear();
+    engine_.reset();
+}
+
+Result<void> InferenceManager::reload(std::shared_ptr<IBackendEngine> engine, const QoSContract& contract) {
+    unload();
+    {
+        std::lock_guard<std::mutex> lock(switch_mutex_);
+        engine_ = std::move(engine);
+    }
+    return initialize(contract);
+}
+
+bool InferenceManager::request_finished(uint64_t request_id) {
+    if (!engine_) return true;
+    const auto status = engine_->poll(request_id);
+    return !status || (status.value() != InferenceStatus::Pending && status.value() != InferenceStatus::Running &&
+                       status.value() != InferenceStatus::Cancelling);
+}
+
 Result<void> InferenceManager::switch_model(const std::string& model_id) {
     std::lock_guard<std::mutex> lock(switch_mutex_);
     

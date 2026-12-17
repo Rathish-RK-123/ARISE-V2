@@ -7,6 +7,7 @@
 #include "arise/telemetry.hpp"
 #include "arise/arbiter/resource_arbiter.hpp"
 #include "arise/diagnostics/thermal_sensor_monitor.hpp"
+#include "arise/diagnostics/recovery_manager.hpp"
 // Removed camera_pipeline.hpp include
 class CameraPipeline;
 #include <thread>
@@ -69,7 +70,18 @@ public:
                    std::optional<ResourceControlBinding> resource_control);
     ~ActionExecutor();
 
-    void start();
+    // Mechanisms recovery may use. They reuse the daemon's own lifecycle and
+    // inference paths; an empty hook means the capability does not exist.
+    struct RecoveryHooks {
+        std::function<Result<void>()> restart_backend;
+        std::function<Result<void>()> restart_workload;
+        diagnostics::RecoveryVerifier::Probe health;
+    };
+    // Call before start(). Without it, input and resource errors stay fatal.
+    void enable_recovery(const RecoverySpec& spec, std::shared_ptr<diagnostics::FaultManager> faults,
+                         std::string workload, RecoveryHooks hooks);
+
+    bool start();
     void stop();
 
     uint64_t get_inference_count() const { return inference_count_.load(std::memory_order_relaxed); }
@@ -84,6 +96,22 @@ private:
     void request_halt();
     void enter_state(const std::string& state, std::optional<double> target_rate);
     void check_sensor_health(const TelemetrySnapshot& snap);
+    void run_recovery_action(diagnostics::RecoveryAction action);
+    void publish_health();
+    void wait_until(std::stop_token& stoken, std::chrono::steady_clock::time_point until);
+    void watch_for_stall(std::stop_token stoken);
+
+    std::shared_ptr<diagnostics::FaultManager> faults_;
+    std::unique_ptr<diagnostics::RecoveryManager> recovery_;
+    RecoveryHooks hooks_;
+    diagnostics::PressureMonitor pressure_;
+    std::string workload_;
+    std::chrono::milliseconds inference_timeout_{30000};
+    std::optional<std::uint64_t> unfinished_request_;
+    int unhealthy_probes_{0};
+    std::atomic<std::int64_t> inflight_since_ms_{0};
+    std::chrono::steady_clock::time_point last_pressure_sample_{};
+    std::jthread stall_watchdog_;
 
     std::shared_ptr<EventBus<DaemonEvent>> daemon_bus_;
     std::shared_ptr<EventBus<InferenceEvent>> inference_bus_;

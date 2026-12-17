@@ -208,6 +208,30 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
         contract.safety = {85.0, true};
     }
 
+    // Fault recovery (all optional)
+    if (const auto rnode = contract_node["recovery"]) {
+        auto& r = contract.recovery;
+        r.enabled = get_field_or<bool>(rnode, "enabled", r.enabled);
+        const auto bounded = [&rnode](const char* key, int& value, int low, int high) {
+            value = get_field_or<int>(rnode, key, value);
+            if (value < low || value > high) {
+                throw Error(ErrorCode::parse_failure, std::string("arise_contract.recovery.") + key +
+                            " must be between " + std::to_string(low) + " and " + std::to_string(high));
+            }
+        };
+        bounded("failure_threshold", r.failure_threshold, 1, 100);
+        bounded("verify_successes", r.verify_successes, 1, 1000);
+        bounded("verify_timeout_s", r.verify_timeout_s, 1, 3600);
+        bounded("max_backend_restarts", r.max_backend_restarts, 0, 10);
+        bounded("max_workload_restarts", r.max_workload_restarts, 0, 10);
+        bounded("max_activation_retries", r.max_activation_retries, 0, 10);
+        bounded("backoff_initial_ms", r.backoff_initial_ms, 10, 60000);
+        bounded("backoff_max_ms", r.backoff_max_ms, 10, 600000);
+        bounded("max_episodes", r.max_episodes, 1, 100);
+        bounded("episode_window_s", r.episode_window_s, 1, 86400);
+        bounded("inference_timeout_ms", r.inference_timeout_ms, 100, 600000);
+    }
+
     // Contract infeasible policy
     auto infeasible_str = get_field_or<std::string>(
         contract_node, "contract_infeasible_policy", "warn_and_use_lightest");

@@ -24,6 +24,8 @@ public:
     StateGraph state_graph() const override;
     void register_actions(ActionRegistry& registry) override;
     void execute_action(const std::string& name, const std::any& arg) override;
+    std::optional<bool> health_check() override;
+    bool supports_restart() const override;
     std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) override;
     ResourceProfile resource_profile() const override;
 
@@ -65,6 +67,7 @@ private:
     decltype(&arise_plugin_shutdown) fn_shutdown = nullptr;
     decltype(&arise_plugin_acquire) fn_acquire = nullptr;
     decltype(&arise_plugin_release) fn_release = nullptr;
+    decltype(&arise_plugin_health_check) fn_health_check = nullptr;
     
     decltype(&arise_plugin_get_metrics) fn_get_metrics = nullptr;
     decltype(&arise_plugin_free_metrics) fn_free_metrics = nullptr;
