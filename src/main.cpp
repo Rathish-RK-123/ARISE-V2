@@ -15,11 +15,13 @@
 #include "arise/linux_sensor_provider.hpp"
 #include "arise/wal/plugin_manager.hpp"
 #include "arise/workload_lifecycle.hpp"
+#include "arise/branding/banner.hpp"
 
 #include <limits>
 #include <atomic>
 #include <chrono>
 #include <csignal>
+#include <unistd.h>
 #include <cstdlib>
 #include <fstream>
 #include <memory>
@@ -149,6 +151,13 @@ int main(int argc, char** argv) {
     std::signal(SIGUSR2, arise_signal_handler);
 
     const std::string config_path = resolve_daemon_config_path(argc, argv);
+
+    // Interactive terminals only, so service logs and pipes are unchanged.
+    if (arise::branding::startup_banner_enabled(STDOUT_FILENO)) {
+        std::cout << arise::branding::render(arise::branding::terminal_options(STDOUT_FILENO),
+                                             arise::branding::build_info())
+                  << std::flush;
+    }
 
     auto daemon = std::make_unique<arise::Daemon>();
     auto logger = daemon->get_logger();

@@ -3,9 +3,11 @@
 #include "arise/backend/model_resolver.hpp"
 #include "arise/backend/onnx_engine.hpp"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -202,6 +204,32 @@ void free_graph(CStateGraph* graph) {
     delete graph;
 }
 
+// Opt-in trigger points for thermal experiments. They can only LOWER the
+// built-in 74/68 C limits, so a wrong value makes ARISE more cautious, never less.
+struct ThrottleLimits { double throttle_c{74.0}; double recover_c{68.0}; };
+
+std::optional<double> env_celsius(const char* name) {
+    const char* text = std::getenv(name);
+    if (text == nullptr || *text == '\0') return std::nullopt;
+    char* end = nullptr;
+    const double value = std::strtod(text, &end);
+    if (end == text || *end != '\0' || !std::isfinite(value)) return std::nullopt;
+    return value;
+}
+
+ThrottleLimits throttle_limits() {
+    ThrottleLimits limits;
+    const auto throttle = env_celsius("ARISE_TS_THROTTLE_C");
+    if (!throttle || *throttle < 30.0 || *throttle > limits.throttle_c) return limits;
+    limits.throttle_c = *throttle;
+    limits.recover_c = std::min(limits.recover_c, *throttle - 3.0);
+    if (const auto recover = env_celsius("ARISE_TS_RECOVER_C");
+        recover && *recover >= 25.0 && *recover <= *throttle - 1.0 && *recover <= 68.0) {
+        limits.recover_c = *recover;
+    }
+    return limits;
+}
+
 } // namespace
 
 extern "C" {
@@ -224,6 +252,10 @@ void arise_plugin_destroy(ARISEPluginHandle* plugin) {
 int arise_plugin_initialize(ARISEPluginHandle* plugin) {
     if (plugin == nullptr) return -1;
     plugin->initialized = true;
+    if (const auto limits = throttle_limits(); limits.throttle_c < 74.0) {
+        std::fprintf(stderr, "[timeseries] thermal limits lowered by environment: throttle %.1f C, recover %.1f C\n",
+                     limits.throttle_c, limits.recover_c);
+    }
     return 0;
 }
 
@@ -321,7 +353,7 @@ bool arise_plugin_eval_escalation(ARISEPluginHandle* plugin, const char* state, 
         if (metrics[i].key == nullptr || std::string(metrics[i].key) != "temp_cpu") continue;
         if (std::string(target) == "SHUTDOWN") return metrics[i].value >= 85.0;
         if (std::string(target) == "EMERGENCY") return metrics[i].value >= 80.0;
-        if (std::string(target) == "REDUCE_INFERENCE_FREQUENCY") return metrics[i].value >= 74.0;
+        if (std::string(target) == "REDUCE_INFERENCE_FREQUENCY") return metrics[i].value >= throttle_limits().throttle_c;
         return false;
     }
     return false;
@@ -335,7 +367,7 @@ bool arise_plugin_eval_recovery(ARISEPluginHandle* plugin, const char* state, co
         const std::string current_state(state);
         const std::string next_state(target);
         if (current_state == "EMERGENCY" && next_state == "REDUCE_INFERENCE_FREQUENCY") return metrics[i].value < 78.0;
-        if (current_state == "REDUCE_INFERENCE_FREQUENCY" && next_state == "NOMINAL") return metrics[i].value < 68.0;
+        if (current_state == "REDUCE_INFERENCE_FREQUENCY" && next_state == "NOMINAL") return metrics[i].value < throttle_limits().recover_c;
         return false;
     }
     return false;
