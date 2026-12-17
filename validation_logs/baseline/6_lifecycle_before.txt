@@ -1,0 +1,16 @@
+INFO  host: Linux 7.0.0-48-generic x86_64; no device-tree model
+INFO  systemd 259; NO_SUBGROUP=0
+PASS  daemon reaches ARMED
+PASS  ARMED holds no device node or model file
+INFO  ARMED rss=15160kB threads=2 fds=4 cpu=0.0%
+INFO  cycle 1: ACTIVE rss=51472kB threads=11 | ARMED rss=45296kB threads=4 fds=11
+FAIL  cycle 2: no inference after activation
+FAIL  daemon exited during cycles
+FAIL  3 cgroup error lines
+scripts/lifecycle_check.sh: line 80: 72462 Segmentation fault         (core dumped) ARISE_RUN_DIR=$RUN ARISE_OBSERVATION_DATA_PATH=$3 ARISE_DIAGNOSTICS_PATH=$RUN/diagnostics.jsonl systemd-run --user --scope -q -p Delegate=yes "$OUT/launch.sh" "$BUILD/arised" "$2" > "$LOG" 2>&1
+FAIL  SIGTERM during calibration: status 139
+FAIL  fatal error: exit status 0
+FAIL  executor self-join deadlock
+FAIL  restart: NRestarts=0 state=active
+
+RESULT: 7 check(s) failed

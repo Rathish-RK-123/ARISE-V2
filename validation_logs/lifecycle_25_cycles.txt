@@ -1,0 +1,28 @@
+scripts/lifecycle_check.sh: line 86: /proc/device-tree/model: No such file or directory
+INFO  cycle 1: ACTIVE rss=47764kB threads=10 | ARMED rss=41104kB threads=3 fds=8
+INFO  cycle 2: ACTIVE rss=48452kB threads=10 | ARMED rss=48144kB threads=3 fds=8
+INFO  cycle 3: ACTIVE rss=55224kB threads=10 | ARMED rss=54916kB threads=3 fds=8
+INFO  cycle 4: ACTIVE rss=61736kB threads=10 | ARMED rss=61428kB threads=3 fds=8
+INFO  cycle 5: ACTIVE rss=61864kB threads=10 | ARMED rss=62220kB threads=5 fds=10
+INFO  cycle 6: ACTIVE rss=70528kB threads=11 | ARMED rss=70220kB threads=4 fds=11
+INFO  cycle 7: ACTIVE rss=77532kB threads=11 | ARMED rss=77220kB threads=4 fds=11
+INFO  cycle 8: ACTIVE rss=77668kB threads=11 | ARMED rss=77388kB threads=4 fds=11
+INFO  cycle 9: ACTIVE rss=84468kB threads=11 | ARMED rss=84284kB threads=4 fds=11
+INFO  cycle 10: ACTIVE rss=84644kB threads=11 | ARMED rss=84332kB threads=4 fds=11
+INFO  cycle 11: ACTIVE rss=84668kB threads=11 | ARMED rss=84372kB threads=4 fds=11
+INFO  cycle 12: ACTIVE rss=91560kB threads=11 | ARMED rss=91188kB threads=4 fds=10
+INFO  cycle 13: ACTIVE rss=91744kB threads=11 | ARMED rss=91428kB threads=4 fds=11
+INFO  cycle 14: ACTIVE rss=91764kB threads=11 | ARMED rss=91384kB threads=3 fds=8
+INFO  cycle 15: ACTIVE rss=91696kB threads=10 | ARMED rss=91388kB threads=3 fds=8
+INFO  cycle 16: ACTIVE rss=91824kB threads=10 | ARMED rss=91516kB threads=3 fds=8
+INFO  cycle 17: ACTIVE rss=91828kB threads=10 | ARMED rss=91520kB threads=3 fds=8
+INFO  cycle 18: ACTIVE rss=91840kB threads=10 | ARMED rss=91532kB threads=3 fds=8
+INFO  cycle 19: ACTIVE rss=91844kB threads=10 | ARMED rss=92316kB threads=4 fds=11
+INFO  cycle 20: ACTIVE rss=93076kB threads=11 | ARMED rss=92764kB threads=4 fds=11
+INFO  cycle 21: ACTIVE rss=93084kB threads=11 | ARMED rss=92716kB threads=4 fds=10
+INFO  cycle 22: ACTIVE rss=93084kB threads=11 | ARMED rss=92780kB threads=4 fds=11
+INFO  cycle 23: ACTIVE rss=93104kB threads=11 | ARMED rss=92724kB threads=4 fds=10
+INFO  cycle 24: ACTIVE rss=93088kB threads=11 | ARMED rss=92764kB threads=4 fds=11
+INFO  cycle 25: ACTIVE rss=93084kB threads=11 | ARMED rss=92788kB threads=4 fds=11
+PASS  25 activate/release cycles, daemon still running
+RESULT: all checks passed

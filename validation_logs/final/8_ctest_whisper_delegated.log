@@ -1,0 +1,46 @@
+Test project /home/rk/Documents/ARISE-V2/build
+      Start 109: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+ 1/19 Test #109: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup ...   Passed    0.27 sec
+      Start 143: ASRIntegrationTest.RepeatedCABIInferenceMemoryStabilityTest
+ 2/19 Test #143: ASRIntegrationTest.RepeatedCABIInferenceMemoryStabilityTest ...................................   Passed    0.00 sec
+      Start 187: CGroupManagerTest.DetectsActualCgroupV2Hierarchy
+ 3/19 Test #187: CGroupManagerTest.DetectsActualCgroupV2Hierarchy ..............................................   Passed    0.00 sec
+      Start 188: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot
+ 4/19 Test #188: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot .................................................   Passed    0.00 sec
+      Start 189: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation
+ 5/19 Test #189: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation ........................   Passed    0.00 sec
+      Start 190: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+ 6/19 Test #190: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback .........................***Skipped   0.00 sec
+      Start 191: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+ 7/19 Test #191: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess ...   Passed    0.01 sec
+      Start 192: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+ 8/19 Test #192: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations .........................   Passed    0.01 sec
+      Start 193: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+ 9/19 Test #193: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads ........   Passed    0.53 sec
+      Start 228: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself
+10/19 Test #228: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself .............................   Passed    0.21 sec
+      Start 229: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate
+11/19 Test #229: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate ............................   Passed    4.21 sec
+      Start 230: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy
+12/19 Test #230: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy ....................   Passed    5.61 sec
+      Start 231: StabilityRegression.SensorMonitorClassifiesAndClears
+13/19 Test #231: StabilityRegression.SensorMonitorClassifiesAndClears ..........................................   Passed    0.01 sec
+      Start 232: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi
+14/19 Test #232: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi ......................   Passed    0.01 sec
+      Start 233: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements
+15/19 Test #233: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements ..............................   Passed    0.21 sec
+      Start 234: StabilityRegression.CalibrationCanBeCancelled
+16/19 Test #234: StabilityRegression.CalibrationCanBeCancelled .................................................   Passed    0.06 sec
+      Start 235: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever
+17/19 Test #235: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever ............................   Passed    0.07 sec
+      Start 236: StabilityRegression.EngineShutdownNeverHangs
+18/19 Test #236: StabilityRegression.EngineShutdownNeverHangs ..................................................   Passed    0.16 sec
+      Start 237: StabilityRegression.CgroupReleaseAllowsReactivation
+19/19 Test #237: StabilityRegression.CgroupReleaseAllowsReactivation ...........................................   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 19
+
+Total Test time (real) =  11.41 sec
+
+The following tests did not run:
+	190 - CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback (Skipped)

@@ -1,0 +1,246 @@
+[2026-12-17 12:40:56.501] [arise] [info] [205189] [main] ARISE edge daemon starting with configuration: /home/rk/Documents/ARISE-V2/validation_logs/lifecycle_no_subgroup/contract.yaml
+[2026-12-17 12:40:56.502] [arise] [info] [205189] [PluginManager] Discovering plugins in directory: /home/rk/Documents/ARISE-V2/build
+[2026-12-17 12:40:56.502] [arise] [info] [205189] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-17 12:40:56.502] [arise] [info] [205189] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-17 12:40:56.502] [arise] [info] [205189] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-17 12:40:56.502] [arise] [info] [205189] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-17 12:40:56.502] [arise] [info] [205189] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-17 12:40:56.503] [arise] [info] [205189] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-17 12:40:56.503] [arise] [info] [205189] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-17 12:40:56.503] [arise] [info] [205189] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-17 12:40:56.503] [arise] [info] [205189] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-17 12:40:56.503] [arise] [info] [205189] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-17 12:40:56.503] [arise] [info] [205189] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-17 12:41:02.711] [arise] [info] [205189] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:02.713] [arise] [info] [205189] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[2026-12-17 12:41:02.714] [arise] [error] [205223] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:02.715] [arise] [info] [205189] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-17 12:41:02.715] [arise] [info] [205189] [InferenceManager] Preloading 1 models
+[2026-12-17 12:41:02.761] [arise] [info] [205189] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-17 12:41:02.761] [arise] [warning] [205189] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-17 12:41:02.761] [arise] [info] [205189] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-17 12:41:02.762] [arise] [info] [205235] [CalibrationModule] Calibrating model: patchtst
+[2026-12-17 12:41:02.903] [arise] [info] [205235] [CalibrationModule] patchtst: FPS=320.971924 P99=4.034445ms Power=0.000000W
+[2026-12-17 12:41:02.903] [arise] [warning] [205235] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-17 12:41:02.903] [arise] [info] [205235] [CalibrationModule] Calibration complete
+[2026-12-17 12:41:02.916] [arise] [info] [205189] [ActionExecutor] Starting execution loop
+[2026-12-17 12:41:02.921] [arise] [info] [205253] [ActionExecutor] Inference #1 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.818476ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:03.120] [arise] [info] [205253] [ActionExecutor] Inference #2 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.940696ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:03.321] [arise] [info] [205253] [ActionExecutor] Inference #3 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.308639ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:03.521] [arise] [info] [205253] [ActionExecutor] Inference #4 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.035758ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:03.721] [arise] [info] [205253] [ActionExecutor] Inference #5 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.839157ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 12:41:03.817] [arise] [info] [205189] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-17 12:41:03.823] [arise] [info] [205189] [ActionExecutor] Stopped execution loop
+[2026-12-17 12:41:03.913] [arise] [info] [205189] [TelemetryEngine] Stopped telemetry loop
+[2026-12-17 12:41:03.920] [arise] [info] [205189] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-17 12:41:04.521] [arise] [info] [205189] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:04.523] [arise] [info] [205189] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[2026-12-17 12:41:04.523] [arise] [error] [205329] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:04.524] [arise] [info] [205189] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-17 12:41:04.524] [arise] [info] [205189] [InferenceManager] Preloading 1 models
+[2026-12-17 12:41:04.544] [arise] [info] [205189] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-17 12:41:04.544] [arise] [warning] [205189] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-17 12:41:04.544] [arise] [info] [205189] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-17 12:41:04.544] [arise] [info] [205335] [CalibrationModule] Calibrating model: patchtst
+[2026-12-17 12:41:04.675] [arise] [info] [205335] [CalibrationModule] patchtst: FPS=343.849693 P99=3.245790ms Power=0.000000W
+[2026-12-17 12:41:04.675] [arise] [warning] [205335] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-17 12:41:04.675] [arise] [info] [205335] [CalibrationModule] Calibration complete
+[2026-12-17 12:41:04.685] [arise] [info] [205189] [ActionExecutor] Starting execution loop
+[2026-12-17 12:41:04.690] [arise] [info] [205341] [ActionExecutor] Inference #1 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.026267ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 12:41:04.890] [arise] [info] [205341] [ActionExecutor] Inference #2 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.617520ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:05.091] [arise] [info] [205341] [ActionExecutor] Inference #3 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.781388ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:05.290] [arise] [info] [205341] [ActionExecutor] Inference #4 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.581662ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:05.492] [arise] [info] [205341] [ActionExecutor] Inference #5 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.460948ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:05.586] [arise] [info] [205189] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-17 12:41:05.603] [arise] [info] [205189] [ActionExecutor] Stopped execution loop
+[2026-12-17 12:41:05.723] [arise] [info] [205189] [TelemetryEngine] Stopped telemetry loop
+[2026-12-17 12:41:05.751] [arise] [info] [205189] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-17 12:41:06.452] [arise] [info] [205189] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:06.454] [arise] [info] [205189] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[2026-12-17 12:41:06.455] [arise] [error] [205420] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:06.456] [arise] [info] [205189] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-17 12:41:06.456] [arise] [info] [205189] [InferenceManager] Preloading 1 models
+[2026-12-17 12:41:06.475] [arise] [info] [205189] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-17 12:41:06.475] [arise] [warning] [205189] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-17 12:41:06.475] [arise] [info] [205189] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-17 12:41:06.475] [arise] [info] [205426] [CalibrationModule] Calibrating model: patchtst
+[2026-12-17 12:41:06.598] [arise] [info] [205426] [CalibrationModule] patchtst: FPS=346.607203 P99=3.095487ms Power=0.000000W
+[2026-12-17 12:41:06.598] [arise] [warning] [205426] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-17 12:41:06.598] [arise] [info] [205426] [CalibrationModule] Calibration complete
+[2026-12-17 12:41:06.608] [arise] [info] [205189] [ActionExecutor] Starting execution loop
+[2026-12-17 12:41:06.613] [arise] [info] [205437] [ActionExecutor] Inference #1 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.374543ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:06.814] [arise] [info] [205437] [ActionExecutor] Inference #2 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.995462ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:07.014] [arise] [info] [205437] [ActionExecutor] Inference #3 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.960295ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:07.215] [arise] [info] [205437] [ActionExecutor] Inference #4 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.443656ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:07.416] [arise] [info] [205437] [ActionExecutor] Inference #5 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.436505ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:07.523] [arise] [info] [205189] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-17 12:41:07.529] [arise] [info] [205189] [ActionExecutor] Stopped execution loop
+[2026-12-17 12:41:07.654] [arise] [info] [205189] [TelemetryEngine] Stopped telemetry loop
+[2026-12-17 12:41:07.660] [arise] [info] [205189] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-17 12:41:08.361] [arise] [info] [205189] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:08.363] [arise] [info] [205189] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[2026-12-17 12:41:08.363] [arise] [error] [205514] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:41:08.364] [arise] [info] [205189] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-17 12:41:08.364] [arise] [info] [205189] [InferenceManager] Preloading 1 models
+[2026-12-17 12:41:08.377] [arise] [info] [205189] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-17 12:41:08.377] [arise] [warning] [205189] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-17 12:41:08.377] [arise] [info] [205189] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-17 12:41:08.378] [arise] [info] [205520] [CalibrationModule] Calibrating model: patchtst
+[2026-12-17 12:41:08.467] [arise] [info] [205520] [CalibrationModule] patchtst: FPS=498.252007 P99=2.371575ms Power=0.000000W
+[2026-12-17 12:41:08.467] [arise] [warning] [205520] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-17 12:41:08.467] [arise] [info] [205520] [CalibrationModule] Calibration complete
+[2026-12-17 12:41:08.475] [arise] [info] [205189] [ActionExecutor] Starting execution loop
+[2026-12-17 12:41:08.479] [arise] [info] [205526] [ActionExecutor] Inference #1 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.518313ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:08.679] [arise] [info] [205526] [ActionExecutor] Inference #2 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.937720ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:08.879] [arise] [info] [205526] [ActionExecutor] Inference #3 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.675166ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:09.081] [arise] [info] [205526] [ActionExecutor] Inference #4 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.599436ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:09.281] [arise] [info] [205526] [ActionExecutor] Inference #5 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.989530ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:09.479] [arise] [info] [205526] [ActionExecutor] Inference #6 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.924666ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:09.679] [arise] [info] [205526] [ActionExecutor] Inference #7 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.787948ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:09.880] [arise] [info] [205526] [ActionExecutor] Inference #8 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.441319ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:10.081] [arise] [info] [205526] [ActionExecutor] Inference #9 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.836161ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:10.281] [arise] [info] [205526] [ActionExecutor] Inference #10 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.053641ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:10.481] [arise] [info] [205526] [ActionExecutor] Inference #11 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.017984ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:10.682] [arise] [info] [205526] [ActionExecutor] Inference #12 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.959935ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:10.882] [arise] [info] [205526] [ActionExecutor] Inference #13 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.972328ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:11.081] [arise] [info] [205526] [ActionExecutor] Inference #14 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.617631ms | Temp: 57.000000C | Power: n/a
+[2026-12-17 12:41:11.282] [arise] [info] [205526] [ActionExecutor] Inference #15 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.840831ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:11.483] [arise] [info] [205526] [ActionExecutor] Inference #16 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.454067ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:11.681] [arise] [info] [205526] [ActionExecutor] Inference #17 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.746413ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:11.883] [arise] [info] [205526] [ActionExecutor] Inference #18 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.528966ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:12.082] [arise] [info] [205526] [ActionExecutor] Inference #19 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.667063ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:12.282] [arise] [info] [205526] [ActionExecutor] Inference #20 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.853534ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:12.483] [arise] [info] [205526] [ActionExecutor] Inference #21 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.362352ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:12.683] [arise] [info] [205526] [ActionExecutor] Inference #22 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.003617ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:12.884] [arise] [info] [205526] [ActionExecutor] Inference #23 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.424942ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:13.082] [arise] [info] [205526] [ActionExecutor] Inference #24 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.875395ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:13.282] [arise] [info] [205526] [ActionExecutor] Inference #25 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.468660ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:13.482] [arise] [info] [205526] [ActionExecutor] Inference #26 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.961538ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:13.682] [arise] [info] [205526] [ActionExecutor] Inference #27 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.697210ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:13.883] [arise] [info] [205526] [ActionExecutor] Inference #28 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.119054ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:14.084] [arise] [info] [205526] [ActionExecutor] Inference #29 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.825311ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:14.282] [arise] [info] [205526] [ActionExecutor] Inference #30 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.594266ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:14.483] [arise] [info] [205526] [ActionExecutor] Inference #31 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.802598ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:14.684] [arise] [info] [205526] [ActionExecutor] Inference #32 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.582827ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:14.883] [arise] [info] [205526] [ActionExecutor] Inference #33 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.061146ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:15.083] [arise] [info] [205526] [ActionExecutor] Inference #34 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.959784ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:15.283] [arise] [info] [205526] [ActionExecutor] Inference #35 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.887598ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:15.484] [arise] [info] [205526] [ActionExecutor] Inference #36 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.735512ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:15.683] [arise] [info] [205526] [ActionExecutor] Inference #37 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.890914ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:15.883] [arise] [info] [205526] [ActionExecutor] Inference #38 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.031509ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:16.083] [arise] [info] [205526] [ActionExecutor] Inference #39 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.963782ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:16.284] [arise] [info] [205526] [ActionExecutor] Inference #40 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.028613ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:16.484] [arise] [info] [205526] [ActionExecutor] Inference #41 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.739831ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:16.684] [arise] [info] [205526] [ActionExecutor] Inference #42 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.085331ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:16.884] [arise] [info] [205526] [ActionExecutor] Inference #43 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.985924ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:17.084] [arise] [info] [205526] [ActionExecutor] Inference #44 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.952020ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:17.285] [arise] [info] [205526] [ActionExecutor] Inference #45 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.351915ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:17.485] [arise] [info] [205526] [ActionExecutor] Inference #46 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.124414ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:17.685] [arise] [info] [205526] [ActionExecutor] Inference #47 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.752584ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:17.885] [arise] [info] [205526] [ActionExecutor] Inference #48 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.867701ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:18.085] [arise] [info] [205526] [ActionExecutor] Inference #49 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.927133ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:18.284] [arise] [info] [205526] [ActionExecutor] Inference #50 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.851330ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:18.485] [arise] [info] [205526] [ActionExecutor] Inference #51 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.973971ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:18.685] [arise] [info] [205526] [ActionExecutor] Inference #52 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.057428ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:18.885] [arise] [info] [205526] [ActionExecutor] Inference #53 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.178747ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:19.085] [arise] [info] [205526] [ActionExecutor] Inference #54 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.011542ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:19.287] [arise] [info] [205526] [ActionExecutor] Inference #55 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 6.053115ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:19.485] [arise] [info] [205526] [ActionExecutor] Inference #56 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.187774ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:19.686] [arise] [info] [205526] [ActionExecutor] Inference #57 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.534396ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:19.885] [arise] [info] [205526] [ActionExecutor] Inference #58 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.114436ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:20.086] [arise] [info] [205526] [ActionExecutor] Inference #59 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.416424ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:20.285] [arise] [info] [205526] [ActionExecutor] Inference #60 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.442801ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:20.487] [arise] [info] [205526] [ActionExecutor] Inference #61 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.284709ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:20.686] [arise] [info] [205526] [ActionExecutor] Inference #62 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.092344ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:20.886] [arise] [info] [205526] [ActionExecutor] Inference #63 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.166173ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:21.086] [arise] [info] [205526] [ActionExecutor] Inference #64 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.918607ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:21.286] [arise] [info] [205526] [ActionExecutor] Inference #65 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.229893ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:21.486] [arise] [info] [205526] [ActionExecutor] Inference #66 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.834388ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:21.686] [arise] [info] [205526] [ActionExecutor] Inference #67 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.663216ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:21.886] [arise] [info] [205526] [ActionExecutor] Inference #68 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.021200ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:22.087] [arise] [info] [205526] [ActionExecutor] Inference #69 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.552300ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:22.287] [arise] [info] [205526] [ActionExecutor] Inference #70 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.979814ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:22.486] [arise] [info] [205526] [ActionExecutor] Inference #71 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.879253ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:22.687] [arise] [info] [205526] [ActionExecutor] Inference #72 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.367843ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:22.887] [arise] [info] [205526] [ActionExecutor] Inference #73 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.492807ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:23.087] [arise] [info] [205526] [ActionExecutor] Inference #74 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.981275ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:23.287] [arise] [info] [205526] [ActionExecutor] Inference #75 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.164981ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:23.487] [arise] [info] [205526] [ActionExecutor] Inference #76 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.114205ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:23.687] [arise] [info] [205526] [ActionExecutor] Inference #77 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.965826ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:23.887] [arise] [info] [205526] [ActionExecutor] Inference #78 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.302740ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:24.087] [arise] [info] [205526] [ActionExecutor] Inference #79 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.064161ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:24.288] [arise] [info] [205526] [ActionExecutor] Inference #80 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.382711ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:24.488] [arise] [info] [205526] [ActionExecutor] Inference #81 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.238038ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:24.686] [arise] [info] [205526] [ActionExecutor] Inference #82 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.844645ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:24.887] [arise] [info] [205526] [ActionExecutor] Inference #83 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.943652ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:25.087] [arise] [info] [205526] [ActionExecutor] Inference #84 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.901903ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:25.287] [arise] [info] [205526] [ActionExecutor] Inference #85 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 2.968990ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:25.488] [arise] [info] [205526] [ActionExecutor] Inference #86 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.213211ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:25.688] [arise] [info] [205526] [ActionExecutor] Inference #87 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.040937ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:25.888] [arise] [info] [205526] [ActionExecutor] Inference #88 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.442200ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:26.088] [arise] [info] [205526] [ActionExecutor] Inference #89 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.939927ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:26.288] [arise] [info] [205526] [ActionExecutor] Inference #90 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.935569ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:26.490] [arise] [info] [205526] [ActionExecutor] Inference #91 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.034127ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:26.690] [arise] [info] [205526] [ActionExecutor] Inference #92 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.089230ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:26.890] [arise] [info] [205526] [ActionExecutor] Inference #93 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.670312ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 12:41:27.089] [arise] [info] [205526] [ActionExecutor] Inference #94 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.958592ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:27.289] [arise] [info] [205526] [ActionExecutor] Inference #95 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.962359ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:27.489] [arise] [info] [205526] [ActionExecutor] Inference #96 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.793913ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:27.689] [arise] [info] [205526] [ActionExecutor] Inference #97 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.687391ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:27.889] [arise] [info] [205526] [ActionExecutor] Inference #98 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.810303ms | Temp: 54.000000C | Power: n/a
+[2026-12-17 12:41:28.089] [arise] [info] [205526] [ActionExecutor] Inference #99 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.700696ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:28.290] [arise] [info] [205526] [ActionExecutor] Inference #100 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.984251ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:28.490] [arise] [info] [205526] [ActionExecutor] Inference #101 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.686031ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:28.690] [arise] [info] [205526] [ActionExecutor] Inference #102 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.949195ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:28.890] [arise] [info] [205526] [ActionExecutor] Inference #103 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.750641ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:29.090] [arise] [info] [205526] [ActionExecutor] Inference #104 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.121038ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:29.291] [arise] [info] [205526] [ActionExecutor] Inference #105 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.126488ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:29.491] [arise] [info] [205526] [ActionExecutor] Inference #106 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.899231ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:29.690] [arise] [info] [205526] [ActionExecutor] Inference #107 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.916353ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:29.891] [arise] [info] [205526] [ActionExecutor] Inference #108 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.086593ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:30.090] [arise] [info] [205526] [ActionExecutor] Inference #109 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.427903ms | Temp: 53.000000C | Power: n/a
+[2026-12-17 12:41:30.291] [arise] [info] [205526] [ActionExecutor] Inference #110 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.810413ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:30.490] [arise] [info] [205526] [ActionExecutor] Inference #111 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.617299ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:30.691] [arise] [info] [205526] [ActionExecutor] Inference #112 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.188405ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:30.910] [arise] [info] [205526] [ActionExecutor] Inference #113 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.281570ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:31.091] [arise] [info] [205526] [ActionExecutor] Inference #114 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.016912ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:31.293] [arise] [info] [205526] [ActionExecutor] Inference #115 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 6.057964ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:31.492] [arise] [info] [205526] [ActionExecutor] Inference #116 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.859177ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:31.692] [arise] [info] [205526] [ActionExecutor] Inference #117 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 5.030570ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:31.892] [arise] [info] [205526] [ActionExecutor] Inference #118 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.512144ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:32.092] [arise] [info] [205526] [ActionExecutor] Inference #119 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.261452ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:32.291] [arise] [info] [205526] [ActionExecutor] Inference #120 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.128812ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:32.491] [arise] [info] [205526] [ActionExecutor] Inference #121 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.035657ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:32.691] [arise] [info] [205526] [ActionExecutor] Inference #122 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.650271ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:32.892] [arise] [info] [205526] [ActionExecutor] Inference #123 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.243599ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:33.092] [arise] [info] [205526] [ActionExecutor] Inference #124 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 4.260471ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:33.292] [arise] [info] [205526] [ActionExecutor] Inference #125 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 3.992967ms | Temp: 52.000000C | Power: n/a
+[2026-12-17 12:41:33.396] [arise] [info] [205189] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-17 12:41:33.408] [arise] [info] [205189] [ActionExecutor] Stopped execution loop
+[2026-12-17 12:41:33.563] [arise] [info] [205189] [TelemetryEngine] Stopped telemetry loop
+[2026-12-17 12:41:33.604] [arise] [info] [205189] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-17 12:41:33.604] [arise] [info] [205189] [main] ARISE edge daemon exiting gracefully

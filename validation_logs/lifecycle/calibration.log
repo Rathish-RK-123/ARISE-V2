@@ -1,0 +1,32 @@
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [main] ARISE edge daemon starting with configuration: /home/rk/Documents/ARISE-V2/validation_logs/lifecycle/contract-slow.yaml
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [PluginManager] Discovering plugins in directory: /home/rk/Documents/ARISE-V2/build
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-17 12:40:36.447] [arise] [info] [204827] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-17 12:40:36.448] [arise] [info] [204827] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-17 12:40:36.448] [arise] [info] [204827] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-17 12:40:36.448] [arise] [info] [204827] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-17 12:40:36.448] [arise] [info] [204827] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-17 12:40:36.448] [arise] [info] [204827] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-17 12:40:36.448] [arise] [info] [204827] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-17 12:40:36.548] [arise] [info] [204827] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:40:36.550] [arise] [info] [204827] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[2026-12-17 12:40:36.550] [arise] [error] [204847] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:40:36.551] [arise] [info] [204827] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-17 12:40:36.552] [arise] [info] [204827] [InferenceManager] Preloading 1 models
+[2026-12-17 12:40:36.584] [arise] [info] [204827] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-17 12:40:36.584] [arise] [warning] [204827] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-17 12:40:36.584] [arise] [info] [204827] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-17 12:40:36.585] [arise] [info] [204854] [CalibrationModule] Calibrating model: patchtst
+[2026-12-17 12:40:38.686] [arise] [info] [204854] [CalibrationModule] Calibration cancelled
+[2026-12-17 12:40:38.750] [arise] [info] [204827] [TelemetryEngine] Stopped telemetry loop
+[2026-12-17 12:40:38.756] [arise] [info] [204827] [main] Activation cancelled during calibration; workload remains ARMED
+[2026-12-17 12:40:38.856] [arise] [info] [204827] [main] ARISE edge daemon exiting gracefully

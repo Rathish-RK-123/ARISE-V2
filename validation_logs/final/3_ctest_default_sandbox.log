@@ -1,0 +1,694 @@
+Test project /home/rk/Documents/ARISE-V2/build
+        Start  72: ONNXEngineTest.LoadsRealModelAndExecutesInference
+        Start 104: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+        Start 110: IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+        Start 111: IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+  1/206 Test #104: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput .......................................***Failed    0.01 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PluginOutputBridgeTest
+[ RUN      ] PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+[2026-12-17 12:38:53.019] [arise] [info] [4] [PluginManager] Discovering plugins in directory: /home/rk/Documents/ARISE-V2/build
+[2026-12-17 12:38:53.020] [arise] [info] [4] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-17 12:38:53.021] [arise] [info] [4] [PluginManager] Activated plugin for workload: AnomalyDetection
+/home/rk/Documents/ARISE-V2/tests/plugin_input_contract_test.cpp:106: Failure
+Value of: model
+  Actual: false
+Expected: true
+Google Test trace:
+/home/rk/Documents/ARISE-V2/tests/plugin_input_contract_test.cpp:99: AnomalyDetection
+
+[  FAILED  ] PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput (4 ms)
+[----------] 1 test from PluginOutputBridgeTest (4 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (4 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+
+ 1 FAILED TEST
+
+        Start 159: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+  2/206 Test #110: IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider ..............***Failed    0.01 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IntegrationRuntimeLoopTest
+[ RUN      ] IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+unknown file: Failure
+C++ exception with description "models[heavy].path: file not found: tests/fixtures/heavy.onnx" thrown in the test body.
+
+[  FAILED  ] IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider (2 ms)
+[----------] 1 test from IntegrationRuntimeLoopTest (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+
+ 1 FAILED TEST
+
+        Start 160: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+  3/206 Test #159: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback ...........................***Failed    0.00 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CGroupManagerTest
+[ RUN      ] CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+/home/rk/Documents/ARISE-V2/tests/arbiter_test.cpp:101: Failure
+Expected equality of these values:
+  result.error().code
+    Which is: 4-byte object <00-00 00-00>
+  CgroupErrorCode::CgroupPermissionDenied
+    Which is: 4-byte object <01-00 00-00>
+create ARISE workload subtree: Read-only file system
+
+[  FAILED  ] CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback (0 ms)
+[----------] 1 test from CGroupManagerTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+
+ 1 FAILED TEST
+
+        Start 161: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+  4/206 Test #160: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess .....***Failed    0.00 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CGroupManagerIntegrationTest
+[ RUN      ] CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+/home/rk/Documents/ARISE-V2/tests/arbiter_test.cpp:112: Failure
+Value of: manager.create_workload_cgroup("real-workload-a")
+  Actual: false
+Expected: true
+
+[  FAILED  ] CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess (0 ms)
+[----------] 1 test from CGroupManagerIntegrationTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+
+ 1 FAILED TEST
+
+        Start 162: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+  5/206 Test #161: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations ...........................***Failed    0.00 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CGroupManagerIntegrationTest
+[ RUN      ] CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+/home/rk/Documents/ARISE-V2/tests/arbiter_test.cpp:150: Failure
+Value of: operation.get()
+  Actual: false
+Expected: true
+
+[  FAILED  ] CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations (0 ms)
+[----------] 1 test from CGroupManagerIntegrationTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+
+ 1 FAILED TEST
+
+        Start 173: RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+  6/206 Test #162: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads ..........***Failed    0.00 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ResourceArbiterIntegrationTest
+[ RUN      ] ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+/home/rk/Documents/ARISE-V2/tests/arbiter_test.cpp:165: Failure
+Value of: arbiter.register_tenant(tenant_a)
+  Actual: false
+Expected: true
+
+[  FAILED  ] ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads (0 ms)
+[----------] 1 test from ResourceArbiterIntegrationTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+
+ 1 FAILED TEST
+
+        Start 192: ProductionPackagingTest.VerifiedPackageArtifactsExist
+  7/206 Test #173: RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd .....................................***Failed    0.00 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RuntimePhase3Test
+[ RUN      ] RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+/home/rk/Documents/ARISE-V2/tests/phase3_runtime_test.cpp:779: Failure
+Value of: fs::is_regular_file(tts_model)
+  Actual: false
+Expected: true
+
+[  FAILED  ] RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd (0 ms)
+[----------] 1 test from RuntimePhase3Test (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+
+ 1 FAILED TEST
+
+        Start 169: RuntimePhase3Test.CalibratesRealOnnxControlsWithoutBlockingRecoversAndFailsSafe
+  8/206 Test #192: ProductionPackagingTest.VerifiedPackageArtifactsExist ...........................................***Failed    0.00 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = ProductionPackagingTest.VerifiedPackageArtifactsExist
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ProductionPackagingTest
+[ RUN      ] ProductionPackagingTest.VerifiedPackageArtifactsExist
+/home/rk/Documents/ARISE-V2/tests/production_packaging_test.cpp:10: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-x86_64.deb")
+  Actual: false
+Expected: true
+
+/home/rk/Documents/ARISE-V2/tests/production_packaging_test.cpp:11: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-x86_64.tar.gz")
+  Actual: false
+Expected: true
+
+/home/rk/Documents/ARISE-V2/tests/production_packaging_test.cpp:12: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-aarch64.deb")
+  Actual: false
+Expected: true
+
+/home/rk/Documents/ARISE-V2/tests/production_packaging_test.cpp:13: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-aarch64.tar.gz")
+  Actual: false
+Expected: true
+
+[  FAILED  ] ProductionPackagingTest.VerifiedPackageArtifactsExist (0 ms)
+[----------] 1 test from ProductionPackagingTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] ProductionPackagingTest.VerifiedPackageArtifactsExist
+
+ 1 FAILED TEST
+
+        Start 199: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy
+  9/206 Test  #72: ONNXEngineTest.LoadsRealModelAndExecutesInference ...............................................***Failed    0.02 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = ONNXEngineTest.LoadsRealModelAndExecutesInference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ONNXEngineTest
+[ RUN      ] ONNXEngineTest.LoadsRealModelAndExecutesInference
+[0;93m2026-12-17 12:38:53.032134178 [W:onnxruntime:ARISE_ONNX, telemetry.cc:800 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+/home/rk/Documents/ARISE-V2/tests/backend_test.cpp:256: Failure
+Value of: bool(model_res)
+  Actual: false
+Expected: true
+Failed to load real ONNX model: Standard exception loading model: Load model from ../../tests/fixtures/tiny_add.onnx failed:Load model ../../tests/fixtures/tiny_add.onnx failed. File doesn't exist
+
+[  FAILED  ] ONNXEngineTest.LoadsRealModelAndExecutesInference (15 ms)
+[----------] 1 test from ONNXEngineTest (15 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (15 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] ONNXEngineTest.LoadsRealModelAndExecutesInference
+
+ 1 FAILED TEST
+
+        Start 136: AnomalyPluginTest.DynamicCAbiRoutesModelsAndReturnsOwnedRealScores
+ 10/206 Test #111: IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference ..................***Failed    0.41 sec
+Running main() from /home/rk/Documents/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IntegrationRuntimeLoopTest
+[ RUN      ] IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon6/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 12:38:53.025] [arise] [info] [7] [TelemetryEngine] Starting 200ms telemetry loop
+[2026-12-17 12:38:53.025] [arise] [error] [13] [TelemetryEngine] Failed to read power
+[2026-12-17 12:38:53.425] [arise] [info] [7] [TelemetryEngine] Stopped telemetry loop
+/home/rk/Documents/ARISE-V2/tests/integration_runtime_loop_test.cpp:278: Failure
+Value of: fs::exists(model_path)
+  Actual: false
+Expected: true
+tiny_add.onnx must exist for zero-mock test
+
+[  FAILED  ] IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference (404 ms)
+[----------] 1 test from IntegrationRuntimeLoopTest (404 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (404 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+
+ 1 FAILED TEST
+
+        Start 198: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate
+ 11/206 Test #136: AnomalyPluginTest.DynamicCAbiRoutesModelsAndReturnsOwnedRealScores ..............................   Passed    3.84 sec
+        Start 137: AnomalyPluginTest.FrequencyDegradationReducesRealScoringAndRecoveryRestoresAdmission
+ 12/206 Test #198: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate ..............................   Passed    4.21 sec
+        Start 133: AnomalyEngineTest.ScoresHeldOutObservedClimateVectorsWithRealIsolationForest
+ 13/206 Test #199: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy ......................   Passed    5.81 sec
+        Start 135: AnomalyEngineTest.CancelsQueuedRealScoreBeforeExecution
+ 14/206 Test #137: AnomalyPluginTest.FrequencyDegradationReducesRealScoringAndRecoveryRestoresAdmission ............   Passed    2.23 sec
+        Start 134: AnomalyEngineTest.AsyncControlTicksRemainBelow200msAndRepeatedScoringIsRssStable
+ 15/206 Test #133: AnomalyEngineTest.ScoresHeldOutObservedClimateVectorsWithRealIsolationForest ....................   Passed    1.96 sec
+        Start  41: SafetyTestFixture.DiscoveredSensorReadFailure_TriggersShutdown
+ 16/206 Test #135: AnomalyEngineTest.CancelsQueuedRealScoreBeforeExecution .........................................   Passed    1.95 sec
+        Start  85: TelemetryTest.CleanStopStartBehavior
+ 17/206 Test #134: AnomalyEngineTest.AsyncControlTicksRemainBelow200msAndRepeatedScoringIsRssStable ................   Passed    2.04 sec
+        Start 170: RuntimePhase3Test.OneHundredRealActivationDeactivationCyclesAreResourceStable
+ 18/206 Test #170: RuntimePhase3Test.OneHundredRealActivationDeactivationCyclesAreResourceStable ...................   Passed    0.37 sec
+        Start  81: TelemetryTest.NormalSnapshot
+ 19/206 Test  #85: TelemetryTest.CleanStopStartBehavior ............................................................   Passed    0.81 sec
+        Start  84: TelemetryTest.ThrottleDetection
+ 20/206 Test  #41: SafetyTestFixture.DiscoveredSensorReadFailure_TriggersShutdown ..................................   Passed    2.21 sec
+        Start  82: TelemetryTest.MissingTemperature
+ 21/206 Test  #81: TelemetryTest.NormalSnapshot ....................................................................   Passed    0.41 sec
+        Start  83: TelemetryTest.MissingPower
+ 22/206 Test  #84: TelemetryTest.ThrottleDetection .................................................................   Passed    0.41 sec
+        Start 130: TimeSeriesPluginTest.FrequencyDegradationReducesRealExecutionAndRecoveryRestoresAdmission
+ 23/206 Test  #82: TelemetryTest.MissingTemperature ................................................................   Passed    0.41 sec
+        Start 143: RLPolicyPluginTest.FrequencyDegradationReducesRealPolicyExecutionAndRecoveryRestoresAdmission
+ 24/206 Test #130: TimeSeriesPluginTest.FrequencyDegradationReducesRealExecutionAndRecoveryRestoresAdmission .......   Passed    0.31 sec
+        Start 114: TTSEngineTest.AsyncSynthesisKeepsControlTicksBelow200msAndRssStable
+ 25/206 Test  #83: TelemetryTest.MissingPower ......................................................................   Passed    0.41 sec
+        Start  71: LlamaEngineTest.ConcurrentRequests
+ 26/206 Test #143: RLPolicyPluginTest.FrequencyDegradationReducesRealPolicyExecutionAndRecoveryRestoresAdmission ...   Passed    0.27 sec
+        Start 154: SensorFusionTest.FrequencyDegradationReducesRealFusionAdmissionAndRecoveryRestoresIt
+ 27/206 Test #114: TTSEngineTest.AsyncSynthesisKeepsControlTicksBelow200msAndRssStable .............................   Passed    0.25 sec
+        Start 123: NLPPluginTest.TruncationLeverAndRecoveryChangeTheRealModelInput
+ 28/206 Test  #71: LlamaEngineTest.ConcurrentRequests ..............................................................   Passed    0.26 sec
+        Start 119: NLPEngineTest.RunsTrainedSentimentInferenceFromUtf8Text
+ 29/206 Test #154: SensorFusionTest.FrequencyDegradationReducesRealFusionAdmissionAndRecoveryRestoresIt ............   Passed    0.24 sec
+        Start  40: SafetyTestFixture.ZeroSensorEnvironment_NoShutdown
+ 30/206 Test #119: NLPEngineTest.RunsTrainedSentimentInferenceFromUtf8Text .........................................   Passed    0.20 sec
+        Start  42: SafetyTestFixture.NormalSensorReading_NoShutdown
+ 31/206 Test #123: NLPPluginTest.TruncationLeverAndRecoveryChangeTheRealModelInput .................................   Passed    0.25 sec
+        Start 122: NLPPluginLifecycleTest.CreatesLoadsInfersAndDestroysCAbiResources
+ 32/206 Test  #40: SafetyTestFixture.ZeroSensorEnvironment_NoShutdown ..............................................   Passed    0.21 sec
+        Start  38: SafetyTestFixture.WritesLastExitCodeFileOnShutdown
+ 33/206 Test  #42: SafetyTestFixture.NormalSensorReading_NoShutdown ................................................   Passed    0.21 sec
+        Start  34: SafetyTestFixture.DoesNotShutdown_Below85C
+ 34/206 Test #122: NLPPluginLifecycleTest.CreatesLoadsInfersAndDestroysCAbiResources ...............................   Passed    0.18 sec
+        Start  36: SafetyTestFixture.ForcesShutdown_WithNullBus
+ 35/206 Test  #38: SafetyTestFixture.WritesLastExitCodeFileOnShutdown ..............................................   Passed    0.21 sec
+        Start  33: SafetyTestFixture.ForcesShutdown_At85C_EvenWithNoFSM
+ 36/206 Test  #34: SafetyTestFixture.DoesNotShutdown_Below85C ......................................................   Passed    0.21 sec
+        Start  35: SafetyTestFixture.ForcesShutdown_WithNullFSM_NullPolicyEngine
+ 37/206 Test  #36: SafetyTestFixture.ForcesShutdown_WithNullBus ....................................................   Passed    0.21 sec
+        Start 124: NLPPluginTest.DynamicLibraryCAbiTokenizesAndFreesOwnedLogits
+ 38/206 Test  #33: SafetyTestFixture.ForcesShutdown_At85C_EvenWithNoFSM ............................................   Passed    0.21 sec
+        Start 197: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself
+ 39/206 Test #124: NLPPluginTest.DynamicLibraryCAbiTokenizesAndFreesOwnedLogits ....................................   Passed    0.18 sec
+        Start 202: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements
+ 40/206 Test  #35: SafetyTestFixture.ForcesShutdown_WithNullFSM_NullPolicyEngine ...................................   Passed    0.21 sec
+        Start 120: NLPEngineTest.AsyncOnnxInferenceKeepsControlTicksBelow200msAndMeasuresRss
+ 41/206 Test #169: RuntimePhase3Test.CalibratesRealOnnxControlsWithoutBlockingRecoversAndFailsSafe .................   Passed   10.43 sec
+        Start 205: StabilityRegression.EngineShutdownNeverHangs
+ 42/206 Test #197: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself ...............................   Passed    0.21 sec
+        Start 127: TimeSeriesEngineTest.AsyncControlTicksRemainBelow200msAndRepeatedInferenceIsRssStable
+ 43/206 Test #202: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements ................................   Passed    0.21 sec
+        Start  43: SafetyTestFixture.JThreadCleanShutdown
+ 44/206 Test #120: NLPEngineTest.AsyncOnnxInferenceKeepsControlTicksBelow200msAndMeasuresRss .......................   Passed    0.19 sec
+        Start 129: TimeSeriesPluginTest.DynamicCAbiRoutesHandlesAndReturnsOwnedRealForecast
+ 45/206 Test #205: StabilityRegression.EngineShutdownNeverHangs ....................................................   Passed    0.13 sec
+        Start 171: RuntimePhase3Test.OrchestratesRealOnnxPatchTSTWorkloadEndToEnd
+ 46/206 Test #127: TimeSeriesEngineTest.AsyncControlTicksRemainBelow200msAndRepeatedInferenceIsRssStable ...........   Passed    0.10 sec
+        Start 117: TTSPluginTest.DegradationAndRecoveryChangeActualPcmDuration
+ 47/206 Test #171: RuntimePhase3Test.OrchestratesRealOnnxPatchTSTWorkloadEndToEnd ..................................   Passed    0.08 sec
+        Start 203: StabilityRegression.CalibrationCanBeCancelled
+ 48/206 Test #129: TimeSeriesPluginTest.DynamicCAbiRoutesHandlesAndReturnsOwnedRealForecast ........................   Passed    0.08 sec
+        Start 126: TimeSeriesEngineTest.RunsRealPatchTSTOnObservedClimateSeries
+ 49/206 Test  #43: SafetyTestFixture.JThreadCleanShutdown ..........................................................   Passed    0.11 sec
+        Start 128: TimeSeriesEngineTest.CancelsQueuedRealForecastBeforeExecution
+ 50/206 Test #117: TTSPluginTest.DegradationAndRecoveryChangeActualPcmDuration .....................................   Passed    0.08 sec
+        Start  69: LlamaEngineTest.AsyncSubmitWaitAndStreaming
+ 51/206 Test #203: StabilityRegression.CalibrationCanBeCancelled ...................................................   Passed    0.06 sec
+        Start 204: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever
+ 52/206 Test #126: TimeSeriesEngineTest.RunsRealPatchTSTOnObservedClimateSeries ....................................   Passed    0.06 sec
+        Start 118: TTSPluginTest.DynamicLibraryCAbiSynthesizesAndFreesOwnedPcm
+ 53/206 Test #128: TimeSeriesEngineTest.CancelsQueuedRealForecastBeforeExecution ...................................   Passed    0.05 sec
+        Start 113: TTSEngineTest.SynthesizesAudioFromTextFixture
+ 54/206 Test #118: TTSPluginTest.DynamicLibraryCAbiSynthesizesAndFreesOwnedPcm .....................................   Passed    0.03 sec
+        Start 116: TTSPluginTest.CAbiSynthesizesAndTransfersOwnedPcm
+ 55/206 Test #113: TTSEngineTest.SynthesizesAudioFromTextFixture ...................................................   Passed    0.03 sec
+        Start 142: RLPolicyPluginTest.DynamicCAbiRoutesHandlesAndReturnsOwnedRealActions
+ 56/206 Test #204: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever ..............................   Passed    0.05 sec
+        Start 140: RLPolicyEngineTest.AsyncControlTicksRemainBelow200msAndRepeatedInferenceIsRssStable
+ 57/206 Test  #69: LlamaEngineTest.AsyncSubmitWaitAndStreaming .....................................................   Passed    0.06 sec
+        Start 139: RLPolicyEngineTest.RunsRealGo1PpoPolicyOnSourceDerivedStates
+ 58/206 Test #116: TTSPluginTest.CAbiSynthesizesAndTransfersOwnedPcm ...............................................   Passed    0.03 sec
+        Start 141: RLPolicyEngineTest.CancelsQueuedRealPolicyInferenceBeforeExecution
+ 59/206 Test #140: RLPolicyEngineTest.AsyncControlTicksRemainBelow200msAndRepeatedInferenceIsRssStable .............   Passed    0.03 sec
+        Start  59: CalibrationTest.PersistsToSQLite
+ 60/206 Test #142: RLPolicyPluginTest.DynamicCAbiRoutesHandlesAndReturnsOwnedRealActions ...........................   Passed    0.03 sec
+ 61/206 Test #139: RLPolicyEngineTest.RunsRealGo1PpoPolicyOnSourceDerivedStates ....................................   Passed    0.03 sec
+        Start  66: InferenceManagerTest.O1ContextSwitchingIsFast
+        Start 147: RoboticsWorkloadTest.ProfileSnapshotsRemainNonBlockingDuringConcurrentActionsAndRssStable
+ 62/206 Test  #59: CalibrationTest.PersistsToSQLite ................................................................   Passed    0.01 sec
+        Start  61: CalibrationTest.RCFitProducesReasonableParams
+ 63/206 Test #147: RoboticsWorkloadTest.ProfileSnapshotsRemainNonBlockingDuringConcurrentActionsAndRssStable .......   Passed    0.01 sec
+        Start 168: RuntimePhase3Test.StopReleasesActiveModelsAndWorkersBeforeRearming
+ 64/206 Test  #66: InferenceManagerTest.O1ContextSwitchingIsFast ...................................................   Passed    0.01 sec
+        Start  92: WALTest.CVPluginActionPayloads
+ 65/206 Test #141: RLPolicyEngineTest.CancelsQueuedRealPolicyInferenceBeforeExecution ..............................   Passed    0.03 sec
+        Start 103: PluginInputContractTest.EveryBuiltDomainPluginExportsAndProducesOwnedInputs
+ 66/206 Test #168: RuntimePhase3Test.StopReleasesActiveModelsAndWorkersBeforeRearming ..............................   Passed    0.01 sec
+        Start 115: TTSPluginTest.ManifestAndMetrics
+ 67/206 Test  #92: WALTest.CVPluginActionPayloads ..................................................................   Passed    0.01 sec
+        Start 125: NLPPluginTest.ManifestAndMetrics
+ 68/206 Test  #61: CalibrationTest.RCFitProducesReasonableParams ...................................................   Passed    0.01 sec
+        Start 107: NonCVValidationTest.PluginManagerLoadsAndActivatesNonCVPlugin
+ 69/206 Test #103: PluginInputContractTest.EveryBuiltDomainPluginExportsAndProducesOwnedInputs .....................   Passed    0.01 sec
+        Start 166: RuntimePhase3Test.RequiresRealInputProviderAndRejectsUnverifiedAcceleratorSelection
+ 70/206 Test #115: TTSPluginTest.ManifestAndMetrics ................................................................   Passed    0.01 sec
+        Start 167: RuntimePhase3Test.InitializeArmsWithoutLoadingWeightsUntilExplicitActivation
+ 71/206 Test #125: NLPPluginTest.ManifestAndMetrics ................................................................   Passed    0.01 sec
+        Start  39: SafetyTestFixture.UsesUniversalSensorProviderDiscovery
+ 72/206 Test #107: NonCVValidationTest.PluginManagerLoadsAndActivatesNonCVPlugin ...................................   Passed    0.01 sec
+        Start  57: CalibrationTest.CalibratesModelsAndProducesProfiles
+ 73/206 Test #166: RuntimePhase3Test.RequiresRealInputProviderAndRejectsUnverifiedAcceleratorSelection .............   Passed    0.01 sec
+        Start 178: ProductionFoundationTest.PluginManagerDiscoversEnvPluginDir
+ 74/206 Test #167: RuntimePhase3Test.InitializeArmsWithoutLoadingWeightsUntilExplicitActivation ....................   Passed    0.01 sec
+        Start  67: InferenceManagerTest.RoutesInferenceToActiveModel
+ 75/206 Test  #39: SafetyTestFixture.UsesUniversalSensorProviderDiscovery ..........................................   Passed    0.01 sec
+        Start  65: InferenceManagerTest.InitializesAndPreloadsModels
+ 76/206 Test  #57: CalibrationTest.CalibratesModelsAndProducesProfiles .............................................   Passed    0.01 sec
+        Start  96: PluginManagerTest.HandleAPIMismatch
+ 77/206 Test #178: ProductionFoundationTest.PluginManagerDiscoversEnvPluginDir .....................................   Passed    0.01 sec
+        Start  10: FSMTestFixture.EscalationFromModelAdaptedToRateReduced
+ 78/206 Test  #67: InferenceManagerTest.RoutesInferenceToActiveModel ...............................................   Passed    0.01 sec
+        Start  25: FSMTestFixture.RecoveryStepsDownOneLevel_NotMultiple
+ 79/206 Test  #65: InferenceManagerTest.InitializesAndPreloadsModels ...............................................   Passed    0.01 sec
+        Start  21: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_RateReduced
+ 80/206 Test  #96: PluginManagerTest.HandleAPIMismatch .............................................................   Passed    0.01 sec
+ 81/206 Test  #10: FSMTestFixture.EscalationFromModelAdaptedToRateReduced ..........................................   Passed    0.01 sec
+        Start  99: PluginManagerTest.SurviveAllFailures
+        Start  91: WALTest.SyntheticFSMExecution
+ 82/206 Test  #25: FSMTestFixture.RecoveryStepsDownOneLevel_NotMultiple ............................................   Passed    0.01 sec
+        Start  80: PolicyEngineTest.EmergencyFPSFormulaParameterized
+ 83/206 Test  #21: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_RateReduced ......................................   Passed    0.01 sec
+        Start  87: SensorDiscoveryTest.HwmonOnlySystem
+ 84/206 Test  #99: PluginManagerTest.SurviveAllFailures ............................................................   Passed    0.01 sec
+ 85/206 Test  #91: WALTest.SyntheticFSMExecution ...................................................................   Passed    0.01 sec
+        Start  95: PluginManagerTest.HandleMissingSymbols
+        Start   3: FSMTestFixture.StartsInNominal
+ 86/206 Test  #80: PolicyEngineTest.EmergencyFPSFormulaParameterized ...............................................   Passed    0.01 sec
+ 87/206 Test  #87: SensorDiscoveryTest.HwmonOnlySystem .............................................................   Passed    0.01 sec
+        Start 175: ProductionFoundationTest.ModelResolverResolvesDirectExistingFile
+        Start  18: FSMTestFixture.RecoveryBlocked_TempNotLowEnough_ModelAdapted
+ 88/206 Test  #95: PluginManagerTest.HandleMissingSymbols ..........................................................   Passed    0.01 sec
+ 89/206 Test   #3: FSMTestFixture.StartsInNominal ..................................................................   Passed    0.01 sec
+        Start  93: PluginManagerTest.InvalidDirectory
+        Start  86: SensorDiscoveryTest.NonRPiThermalZoneLayout
+ 90/206 Test #175: ProductionFoundationTest.ModelResolverResolvesDirectExistingFile ................................   Passed    0.01 sec
+ 91/206 Test  #18: FSMTestFixture.RecoveryBlocked_TempNotLowEnough_ModelAdapted ....................................   Passed    0.01 sec
+        Start 164: HardwareInventoryPhase3Test.DiscoversLinuxInventoryWithoutClaimingExecutionSupport
+        Start   7: FSMTestFixture.NominalToEmergency_AtTHard
+ 92/206 Test  #93: PluginManagerTest.InvalidDirectory ..............................................................   Passed    0.01 sec
+        Start  60: CalibrationTest.RefuseStartPolicyPublishesFatalError
+ 93/206 Test  #86: SensorDiscoveryTest.NonRPiThermalZoneLayout .....................................................   Passed    0.01 sec
+ 94/206 Test #164: HardwareInventoryPhase3Test.DiscoversLinuxInventoryWithoutClaimingExecutionSupport ..............   Passed    0.01 sec
+        Start  79: PolicyEngineTest.RateReducedAndEmergency
+        Start  15: FSMTestFixture.StaysInCurrentState_WhenTempBelowNextThreshold
+ 95/206 Test   #7: FSMTestFixture.NominalToEmergency_AtTHard .......................................................   Passed    0.01 sec
+        Start 152: SensorFusionTest.RealFusionCanRunOffControlLoopAndRepeatedOutputsAreRssStable
+ 96/206 Test  #60: CalibrationTest.RefuseStartPolicyPublishesFatalError ............................................   Passed    0.01 sec
+        Start  94: PluginManagerTest.LoadValidDummyPlugin
+ 97/206 Test  #79: PolicyEngineTest.RateReducedAndEmergency ........................................................   Passed    0.01 sec
+ 98/206 Test  #15: FSMTestFixture.StaysInCurrentState_WhenTempBelowNextThreshold ...................................   Passed    0.01 sec
+        Start 177: ProductionFoundationTest.ModelResolverReportsSearchedCandidatesOnMissing
+        Start 179: HardwareDiscoveryTest.DiscoversRealHostHardwareWithoutCrashing
+ 99/206 Test #152: SensorFusionTest.RealFusionCanRunOffControlLoopAndRepeatedOutputsAreRssStable ...................   Passed    0.01 sec
+        Start   9: FSMTestFixture.MultiStepEscalation_SkipsIntermediateStates
+100/206 Test  #94: PluginManagerTest.LoadValidDummyPlugin ..........................................................   Passed    0.01 sec
+101/206 Test #177: ProductionFoundationTest.ModelResolverReportsSearchedCandidatesOnMissing ........................   Passed    0.01 sec
+        Start  58: CalibrationTest.ValidatesAgainstContract
+        Start  32: FSMTestFixture.JustBelowTWarn_NoEscalation
+102/206 Test #179: HardwareDiscoveryTest.DiscoversRealHostHardwareWithoutCrashing ..................................   Passed    0.01 sec
+        Start  17: FSMTestFixture.RecoverySucceeds_AfterDwellTime_ModelAdaptedToNominal
+103/206 Test   #9: FSMTestFixture.MultiStepEscalation_SkipsIntermediateStates ......................................   Passed    0.01 sec
+        Start  70: LlamaEngineTest.CancellationHandling
+104/206 Test  #58: CalibrationTest.ValidatesAgainstContract ........................................................   Passed    0.01 sec
+105/206 Test  #32: FSMTestFixture.JustBelowTWarn_NoEscalation ......................................................   Passed    0.01 sec
+        Start  97: PluginManagerTest.HandleABIMismatch
+        Start   8: FSMTestFixture.NominalToShutdown_AtTShutdown
+106/206 Test  #17: FSMTestFixture.RecoverySucceeds_AfterDwellTime_ModelAdaptedToNominal ............................   Passed    0.01 sec
+107/206 Test  #70: LlamaEngineTest.CancellationHandling ............................................................   Passed    0.01 sec
+        Start  11: FSMTestFixture.EscalationFromLightModelToEmergency
+        Start  75: PolicyEngineTest.InaccurateModelTriggersFallbackAndRecalibrationFlag
+108/206 Test  #97: PluginManagerTest.HandleABIMismatch .............................................................   Passed    0.01 sec
+109/206 Test   #8: FSMTestFixture.NominalToShutdown_AtTShutdown ....................................................   Passed    0.01 sec
+        Start 105: NonCVValidationTest.ContractParserLoadsNon3DInputShapeForTimeSeriesWorkload
+        Start  76: PolicyEngineTest.HardCeilingExceededTriggersFallbackAndRecalibrationFlag
+110/206 Test  #11: FSMTestFixture.EscalationFromLightModelToEmergency ..............................................   Passed    0.01 sec
+        Start 176: ProductionFoundationTest.ModelResolverSearchesEnvModelDir
+111/206 Test  #75: PolicyEngineTest.InaccurateModelTriggersFallbackAndRecalibrationFlag ............................   Passed    0.01 sec
+        Start  30: FSMTestFixture.JustBelowTSafe_RecoveryAllowed
+112/206 Test #105: NonCVValidationTest.ContractParserLoadsNon3DInputShapeForTimeSeriesWorkload .....................   Passed    0.01 sec
+        Start  98: PluginManagerTest.HandleDuplicateUUID
+113/206 Test  #76: PolicyEngineTest.HardCeilingExceededTriggersFallbackAndRecalibrationFlag ........................   Passed    0.01 sec
+114/206 Test #176: ProductionFoundationTest.ModelResolverSearchesEnvModelDir .......................................   Passed    0.01 sec
+        Start  23: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_Emergency
+        Start  22: FSMTestFixture.RecoverySucceeds_AfterDwellTime_RateReducedToLightModel
+115/206 Test  #30: FSMTestFixture.JustBelowTSafe_RecoveryAllowed ...................................................   Passed    0.01 sec
+        Start   4: FSMTestFixture.NominalToModelAdapted_AtTWarn
+116/206 Test  #98: PluginManagerTest.HandleDuplicateUUID ...........................................................   Passed    0.01 sec
+        Start 101: CvPluginLifecycleTest.ConfigurationDefersV4L2AcquisitionUntilStart
+117/206 Test  #23: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_Emergency ........................................   Passed    0.01 sec
+118/206 Test  #22: FSMTestFixture.RecoverySucceeds_AfterDwellTime_RateReducedToLightModel ..........................   Passed    0.00 sec
+        Start  14: FSMTestFixture.NoTransitionInHysteresisZone_BetweenSafeAndWarn
+        Start  78: PolicyEngineTest.HardThermalViolation
+119/206 Test   #4: FSMTestFixture.NominalToModelAdapted_AtTWarn ....................................................   Passed    0.01 sec
+        Start  73: PolicyEngineTest.NominalExecution
+120/206 Test  #14: FSMTestFixture.NoTransitionInHysteresisZone_BetweenSafeAndWarn ..................................   Passed    0.00 sec
+        Start  16: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_ModelAdapted
+121/206 Test #101: CvPluginLifecycleTest.ConfigurationDefersV4L2AcquisitionUntilStart ..............................   Passed    0.01 sec
+        Start 106: NonCVValidationTest.PolicyEngineAndFSMProcessCustomTelemetryKeys
+122/206 Test  #78: PolicyEngineTest.HardThermalViolation ...........................................................   Passed    0.01 sec
+123/206 Test  #73: PolicyEngineTest.NominalExecution ...............................................................   Passed    0.01 sec
+        Start  27: FSMTestFixture.EventEmitted_ForEveryTransition
+        Start  29: FSMTestFixture.ExactlyAtTSafe_NoRecovery
+124/206 Test  #16: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_ModelAdapted .....................................   Passed    0.01 sec
+        Start 174: ProductionFoundationTest.ModelResolverRejectsTraversalAndInvalidChars
+125/206 Test #106: NonCVValidationTest.PolicyEngineAndFSMProcessCustomTelemetryKeys ................................   Passed    0.01 sec
+126/206 Test  #27: FSMTestFixture.EventEmitted_ForEveryTransition ..................................................   Passed    0.01 sec
+        Start  31: FSMTestFixture.ExactlyAtTWarn_Escalation
+        Start  26: FSMTestFixture.FullRecoverySequence_TotalDwellTime_85Seconds
+127/206 Test  #29: FSMTestFixture.ExactlyAtTSafe_NoRecovery ........................................................   Passed    0.01 sec
+128/206 Test #174: ProductionFoundationTest.ModelResolverRejectsTraversalAndInvalidChars ...........................   Passed    0.01 sec
+        Start  28: FSMTestFixture.NoEvent_WhenNoTransition
+        Start  12: FSMTestFixture.AnyStateToShutdown_Immediate
+129/206 Test  #31: FSMTestFixture.ExactlyAtTWarn_Escalation ........................................................   Passed    0.01 sec
+130/206 Test  #26: FSMTestFixture.FullRecoverySequence_TotalDwellTime_85Seconds ....................................   Passed    0.01 sec
+        Start  88: SensorDiscoveryTest.ZeroSensors
+        Start  74: PolicyEngineTest.AccurateModelSharpRiseNotSuppressed
+131/206 Test  #28: FSMTestFixture.NoEvent_WhenNoTransition .........................................................   Passed    0.01 sec
+132/206 Test  #12: FSMTestFixture.AnyStateToShutdown_Immediate .....................................................   Passed    0.01 sec
+        Start  37: SafetyTestFixture.ExitCode100_IsCorrectValue
+        Start 112: SyntheticPluginFSMTest.MissionFSMWalksNonCVGraphByCustomMetric
+133/206 Test  #88: SensorDiscoveryTest.ZeroSensors .................................................................   Passed    0.01 sec
+        Start  24: FSMTestFixture.RecoverySucceeds_AfterDwellTime_EmergencyToRateReduced
+134/206 Test  #74: PolicyEngineTest.AccurateModelSharpRiseNotSuppressed ............................................   Passed    0.01 sec
+135/206 Test  #37: SafetyTestFixture.ExitCode100_IsCorrectValue ....................................................   Passed    0.01 sec
+        Start  77: PolicyEngineTest.TickDrivenPendingPredictionsQueueAndRollingError
+        Start  19: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_LightModel
+136/206 Test #112: SyntheticPluginFSMTest.MissionFSMWalksNonCVGraphByCustomMetric ..................................   Passed    0.01 sec
+137/206 Test  #24: FSMTestFixture.RecoverySucceeds_AfterDwellTime_EmergencyToRateReduced ...........................   Passed    0.01 sec
+        Start  13: FSMTestFixture.ShutdownIsTerminal_IgnoresAllUpdates
+        Start  89: SensorDiscoveryTest.FallbackToHighestReading
+138/206 Test  #77: PolicyEngineTest.TickDrivenPendingPredictionsQueueAndRollingError ...............................   Passed    0.01 sec
+        Start  20: FSMTestFixture.RecoverySucceeds_AfterDwellTime_LightModelToModelAdapted
+139/206 Test  #19: FSMTestFixture.RecoveryBlocked_BeforeDwellTime_LightModel .......................................   Passed    0.01 sec
+        Start  53: ContractParserTest.Accepts4DInputShape
+140/206 Test  #13: FSMTestFixture.ShutdownIsTerminal_IgnoresAllUpdates .............................................   Passed    0.01 sec
+        Start 186: HardwareDiscoveryTest.DiscoversCgroupV2AndControlStatus
+141/206 Test  #89: SensorDiscoveryTest.FallbackToHighestReading ....................................................   Passed    0.01 sec
+142/206 Test  #20: FSMTestFixture.RecoverySucceeds_AfterDwellTime_LightModelToModelAdapted .........................   Passed    0.00 sec
+        Start 163: BackendRegistryPhase3Test.ParsesExactTargetsAndCreatesOnlyRegisteredRealBackends
+        Start   5: FSMTestFixture.NominalToLightModel_AtTAction
+143/206 Test  #53: ContractParserTest.Accepts4DInputShape ..........................................................   Passed    0.01 sec
+144/206 Test #186: HardwareDiscoveryTest.DiscoversCgroupV2AndControlStatus .........................................   Passed    0.00 sec
+        Start  51: ContractParserTest.RejectsMaxTempAboveTHard
+        Start   6: FSMTestFixture.NominalToRateReduced_AtTCrit
+145/206 Test #163: BackendRegistryPhase3Test.ParsesExactTargetsAndCreatesOnlyRegisteredRealBackends ................   Passed    0.01 sec
+146/206 Test   #5: FSMTestFixture.NominalToLightModel_AtTAction ....................................................   Passed    0.00 sec
+        Start 182: HardwareDiscoveryTest.DiscoversMockGpuFromSysfsDrm
+        Start 201: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi
+147/206 Test  #51: ContractParserTest.RejectsMaxTempAboveTHard .....................................................   Passed    0.01 sec
+148/206 Test   #6: FSMTestFixture.NominalToRateReduced_AtTCrit .....................................................   Passed    0.01 sec
+149/206 Test #182: HardwareDiscoveryTest.DiscoversMockGpuFromSysfsDrm ..............................................   Passed    0.00 sec
+        Start  55: ContractParserTest.RejectsNonPositiveDimension
+        Start 144: RLPolicyPluginTest.MetricsDescribeActualPolicyOperations
+        Start 180: HardwareDiscoveryTest.GracefullyHandlesMissingOrEmptySysfsAndProc
+150/206 Test #201: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi ........................   Passed    0.01 sec
+151/206 Test  #55: ContractParserTest.RejectsNonPositiveDimension ..................................................   Passed    0.00 sec
+        Start  46: ContractParserTest.RejectsMissingFile
+        Start 132: TimeSeriesPluginInputTest.ProducesOwnedObservedSeriesWithRealPatchTSTSchema
+152/206 Test #144: RLPolicyPluginTest.MetricsDescribeActualPolicyOperations ........................................   Passed    0.01 sec
+153/206 Test #180: HardwareDiscoveryTest.GracefullyHandlesMissingOrEmptySysfsAndProc ...............................   Passed    0.00 sec
+154/206 Test  #46: ContractParserTest.RejectsMissingFile ...........................................................   Passed    0.00 sec
+        Start  47: ContractParserTest.RejectsMissingMission
+        Start 121: NLPPluginLifecycleTest.CreatesAndDestroysCAbiBackendWithoutModelOrInference
+        Start 138: AnomalyPluginTest.MetricsDescribeActualIsolationForestOperations
+155/206 Test #132: TimeSeriesPluginInputTest.ProducesOwnedObservedSeriesWithRealPatchTSTSchema .....................   Passed    0.01 sec
+156/206 Test  #47: ContractParserTest.RejectsMissingMission ........................................................   Passed    0.00 sec
+        Start  44: ContractParserTest.ParsesValidContract
+        Start 200: StabilityRegression.SensorMonitorClassifiesAndClears
+157/206 Test #121: NLPPluginLifecycleTest.CreatesAndDestroysCAbiBackendWithoutModelOrInference .....................   Passed    0.01 sec
+158/206 Test #138: AnomalyPluginTest.MetricsDescribeActualIsolationForestOperations ................................   Passed    0.00 sec
+        Start 181: HardwareDiscoveryTest.DiscoversMockCpuAndSimdFlags
+        Start 183: HardwareDiscoveryTest.DiscoversMockNpuFromSysfsAccelAndPlatform
+159/206 Test  #44: ContractParserTest.ParsesValidContract ..........................................................   Passed    0.01 sec
+160/206 Test #200: StabilityRegression.SensorMonitorClassifiesAndClears ............................................   Passed    0.00 sec
+161/206 Test #181: HardwareDiscoveryTest.DiscoversMockCpuAndSimdFlags ..............................................   Passed    0.00 sec
+        Start  50: ContractParserTest.RejectsInvertedThresholds
+        Start 165: ThermalPredictorPhase3Test.FitsRlsModelUsesConservativeFallbackAndSupportsConcurrentReaders
+        Start  68: LlamaEngineTest.CapabilityDiscovery
+162/206 Test #183: HardwareDiscoveryTest.DiscoversMockNpuFromSysfsAccelAndPlatform .................................   Passed    0.01 sec
+        Start 131: TimeSeriesPluginTest.MetricsDescribeActualPatchTSTOperations
+163/206 Test  #50: ContractParserTest.RejectsInvertedThresholds ....................................................   Passed    0.00 sec
+        Start  45: ContractParserTest.ParsesExplicitAutostart
+164/206 Test #165: ThermalPredictorPhase3Test.FitsRlsModelUsesConservativeFallbackAndSupportsConcurrentReaders .....   Passed    0.00 sec
+165/206 Test  #68: LlamaEngineTest.CapabilityDiscovery .............................................................   Passed    0.00 sec
+        Start 156: CGroupManagerTest.DetectsActualCgroupV2Hierarchy
+        Start 158: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation
+166/206 Test #131: TimeSeriesPluginTest.MetricsDescribeActualPatchTSTOperations ....................................   Passed    0.01 sec
+167/206 Test  #45: ContractParserTest.ParsesExplicitAutostart ......................................................   Passed    0.00 sec
+        Start  48: ContractParserTest.RejectsEmptyModels
+        Start 188: ObservabilityTest.FormatsStructuredLogEventsAsJson
+168/206 Test #156: CGroupManagerTest.DetectsActualCgroupV2Hierarchy ................................................   Passed    0.01 sec
+169/206 Test #158: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation ..........................   Passed    0.00 sec
+        Start 155: SensorFusionTest.GenericResolverMetricsAndRecoveryGraphAreAccurate
+        Start   2: PhaseOne.InfrastructureModules
+170/206 Test  #48: ContractParserTest.RejectsEmptyModels ...........................................................   Passed    0.01 sec
+171/206 Test #188: ObservabilityTest.FormatsStructuredLogEventsAsJson ..............................................   Passed    0.00 sec
+172/206 Test #155: SensorFusionTest.GenericResolverMetricsAndRecoveryGraphAreAccurate ..............................   Passed    0.00 sec
+        Start  54: ContractParserTest.RejectsEmptyInputShape
+        Start 148: RoboticsWorkloadTest.DynamicCAbiHasOwnedProfileOutputsAndNoPretendModelBackend
+        Start 184: HardwareDiscoveryTest.DiscoversMockMemoryAndCgroupLimit
+173/206 Test   #2: PhaseOne.InfrastructureModules ..................................................................   Passed    0.01 sec
+174/206 Test  #54: ContractParserTest.RejectsEmptyInputShape .......................................................   Passed    0.00 sec
+175/206 Test #148: RoboticsWorkloadTest.DynamicCAbiHasOwnedProfileOutputsAndNoPretendModelBackend ..................   Passed    0.00 sec
+        Start  49: ContractParserTest.RejectsMissingModelPath
+        Start 150: SensorFusionTest.ExecutesRealWeightedFusionFromResolvedConfiguration
+        Start 190: ObservabilityTest.ExportsCleanStatusJson
+176/206 Test #184: HardwareDiscoveryTest.DiscoversMockMemoryAndCgroupLimit .........................................   Passed    0.01 sec
+177/206 Test  #49: ContractParserTest.RejectsMissingModelPath ......................................................   Passed    0.00 sec
+178/206 Test #150: SensorFusionTest.ExecutesRealWeightedFusionFromResolvedConfiguration ............................   Passed    0.00 sec
+        Start  52: ContractParserTest.Accepts1DInputShape
+        Start 195: ProductionPackagingTest.SourceInstallerUsesGeneratedDelegatedUnitAndCreatesServiceAccount
+        Start 196: ProductionPackagingTest.DebianAssetsUseSystemdStandardPathsAndPreserveConfig
+179/206 Test #190: ObservabilityTest.ExportsCleanStatusJson ........................................................   Passed    0.01 sec
+180/206 Test  #52: ContractParserTest.Accepts1DInputShape ..........................................................   Passed    0.00 sec
+181/206 Test #195: ProductionPackagingTest.SourceInstallerUsesGeneratedDelegatedUnitAndCreatesServiceAccount .......   Passed    0.00 sec
+        Start 108: NonCVValidationTest.InferenceManagerProvidesGenericModelSpec
+        Start 149: RoboticsWorkloadTest.GraphAndTelemetryThresholdsDescribeGenericRecovery
+        Start 193: ProductionPackagingTest.SystemdServiceConfiguresSecurityAndDelegation
+182/206 Test #196: ProductionPackagingTest.DebianAssetsUseSystemdStandardPathsAndPreserveConfig ....................   Passed    0.01 sec
+        Start 145: RoboticsWorkloadTest.RepresentsDefaultProfileAndExplicitlyDeclaresNoRos2Backend
+183/206 Test #149: RoboticsWorkloadTest.GraphAndTelemetryThresholdsDescribeGenericRecovery .........................   Passed    0.00 sec
+184/206 Test #108: NonCVValidationTest.InferenceManagerProvidesGenericModelSpec ....................................   Passed    0.01 sec
+185/206 Test #193: ProductionPackagingTest.SystemdServiceConfiguresSecurityAndDelegation ...........................   Passed    0.00 sec
+        Start 146: RoboticsWorkloadTest.GenericActionsMutateRepresentedRatesAndQosAndRecoveryRestoresThem
+        Start 151: SensorFusionTest.DegradedMissingSensorRenormalizesWeightsAndInvalidInputsFail
+        Start 185: HardwareDiscoveryTest.DiscoversThermalZonesAndHwmon
+186/206 Test #145: RoboticsWorkloadTest.RepresentsDefaultProfileAndExplicitlyDeclaresNoRos2Backend .................   Passed    0.01 sec
+187/206 Test #146: RoboticsWorkloadTest.GenericActionsMutateRepresentedRatesAndQosAndRecoveryRestoresThem ..........   Passed    0.00 sec
+188/206 Test #151: SensorFusionTest.DegradedMissingSensorRenormalizesWeightsAndInvalidInputsFail ...................   Passed    0.00 sec
+        Start   1: Version.IsDefined
+        Start 153: SensorFusionTest.DynamicCAbiRoutesConfigHandlesAndTransfersOwnedOutputs
+        Start 157: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot
+189/206 Test #185: HardwareDiscoveryTest.DiscoversThermalZonesAndHwmon .............................................   Passed    0.01 sec
+190/206 Test   #1: Version.IsDefined ...............................................................................   Passed    0.00 sec
+191/206 Test #153: SensorFusionTest.DynamicCAbiRoutesConfigHandlesAndTransfersOwnedOutputs .........................   Passed    0.00 sec
+        Start  90: WALTest.ActionRegistryExecution
+        Start 187: ObservabilityTest.HealthStateTransitionsAndDerivation
+        Start 191: ObservabilityTest.HandlesUnwriteablePersistencePathGracefully
+192/206 Test #157: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot ...................................................   Passed    0.01 sec
+193/206 Test  #90: WALTest.ActionRegistryExecution .................................................................   Passed    0.00 sec
+194/206 Test #187: ObservabilityTest.HealthStateTransitionsAndDerivation ...........................................   Passed    0.00 sec
+        Start 189: ObservabilityTest.RecordsMetricsAndMaintainsRingBuffer
+        Start 194: ProductionPackagingTest.InstallerScriptIsExecutableAndValid
+        Start  62: ConfigResolutionTest.ValidConfigResolution
+195/206 Test #191: ObservabilityTest.HandlesUnwriteablePersistencePathGracefully ...................................   Passed    0.01 sec
+196/206 Test #189: ObservabilityTest.RecordsMetricsAndMaintainsRingBuffer ..........................................   Passed    0.00 sec
+197/206 Test #194: ProductionPackagingTest.InstallerScriptIsExecutableAndValid .....................................   Passed    0.00 sec
+        Start 109: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+        Start 172: RuntimePhase3Test.OrchestratesRealWhisperASRWorkloadEndToEndAndAdaptsModel
+        Start 206: StabilityRegression.CgroupReleaseAllowsReactivation
+198/206 Test  #62: ConfigResolutionTest.ValidConfigResolution ......................................................   Passed    0.01 sec
+        Start  63: ConfigResolutionTest.MissingConfigEntersMonitorOnly
+199/206 Test #109: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup .....***Skipped   0.01 sec
+200/206 Test #172: RuntimePhase3Test.OrchestratesRealWhisperASRWorkloadEndToEndAndAdaptsModel ......................***Skipped   0.01 sec
+201/206 Test #206: StabilityRegression.CgroupReleaseAllowsReactivation .............................................***Skipped   0.00 sec
+202/206 Test  #63: ConfigResolutionTest.MissingConfigEntersMonitorOnly .............................................   Passed    0.00 sec
+        Start  64: ConfigResolutionTest.MalformedConfigEntersMonitorOnlyWithoutCrash
+203/206 Test  #64: ConfigResolutionTest.MalformedConfigEntersMonitorOnlyWithoutCrash ...............................   Passed    0.00 sec
+        Start  56: WorkloadLifecycleTest.RequiresArmingBeforeActivation
+204/206 Test  #56: WorkloadLifecycleTest.RequiresArmingBeforeActivation ............................................   Passed    0.00 sec
+        Start 100: CvPluginInputContractTest.ProvidesRealV4L2FramesForEveryConfiguredModel
+205/206 Test #100: CvPluginInputContractTest.ProvidesRealV4L2FramesForEveryConfiguredModel .........................***Skipped   0.00 sec
+        Start 102: CvPluginLifecycleTest.HardwareAcquireReleaseIsFdStableAcrossOneHundredActiveCycles
+206/206 Test #102: CvPluginLifecycleTest.HardwareAcquireReleaseIsFdStableAcrossOneHundredActiveCycles ..............***Skipped   0.00 sec
+
+95% tests passed, 10 tests failed out of 206
+
+Total Test time (real) =  11.07 sec
+
+The following tests did not run:
+	100 - CvPluginInputContractTest.ProvidesRealV4L2FramesForEveryConfiguredModel (Skipped)
+	102 - CvPluginLifecycleTest.HardwareAcquireReleaseIsFdStableAcrossOneHundredActiveCycles (Skipped)
+	109 - IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup (Skipped)
+	172 - RuntimePhase3Test.OrchestratesRealWhisperASRWorkloadEndToEndAndAdaptsModel (Skipped)
+	206 - StabilityRegression.CgroupReleaseAllowsReactivation (Skipped)
+
+The following tests FAILED:
+	 72 - ONNXEngineTest.LoadsRealModelAndExecutesInference (Failed)
+	104 - PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput (Failed)
+	110 - IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider (Failed)
+	111 - IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference (Failed)
+	159 - CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback (Failed)
+	160 - CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess (Failed)
+	161 - CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations (Failed)
+	162 - ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads (Failed)
+	173 - RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd (Failed)
+	192 - ProductionPackagingTest.VerifiedPackageArtifactsExist (Failed)
+Errors while running CTest
