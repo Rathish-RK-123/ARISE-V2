@@ -8,6 +8,7 @@
 #include "arise/arbiter/resource_arbiter.hpp"
 #include "arise/diagnostics/thermal_sensor_monitor.hpp"
 #include "arise/diagnostics/recovery_manager.hpp"
+#include "arise/predictive/predictive_manager.hpp"
 // Removed camera_pipeline.hpp include
 class CameraPipeline;
 #include <thread>
@@ -81,6 +82,11 @@ public:
     void enable_recovery(const RecoverySpec& spec, std::shared_ptr<diagnostics::FaultManager> faults,
                          std::string workload, RecoveryHooks hooks);
 
+    // Call before start(). Forecasts for this workload may then lower its rate.
+    void enable_prediction(std::shared_ptr<predictive::PredictiveManager> predictive) {
+        predictive_ = std::move(predictive);
+    }
+
     bool start();
     void stop();
 
@@ -105,6 +111,7 @@ private:
     std::unique_ptr<diagnostics::RecoveryManager> recovery_;
     RecoveryHooks hooks_;
     diagnostics::PressureMonitor pressure_;
+    std::shared_ptr<predictive::PredictiveManager> predictive_;
     std::string workload_;
     std::chrono::milliseconds inference_timeout_{30000};
     std::optional<std::uint64_t> unfinished_request_;

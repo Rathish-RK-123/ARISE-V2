@@ -151,6 +151,22 @@ TEST_F(RecoveryDaemon, UnhealthyPluginIsDetectedEvenWhileInferenceSucceeds) {
     EXPECT_EQ(terminate(), 0);
 }
 
+// A 1 % CPU limit makes any machine "under pressure"; the pressure is contrived.
+TEST_F(RecoveryDaemon, PredictionSlowsTheWorkloadWithoutDisturbingRecovery) {
+    std::ofstream(dir / "contract.yaml", std::ios::app)
+        << "  predictive: {enabled: true, adapt: true, sample_ms: 100, horizon_s: 1, min_samples: 3, "
+           "consecutive: 2, cpu_high_pct: 1, min_rate_hz: 1.0}\n";
+    start();
+    activate();
+    ASSERT_TRUE(wait_for("d.jsonl", "proactive_slowdown"));
+    ASSERT_TRUE(wait_for("run/predictive.json", "\"rate_limit_hz\": "));
+    set("fail_until_restart");
+    ASSERT_TRUE(wait_for("d.jsonl", "recovery_verified"));
+    ::kill(pid, SIGUSR2);
+    ASSERT_TRUE(wait_for("log", "ACTIVE resources have been released"));
+    EXPECT_EQ(terminate(), 0);
+}
+
 TEST_F(RecoveryDaemon, InputFailureDoesNotKillTheDaemon) {
     start();
     activate();

@@ -3,6 +3,7 @@
 #include "arise/contract.hpp"
 #include "arise/calibration.hpp"
 #include "arise/diagnostics/recovery_policy.hpp"
+#include "arise/predictive/settings.hpp"
 #include "arise/fsm.hpp"
 #include "arise/wal/workload_plugin.hpp"
 #include <string>
@@ -13,6 +14,23 @@
 #include <optional>
 
 namespace arise {
+
+// What the proactive rule needs to know. Priority: a workload being recovered
+// is left alone, then criticality, then forecast risk.
+struct ProactiveContext {
+    int level{0};
+    bool sustained_risk{false};
+    double calm_for_s{0.0};
+    double since_change_s{0.0};
+    bool recovering{false};
+    bool critical{false};
+    bool adapt_allowed{false};
+};
+
+struct ProactiveDecision {
+    int level{0};
+    const char* reason{"no_risk"};
+};
 
 struct PolicyDecision {
     FSMState state;
@@ -33,6 +51,9 @@ public:
     // so it also serves activation failures, before an engine instance exists.
     [[nodiscard]] static diagnostics::RecoveryAction select_recovery(const diagnostics::RecoveryContext& context,
                                                                      const RecoverySpec& limits);
+
+    static ProactiveDecision select_proactive(const ProactiveContext& context,
+                                              const predictive::PredictiveSpec& limits);
 
     // Run the control loop logic
     PolicyDecision evaluate_tick(const wal::TelemetrySnapshot& snap);

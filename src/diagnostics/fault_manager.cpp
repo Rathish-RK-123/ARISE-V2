@@ -178,6 +178,12 @@ void FaultManager::record_event(const std::string& event, const FaultCode code, 
     append(line.str());
 }
 
+void FaultManager::record_note(const std::string& event, const std::string& workload, const std::string& detail) {
+    std::lock_guard lock(mutex_);
+    if (logger_) logger_->log(LogLevel::info, "Predictive", event + " workload=" + workload + " " + detail);
+    append("\"event\":" + quoted(event) + ",\"workload\":" + quoted(workload) + ",\"detail\":" + quoted(detail));
+}
+
 std::optional<Fault> FaultManager::open_fault(const FaultCode code, const std::string& workload) const {
     std::lock_guard lock(mutex_);
     const auto found = open_.find({code, workload});

@@ -1,4 +1,5 @@
 #pragma once
+#include "arise/predictive/settings.hpp"
 
 #include "arise/phase1.hpp"
 
@@ -103,6 +104,7 @@ struct QoSContract {
     SafetyConfig safety;
     InfeasiblePolicy infeasible_policy;
     RecoverySpec recovery;
+    predictive::PredictiveSpec predictive;
 };
 
 class ContractParser {

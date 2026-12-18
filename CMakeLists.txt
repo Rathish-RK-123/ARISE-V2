@@ -137,6 +137,7 @@ add_executable(arised
   src/action_executor.cpp
   src/diagnostics/fault_manager.cpp
   src/diagnostics/recovery_manager.cpp
+  src/predictive/predictive_manager.cpp
   src/arbiter/cgroup_manager.cpp
   src/linux_sensor_provider.cpp
   src/ina219_provider.cpp
@@ -168,6 +169,28 @@ target_include_directories(arise_plugin_tts PRIVATE include)
 target_compile_features(arise_plugin_tts PRIVATE cxx_std_20)
 set_target_properties(arise_plugin_tts PROPERTIES PREFIX "")
 target_link_libraries(arise_plugin_tts PRIVATE dl)
+
+# Language-model workload plugin. Point ARISE_LLAMA_CPP_DIR at a llama.cpp
+# checkout already built as shared libraries in its build/ directory.
+set(ARISE_LLAMA_CPP_DIR "" CACHE PATH "Prebuilt llama.cpp for the language-model plugin")
+if(ARISE_LLAMA_CPP_DIR)
+  # arised links whisper.cpp's own, different ggml, whose symbols would
+  # override the one this plugin needs and make every model fail to load.
+  if(ARISE_USE_WHISPERCPP OR ARISE_USE_WHISPER OR ARISE_USE_LLAMACPP)
+    message(FATAL_ERROR "ARISE_LLAMA_CPP_DIR cannot be combined with ARISE_USE_WHISPERCPP or ARISE_USE_LLAMACPP")
+  endif()
+  find_library(ARISE_LLM_LIBLLAMA llama PATHS ${ARISE_LLAMA_CPP_DIR}/build/bin NO_DEFAULT_PATH REQUIRED)
+  find_library(ARISE_LLM_LIBGGML ggml PATHS ${ARISE_LLAMA_CPP_DIR}/build/bin NO_DEFAULT_PATH REQUIRED)
+  find_library(ARISE_LLM_LIBGGML_BASE ggml-base PATHS ${ARISE_LLAMA_CPP_DIR}/build/bin NO_DEFAULT_PATH REQUIRED)
+  add_library(arise_plugin_llm SHARED src/plugins/llm/llm_plugin.cpp)
+  target_include_directories(arise_plugin_llm PRIVATE include
+    ${ARISE_LLAMA_CPP_DIR}/include ${ARISE_LLAMA_CPP_DIR}/ggml/include)
+  target_compile_features(arise_plugin_llm PRIVATE cxx_std_20)
+  target_link_libraries(arise_plugin_llm PRIVATE
+    ${ARISE_LLM_LIBLLAMA} ${ARISE_LLM_LIBGGML} ${ARISE_LLM_LIBGGML_BASE})
+  set_target_properties(arise_plugin_llm PROPERTIES PREFIX ""
+    BUILD_RPATH ${ARISE_LLAMA_CPP_DIR}/build/bin)
+endif()
 
 add_library(arise_plugin_nlp SHARED src/plugins/nlp/nlp_plugin.cpp src/onnx_engine.cpp)
 target_include_directories(arise_plugin_nlp PRIVATE include)

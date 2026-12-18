@@ -68,7 +68,8 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
     ${PROJECT_SOURCE_DIR}/src/contract.cpp
     ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
-    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/predictive/predictive_manager.cpp)
   target_link_libraries(arise_policy_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread)
@@ -182,7 +183,8 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
     ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
-    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/predictive/predictive_manager.cpp)
   target_link_libraries(arise_non_cv_validation_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
@@ -208,7 +210,8 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/observability.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
     ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
-    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
+    ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/predictive/predictive_manager.cpp)
   target_link_libraries(arise_integration_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
@@ -470,7 +473,8 @@ if(TARGET GTest::gtest_main)
       ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
       ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c
       ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
-      ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/predictive/predictive_manager.cpp)
     add_dependencies(arise_stability_test arise_plugin_timeseries)
     target_compile_definitions(arise_stability_test PRIVATE HAS_ONNX ARISE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
       ARISE_TIMESERIES_PLUGIN="$<TARGET_FILE:arise_plugin_timeseries>")
@@ -498,13 +502,24 @@ if(TARGET GTest::gtest_main)
       ${PROJECT_SOURCE_DIR}/src/telemetry.cpp
       ${PROJECT_SOURCE_DIR}/src/third_party/sqlite3.c
       ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
-      ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp)
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/predictive/predictive_manager.cpp)
     target_compile_definitions(arise_fault_recovery_test PRIVATE HAS_ONNX)
     target_include_directories(arise_fault_recovery_test PRIVATE ${ONNXRUNTIME_INCLUDE})
     target_link_libraries(arise_fault_recovery_test PRIVATE
       arise::foundation arise_project_options GTest::gtest_main spdlog::spdlog yaml-cpp::yaml-cpp pthread dl
       ${ONNXRUNTIME_LIB})
     gtest_discover_tests(arise_fault_recovery_test)
+
+    add_executable(arise_predictive_test predictive_test.cpp
+      ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/predictive/predictive_manager.cpp
+      ${PROJECT_SOURCE_DIR}/src/policy_engine.cpp
+      ${PROJECT_SOURCE_DIR}/src/fsm.cpp
+      ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+    target_link_libraries(arise_predictive_test PRIVATE
+      arise::foundation arise_project_options GTest::gtest_main spdlog::spdlog yaml-cpp::yaml-cpp pthread)
+    gtest_discover_tests(arise_predictive_test)
 
     # Test-only plugin, kept in its own directory so nothing else discovers it.
     add_library(arise_plugin_fault_injection SHARED fault_injection_plugin.cpp)

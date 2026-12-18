@@ -232,6 +232,31 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
         bounded("inference_timeout_ms", r.inference_timeout_ms, 100, 600000);
     }
 
+    // Predictive resource management (all optional, off by default)
+    if (const auto pnode = contract_node["predictive"]) {
+        auto& p = contract.predictive;
+        p.enabled = get_field_or<bool>(pnode, "enabled", p.enabled);
+        p.adapt = get_field_or<bool>(pnode, "adapt", p.adapt);
+        p.critical = get_field_or<bool>(pnode, "critical", p.critical);
+        const auto bounded = [&pnode](const char* key, auto& value, const double low, const double high) {
+            value = get_field_or<std::remove_reference_t<decltype(value)>>(pnode, key, value);
+            if (!(value >= low && value <= high)) {
+                throw Error(ErrorCode::parse_failure, std::string("arise_contract.predictive.") + key +
+                            " must be between " + std::to_string(low) + " and " + std::to_string(high));
+            }
+        };
+        bounded("sample_ms", p.sample_ms, 100, 10000);
+        bounded("horizon_s", p.horizon_s, 1, 300);
+        bounded("min_samples", p.min_samples, 3, 600);
+        bounded("consecutive", p.consecutive, 1, 100);
+        bounded("clear_s", p.clear_s, 1, 3600);
+        bounded("cpu_high_pct", p.cpu_high_pct, 1, 100);
+        bounded("mem_available_min_mb", p.mem_available_min_mb, 0, 1048576);
+        bounded("temp_high_c", p.temp_high_c, 1, 120);
+        bounded("latency_factor", p.latency_factor, 1, 100);
+        bounded("min_rate_hz", p.min_rate_hz, 0.001, 100);
+    }
+
     // Contract infeasible policy
     auto infeasible_str = get_field_or<std::string>(
         contract_node, "contract_infeasible_policy", "warn_and_use_lightest");

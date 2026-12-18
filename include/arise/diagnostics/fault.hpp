@@ -28,6 +28,7 @@ enum class FaultCode {
     CpuPressure,
     ThermalLimit,
     ThermalSensor,
+    UnderVoltage,
     Unknown,
 };
 
@@ -55,6 +56,7 @@ struct FaultTraits {
         case FaultCode::CpuPressure: return {"CPU_PRESSURE", FaultCategory::Cpu, Severity::Warning, false};
         case FaultCode::ThermalLimit: return {"THERMAL_LIMIT", FaultCategory::Thermal, Severity::Warning, false};
         case FaultCode::ThermalSensor: return {"THERMAL_SENSOR", FaultCategory::Hardware, Severity::Critical, false};
+        case FaultCode::UnderVoltage: return {"UNDER_VOLTAGE", FaultCategory::Hardware, Severity::Warning, false};
         case FaultCode::Unknown: break;
     }
     return {"UNKNOWN", FaultCategory::Unknown, Severity::Unknown, false};

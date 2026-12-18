@@ -30,6 +30,7 @@
 #include <iostream>
 #include <optional>
 #include <string_view>
+#include <thread>
 
 namespace {
     std::atomic<bool> g_shutdown_requested{false};
@@ -363,6 +364,11 @@ int main(int argc, char** argv) {
             action_executor = std::make_unique<arise::ActionExecutor>(
                 daemon_bus, inference_bus, logger, policy_engine, inference_manager, telemetry, camera, plugin,
                 *workload_input_provider, std::move(resource_control));
+            if (contract.predictive.enabled) {
+                action_executor->enable_prediction(std::make_shared<arise::predictive::PredictiveManager>(
+                    contract.predictive, faults, contract.workload_type, run_dir + "/predictive.json",
+                    std::thread::hardware_concurrency()));
+            }
             if (contract.recovery.enabled) {
                 const std::string name = backend_name;
                 const auto reload = [&plugin, &contract, inference_manager, name]() -> arise::Result<void> {

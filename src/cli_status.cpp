@@ -135,6 +135,14 @@ int main(int argc, char** argv) {
     std::cout << "              ARISE DAEMON STATUS                 \n";
     std::cout << "==================================================\n";
     for (const auto& [key, value] : fields) std::cout << ' ' << key << " : " << value << "\n";
+    // Forecasts, only while the sampler is still writing them.
+    const std::string prediction_path = run_dir + "/predictive.json";
+    std::error_code ec;
+    const auto written = std::filesystem::last_write_time(prediction_path, ec);
+    if (!ec && std::filesystem::file_time_type::clock::now() - written < std::chrono::seconds(30)) {
+        std::ifstream prediction(prediction_path);
+        std::cout << "------------------ forecast ----------------------\n" << prediction.rdbuf();
+    }
     std::cout << "==================================================\n";
     return 0;
 }

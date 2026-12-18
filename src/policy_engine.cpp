@@ -182,4 +182,22 @@ PolicyDecision PolicyEngine::evaluate_tick(const wal::TelemetrySnapshot& snap) {
     return decision;
 }
 
+ProactiveDecision PolicyEngine::select_proactive(const ProactiveContext& context,
+                                                 const predictive::PredictiveSpec& limits) {
+    if (context.recovering) return {context.level, "held_during_recovery"};
+    if (context.critical) return {0, "critical_workload_not_slowed"};
+    if (!context.adapt_allowed) return {0, context.sustained_risk ? "risk_observed_only" : "no_risk"};
+    // A step needs time to show its effect before the next one.
+    if (context.sustained_risk) {
+        if (context.level < 2 && context.since_change_s >= limits.horizon_s) {
+            return {context.level + 1, "forecast_pressure"};
+        }
+        return {context.level, "forecast_pressure"};
+    }
+    if (context.level > 0 && context.calm_for_s >= limits.clear_s && context.since_change_s >= limits.clear_s) {
+        return {context.level - 1, "calm"};
+    }
+    return {context.level, context.level ? "waiting_for_calm" : "no_risk"};
+}
+
 } // namespace arise

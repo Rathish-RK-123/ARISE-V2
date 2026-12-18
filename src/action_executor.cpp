@@ -3,6 +3,7 @@
 #include "arise/hardware/accelerator_inventory.hpp"
 #include "arise/observability.hpp"
 #include <algorithm>
+#include <ctime>
 #include <filesystem>
 #include <limits>
 #include <fstream>
@@ -37,6 +38,12 @@ diagnostics::FaultCode classify_inference_error(const std::string& message) {
         if (message.find(marker) != std::string::npos) return diagnostics::FaultCode::AllocationFailure;
     }
     return diagnostics::FaultCode::InferenceFailure;
+}
+
+double process_cpu_seconds() {
+    timespec time{};
+    ::clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &time);
+    return static_cast<double>(time.tv_sec) + static_cast<double>(time.tv_nsec) * 1e-9;
 }
 } // namespace
 
@@ -116,6 +123,7 @@ bool ActionExecutor::start() {
     if (faults_) {
         stall_watchdog_ = std::jthread([this](std::stop_token token) { watch_for_stall(std::move(token)); });
     }
+    if (predictive_) predictive_->start();
     executor_thread_ = std::jthread(&ActionExecutor::execution_loop, this);
     return true;
 }
@@ -296,6 +304,7 @@ void ActionExecutor::stop() {
             stall_watchdog_.request_stop();
             stall_watchdog_.join();
         }
+        if (predictive_) predictive_->stop();
         if (resource_control_) {
             const auto tenant_id = resource_control_->tenant.id;
             if (const auto detached = resource_control_->arbiter->detach_process(tenant_id, static_cast<int>(::getpid())); !detached) {
@@ -394,6 +403,16 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 }
             }
 
+            // Forecast-driven slowdown sits below safety and recovery limits:
+            // it can only lower the rate further.
+            if (predictive_) {
+                predictive_->set_temperature(sensor_ok ? std::optional<double>(snap.current_temp_c) : std::nullopt);
+                predictive_->set_recovering(recovery_ && recovery_->recovering());
+                if (const auto limit = predictive_->rate_limit_hz()) {
+                    rate = std::min(rate.value_or(*limit), *limit);
+                }
+            }
+
             auto active_model_id = inference_manager_->get_active_model_id();
             if (active_model_id != decision.target_model_id && !decision.target_model_id.empty()) {
                 auto res = inference_manager_->switch_model(decision.target_model_id);
@@ -431,6 +450,7 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
             FaultCode thrown = FaultCode::Unknown;
             std::string thrown_reason;
             std::optional<std::uint64_t> request_id;
+            const double cpu_before = process_cpu_seconds();
             try {
                 auto inputs = workload_input_provider_(*spec_opt);
                 if (!inputs) {
@@ -481,6 +501,10 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
             } else {
                 double latency_ms = std::chrono::duration<double, std::milli>(infer_end - infer_start).count();
                 uint64_t count = ++inference_count_;
+                if (predictive_) {
+                    predictive_->observe_inference(predictive::PredictiveManager::now_s(), latency_ms,
+                                                   process_cpu_seconds() - cpu_before);
+                }
                 if (recovery_) {
                     // A synchronous backend can only be found slow afterwards.
                     if (infer_end - infer_start > inference_timeout_) {

@@ -44,6 +44,8 @@ public:
     // next activation records its faults afresh.
     void close_workload(const std::string& workload);
     // Recovery actions and verification results, for the history file.
+    // A history line that is not about a fault, such as a proactive decision.
+    void record_note(const std::string& event, const std::string& workload, const std::string& detail);
     void record_event(const std::string& event, FaultCode code, const std::string& workload,
                       const std::string& detail, int attempt = 0, long long elapsed_ms = 0);
 
