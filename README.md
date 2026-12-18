@@ -12,6 +12,14 @@ ARISE is the Adaptive Runtime for Inference Service Continuity at the Edge: a C+
 4. The runtime applies it: it lowers the inference rate and notifies the plugin. Contracts with several models can also switch model (not validated end to end).
 5. When the temperature falls below the recovery point, the normal rate returns.
 
+## Predictive resource management (experimental)
+
+Optionally ARISE forecasts CPU, memory, temperature and inference latency, checks each forecast against what happened, and can slow a non-critical workload when a limit is approaching. Off by default. On the loads tested so far the forecasts are no better than "nothing changes". See [resource management](docs/PHASE6_PREDICTIVE_RESOURCE_MANAGEMENT.md), [scheduling](docs/PHASE6_PREDICTIVE_SCHEDULING.md) and [testing](docs/PHASE5_PHASE6_TESTING.md).
+
+## Language-model workload
+
+`src/plugins/llm` runs a GGUF chat model on llama.cpp. Build llama.cpp (tag v1.2.0) as shared libraries, then configure ARISE with `-DARISE_LLAMA_CPP_DIR=<that checkout>` and use `configs/llm_workload.yaml`. It cannot be combined with `ARISE_USE_WHISPERCPP` or `ARISE_USE_LLAMACPP`.
+
 ## Fault diagnosis and recovery
 
 ARISE detects inference, input, plugin, activation, resource and sensor faults, records them with evidence and a probable cause, and tries bounded recovery: slow down, reload the backend, restart the plugin. A recovery counts only after successful inferences verify it. If it fails, the workload is released and left ARMED and `DEGRADED`; the daemon keeps running. See [diagnosis](docs/PHASE5_FAULT_DIAGNOSIS.md), [recovery](docs/PHASE5_AUTONOMOUS_RECOVERY.md) and [testing](docs/PHASE5_TESTING.md).

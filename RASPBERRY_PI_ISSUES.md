@@ -66,3 +66,11 @@ As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
 - No shipped plugin implements the optional health probe.
 
 Since Phase 5, input and resource errors no longer exit the daemon.
+
+## 2026-12-17/18: first Pi preparation, and Phase 6
+
+- **Power supply inadequate.** Under-voltage recurs even at idle; during inference the CPU averaged 626 MHz of 1800. No Pi performance figure is valid until `vcgencmd get_throttled` reads `0x0`.
+- **Memory cgroup disabled** (`cgroup_disable=memory`), so ARISE memory limits cannot be applied or validated.
+- **Phase 5 and 6 have not been built or run on the Pi.**
+- The language-model plugin cannot share a build with whisper.cpp: their two `ggml` versions collide and models fail to load.
+- A forecast-driven slowdown lowers this workload's rate only; it cannot relieve pressure caused by other processes.

@@ -32,6 +32,7 @@ Status: implemented and tested on x86_64. **Not validated on Raspberry Pi 4 or J
 | `CPU_PRESSURE` | CPU | Warning | no | PSI `some avg10` ≥ 60 for 5 samples |
 | `THERMAL_LIMIT` | Thermal | Warning | handled by thermal policy | policy state leaves NOMINAL |
 | `THERMAL_SENSOR` | Hardware | Critical | handled by sensor monitor | missing, out of range or jumping readings |
+| `UNDER_VOLTAGE` | Hardware | Warning | no | Raspberry Pi firmware alarm; checked only when `predictive.enabled` |
 | `UNKNOWN` | Unknown | Unknown | no | anything else |
 
 One continuing condition is one fault: repeats raise a counter instead of adding records.
@@ -56,4 +57,4 @@ JSON lines in `/var/lib/arise/diagnostics.jsonl` (override with `ARISE_DIAGNOSTI
 
 ## Not detected
 
-Cgroup `memory.events` limit violations, CPU quota violations (the daemon is throttled by design), plugin initialisation failure before ARMED (start-up still fails), and faults in power or I²C hardware.
+Cgroup `memory.events` limit violations, CPU quota violations (the daemon is throttled by design), plugin initialisation failure before ARMED (start-up still fails), and I²C faults. Power problems are seen only as the under-voltage alarm.
