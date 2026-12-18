@@ -24,7 +24,7 @@ Optionally ARISE forecasts CPU, memory, temperature and inference latency, check
 
 ARISE detects inference, input, plugin, activation, resource and sensor faults, records them with evidence and a probable cause, and tries bounded recovery: slow down, reload the backend, restart the plugin. A recovery counts only after successful inferences verify it. If it fails, the workload is released and left ARMED and `DEGRADED`; the daemon keeps running. See [diagnosis](docs/PHASE5_FAULT_DIAGNOSIS.md), [recovery](docs/PHASE5_AUTONOMOUS_RECOVERY.md) and [testing](docs/PHASE5_TESTING.md).
 
-**Validation status:** tested on x86_64 Linux. **Not yet validated on a Raspberry Pi**; see [docs/RASPBERRY_PI4_VERIFICATION.md](docs/RASPBERRY_PI4_VERIFICATION.md).
+**Validation status:** tested on x86_64 Linux and, partly, on a Raspberry Pi 4. Kernel resource limits and the installed service are not validated on the Pi; see [the Pi report](docs/PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).
 
 ## Terminal
 
@@ -32,7 +32,7 @@ Run `arised` in a terminal, or `arise-status --banner`, to see the ARISE banner.
 
 ## Prerequisites
 
-Ubuntu 24.04 with CMake 3.28+, a C++20 compiler, and optionally `libgtest-dev`, `clang-format`, `clang-tidy`, and Doxygen. Raspberry Pi 4 (Linux ARM64) is the target platform; it has not yet been validated.
+Ubuntu 24.04 with CMake 3.28+, a C++20 compiler, and optionally `libgtest-dev`, `clang-format`, `clang-tidy`, and Doxygen. Raspberry Pi 4 (Linux ARM64) is the target platform.
 
 ## Build
 

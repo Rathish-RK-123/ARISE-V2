@@ -2,6 +2,8 @@
 
 Injected faults and CPU load are **simulated**. Phase 5 detail is in [PHASE5_TESTING.md](PHASE5_TESTING.md).
 
+Raspberry Pi results are kept separately in [PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md](PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).
+
 ## x86_64 results (2026-12-18)
 
 | Run | Result |
@@ -10,6 +12,7 @@ Injected faults and CPU load are **simulated**. Phase 5 detail is in [PHASE5_TES
 | Daemon tests, including slowdown and recovery together | 9 of 9 passed |
 | Phase 5 logic and executor tests | 16 of 16 passed |
 | Full suite, Whisper on, sandboxed (283) | 12 failures, the same ones as before Phase 5 |
+| Full suite after the Pi fixes, not sandboxed (283) | 11 failures, all in that set |
 | Delegated cgroup and regression tests (20) | passed |
 | Lifecycle check, 60 s soak | passed; +356 kB |
 | ThreadSanitizer | no reports |
@@ -23,4 +26,4 @@ ctest --test-dir build -R 'Forecast|Scheduler|ProactivePolicy|Predictive|SystemS
 scripts/predictive_eval.sh BUILD MODEL.gguf OUT adapt 200 pulses
 ```
 
-Not tested: real memory pressure, long soaks, multiple workloads in one daemon, anything on ARM.
+Not tested: real memory pressure, long soaks, multiple workloads in one daemon.

@@ -1,6 +1,6 @@
 # Remaining bugs, blockers and risks
 
-As of 2026-12-17. "Verify on Pi" marks things that cannot be settled on x86.
+Updated 2026-12-18; the last section has the first Pi results and overrides older statements above it that say nothing has run on ARM. "Verify on Pi" marks things that cannot be settled on x86.
 
 ## Blockers for Pi deployment
 
@@ -74,3 +74,15 @@ Since Phase 5, input and resource errors no longer exit the daemon.
 - **Phase 5 and 6 have not been built or run on the Pi.**
 - The language-model plugin cannot share a build with whisper.cpp: their two `ggml` versions collide and models fail to load.
 - A forecast-driven slowdown lowers this workload's rate only; it cannot relieve pressure caused by other processes.
+
+## 2026-12-18: first ARISE runs on the Pi
+
+Full results: `docs/PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md`. The power supply problem above is resolved, and ARISE (including Phases 5 and 6) now builds and runs on the Pi.
+
+- **Memory cgroup still disabled**, so kernel limits are untested and `arised.service` cannot activate.
+- **Cooling is inadequate**: 83.7 °C and the soft temperature limit during LLM inference.
+- **Forecasting `adapt` mode misreads ARISE's own CPU load as pressure** on four cores. Keep `adapt: false`.
+- Forecasts did not beat "no change" on the Pi either.
+- The language-model plugin has no install rule and links llama.cpp by build path, so an installed service cannot run it.
+- RSS across 40 activation cycles rose from 44 to 101 MB in widening steps; not proven to stop.
+- Thermal adaptation with a 2 °C hysteresis band switches state repeatedly.

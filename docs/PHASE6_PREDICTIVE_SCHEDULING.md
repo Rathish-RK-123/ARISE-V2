@@ -33,3 +33,7 @@ The only action is the inference rate. Scheduling priority, model choice and mem
 ## Observed effect (x86_64, simulated load)
 
 At level 2, with external load off and on, the daemon used about 1.0 and 2.0 CPU cores instead of about 4, and ran 0.25-0.28 inferences per second instead of about 1.5. This yields CPU to other work. It did not bring system CPU under the limit, because the load came from other processes.
+
+## Raspberry Pi 4: do not enable adaptation yet
+
+On four cores TinyLlama's own threads push CPU to 100 %, which the CPU rule reads as pressure. In a Pi run ARISE slowed itself twice, both predictions proved wrong, and it never relaxed. See [the Pi report](PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).

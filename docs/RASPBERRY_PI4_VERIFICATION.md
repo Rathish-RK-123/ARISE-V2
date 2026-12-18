@@ -1,6 +1,6 @@
 # Raspberry Pi 4 verification
 
-**Status (2026-12-17): BLOCKED. No Raspberry Pi was reachable, so nothing here has been validated on one.**
+**Status (2026-12-18): partly validated** on a Pi 4; kernel resource limits and the installed service are not. See [the report](PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).
 
 ## Run it
 
