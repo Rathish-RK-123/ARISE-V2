@@ -5,6 +5,8 @@
 # usage: scripts/lifecycle_check.sh [BUILD_DIR] [OUT_DIR]
 #   CYCLES=5 SOAK=60           number of activate cycles, soak seconds
 #   NO_SUBGROUP=1              emulate systemd < 254 (no DelegateSubgroup=)
+#   ENFORCEMENT=off            functional checks on a host without the needed
+#                              cgroup controllers; validates NO resource limits
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 BUILD=$(cd "${1:-$REPO/build}" && pwd) || exit 2
@@ -44,7 +46,8 @@ exec "$@"
 EOF
 chmod +x "$OUT/launch.sh"
 
-export ARISE_PLUGIN_DIR=$BUILD ARISE_RESOURCE_ENFORCEMENT=required NO_SUBGROUP="${NO_SUBGROUP:-}"
+[ "${ENFORCEMENT:-required}" = required ] || info "RESOURCE ENFORCEMENT OFF: limits are not validated by this run"
+export ARISE_PLUGIN_DIR=$BUILD ARISE_RESOURCE_ENFORCEMENT=${ENFORCEMENT:-required} NO_SUBGROUP="${NO_SUBGROUP:-}"
 
 start_daemon() { # name contract observation-file
     RUN=$OUT/run-$1

@@ -319,8 +319,10 @@ void UniversalSensorProvider::discover_sensors() {
         thermal_providers_.push_back(std::move(hwmon_thermal));
     }
 
-    vcgencmd_provider_ = std::make_shared<VcgencmdThermalProvider>();
-    if (vcgencmd_provider_->is_available()) {
+    // vcgencmd reports on the host it runs on, so it must not stand in for a
+    // sensor missing from a redirected sysfs tree.
+    vcgencmd_provider_ = sysfs_root_ == "/sys" ? std::make_shared<VcgencmdThermalProvider>() : nullptr;
+    if (vcgencmd_provider_ && vcgencmd_provider_->is_available()) {
         // Registered as optional thermal capability provider
         thermal_providers_.push_back(std::make_unique<VcgencmdThermalProvider>());
     }

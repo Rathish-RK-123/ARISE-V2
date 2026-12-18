@@ -250,7 +250,8 @@ SystemHardwareInventory HardwareDiscoveryManager::discover(const std::filesystem
             inv.gpu.state = CapabilityState::Detected;
 
             std::filesystem::path dev_node = "/dev/dri/" + acc.identifier;
-            if (std::filesystem::exists(dev_node, ec)) {
+            // /dev belongs to the host; it says nothing about a redirected sysfs tree.
+            if (sysfs_root == "/sys" && std::filesystem::exists(dev_node, ec)) {
                 inv.gpu.device_node = dev_node;
                 inv.gpu.state = CapabilityState::Available;
             }
@@ -268,7 +269,8 @@ SystemHardwareInventory HardwareDiscoveryManager::discover(const std::filesystem
             inv.npu.state = CapabilityState::Detected;
 
             std::filesystem::path dev_node = "/dev/accel/" + acc.identifier;
-            if (std::filesystem::exists(dev_node, ec)) {
+            // /dev belongs to the host; it says nothing about a redirected sysfs tree.
+            if (sysfs_root == "/sys" && std::filesystem::exists(dev_node, ec)) {
                 inv.npu.device_node = dev_node;
                 inv.npu.state = CapabilityState::Available;
             }
