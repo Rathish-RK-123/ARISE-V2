@@ -46,7 +46,7 @@ A worker that fails to start is reported as a load failure of that plugin only.
 
 ### Resource accounting
 
-The worker's pid is attached to the workload's cgroup, so CPU and memory limits apply to it.
+Only the worker is the workload's cgroup tenant, so CPU and memory limits apply to the plugin and nothing else. The daemon (control loop, safety layer, recovery) stays in the `main` cgroup, unthrottled by the workload's quota. A restarted worker is attached to the cgroup before it is used (a spawn hook); if the attach fails the worker is killed and the load fails.
 Its CPU time is added to the workload's CPU time, and its resident memory to the workload's
 RSS, so the predictive manager does not treat a worker's load as external.
 
