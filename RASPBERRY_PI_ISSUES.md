@@ -77,7 +77,7 @@ Since Phase 5, input and resource errors no longer exit the daemon.
 
 ## 2026-12-18: first ARISE runs on the Pi
 
-Full results: `docs/PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md`. The power supply problem above is resolved, and ARISE (including Phases 5 and 6) now builds and runs on the Pi.
+Full results: `ARISE_STATUS_REPORT.md` (sections 6.5 and 7.3). The power supply problem above is resolved, and ARISE (including Phases 5 and 6) now builds and runs on the Pi.
 
 - **Memory cgroup still disabled**, so kernel limits are untested and `arised.service` cannot activate.
 - **Cooling is inadequate**: 83.7 °C and the soft temperature limit during LLM inference.
@@ -86,3 +86,13 @@ Full results: `docs/PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md`. The power supply pro
 - The language-model plugin has no install rule and links llama.cpp by build path, so an installed service cannot run it.
 - RSS across 40 activation cycles rose from 44 to 101 MB in widening steps; not proven to stop.
 - Thermal adaptation with a 2 °C hysteresis band switches state repeatedly.
+
+## 2026-12-21: x86 work on the items above (nothing run on a Pi)
+
+Details and tests: `ARISE_STATUS_REPORT.md` section 5.
+
+- **Fixed on x86, Pi unverified:** one-core CPU cap in NOMINAL state; forecasting `adapt` mode reading ARISE's own CPU as pressure; plugin crash killing the daemon and a hung backend blocking shutdown (both only with `plugin_isolation: process`); llama.cpp plugin install rule and automated test; installed `arised` unable to find ONNX Runtime or whisper.cpp libraries.
+- **Mitigated, not solved:** RSS growth over activations. Isolated mode is flat; in-process mode still grows (`malloc_trim` after release roughly halves it).
+- **Partly fixed:** plugin signature check is now a SHA-256 list, not a signature.
+- **Still open:** memory cgroup disabled on the Pi; cooling; thermal predictor calibration; 2 °C hysteresis flapping; one daemon runs one workload.
+

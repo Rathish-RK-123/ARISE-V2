@@ -2,7 +2,7 @@
 
 Injected faults and CPU load are **simulated**. Phase 5 detail is in [PHASE5_TESTING.md](PHASE5_TESTING.md).
 
-Raspberry Pi results are kept separately in [PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md](PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).
+Raspberry Pi results are in [ARISE_STATUS_REPORT.md](../ARISE_STATUS_REPORT.md) (sections 6.5 and 7.3).
 
 ## x86_64 results (2026-12-18)
 

@@ -23,7 +23,7 @@ Derived from Appendix C of `ARISE_v4_Reconstructed_Specification.pdf` / `arise_s
 6. **Generic Control Loop & Adaptation:** Contract-driven model switching, sliding-window rate admission, escalation, dwell-based recovery, and telemetry-loss fail-safe shutdown.
 7. **Asynchronous Non-Blocking Safety:** Control loop ticks operating independently of backend inference duration.
 
-#### Scope Definition B: Comprehensive Production System Roadmap (as documented in `ARISE_PROJECT_HANDOFF_REPORT.md` and prior audits)
+#### Scope Definition B: Comprehensive Production System Roadmap (as documented in `ARISE_PROJECT_HANDOFF_REPORT.md`, since merged into `ARISE_STATUS_REPORT.md`, and prior audits)
 Under the broader project architecture, Phase 3 extends to system-level enforcement:
 8. **Linux Cgroup v2 Integration:** Kernel-level CPU (`cpu.max`, `cpu.weight`) and memory (`memory.max`) enforcement for workload isolation.
 9. **Multi-Workload Arbitration:** `ResourceArbiter` daemon (`arbiterd`) managing shared thermal/power/memory budgets across concurrent tenants.
@@ -396,4 +396,4 @@ PARTIAL
 
 ### PHASE 3 SCOPE CONFLICTS
 - `docs/phase3_acceptance.md` defines Phase 3 as **COMPLETE** based strictly on the Appendix C generic `Runtime` facade (Scope Definition A).
-- `ARISE_PROJECT_HANDOFF_REPORT.md` includes kernel cgroup v2 enforcement, multi-tenant arbitration, ROS 2 integration, and physical ARM64 hardware validation under Phase 3 (Scope Definition B), which remain stubbed or unverified.
+- `ARISE_PROJECT_HANDOFF_REPORT.md` (since merged into `ARISE_STATUS_REPORT.md`) includes kernel cgroup v2 enforcement, multi-tenant arbitration, ROS 2 integration, and physical ARM64 hardware validation under Phase 3 (Scope Definition B), which remain stubbed or unverified.

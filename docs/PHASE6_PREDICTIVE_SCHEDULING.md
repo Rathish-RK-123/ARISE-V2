@@ -36,4 +36,4 @@ At level 2, with external load off and on, the daemon used about 1.0 and 2.0 CPU
 
 ## Raspberry Pi 4: do not enable adaptation yet
 
-On four cores TinyLlama's own threads push CPU to 100 %, which the CPU rule reads as pressure. In a Pi run ARISE slowed itself twice, both predictions proved wrong, and it never relaxed. See [the Pi report](PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).
+On four cores TinyLlama's own threads push CPU to 100 %, which the CPU rule reads as pressure. In a Pi run ARISE slowed itself twice, both predictions proved wrong, and it never relaxed. This was fixed on x86 on 21 Dec (the CPU rule now looks at load outside ARISE) but **has not been checked on the Pi**; keep `adapt: false` there until it has. See [the status report](../ARISE_STATUS_REPORT.md).

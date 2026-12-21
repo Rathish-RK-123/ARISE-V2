@@ -33,7 +33,12 @@ predictive:
   mem_available_min_mb: 512
   temp_high_c: 75
   latency_factor: 1.5 # over the workload's own early median
+  cpu_external_pct: 30 # CPU limit for load outside ARISE (0-100)
 ```
+
+### What counts as CPU pressure
+
+The CPU figure is the load **outside ARISE**: system CPU minus the CPU used by the daemon and its plugin worker. A workload's own load is never pressure. A CPU risk needs the predicted outside load to reach `cpu_external_pct` and, together with the workload's own demand (from its unrestricted timings), `cpu_high_pct`. If ARISE's own use cannot be read, the old whole-system figure and `cpu_high_pct` apply. `predictive.json` reports `cpu_signal` (`external` or `total`), `self_cpu_pct`, `workload_cpu_pct` (the plugin worker) and `overhead_cpu_pct` (the daemon). The first version of this rule was found on a Raspberry Pi to slow TinyLlama for its own load; the correction is tested on x86 only.
 
 `arise-status` prints the latest forecasts; they are also in `predictive.json` in the run directory.
 

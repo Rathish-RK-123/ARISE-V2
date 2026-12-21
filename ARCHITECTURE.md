@@ -1,7 +1,7 @@
 Read the following before answering:
 
 1. AGENTS.md
-2. PROJECT_STATUS.md
+2. ARISE_STATUS_REPORT.md
 3. ARCHITECTURE.md
 4. docs/
 

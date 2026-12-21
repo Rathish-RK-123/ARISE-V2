@@ -52,3 +52,7 @@ The C ABI gains one optional symbol, `arise_plugin_health_check` (1 healthy, 0 u
 - A request still running after an asynchronous timeout blocks restarts; the workload stays ACTIVE and idle until the daemon is restarted.
 - A crash (segfault) in a backend or plugin kills the process. There is no process isolation; systemd restart is the only recovery.
 - A plugin call that blocks during restart is not bounded.
+
+## Containment with plugin isolation
+
+With `plugin_isolation: process` a plugin crash, a hang past `inference_timeout_ms`, or a worker killed from outside is reported as a backend failure (`plugin worker crashed`, `plugin worker timed out and was killed`, `plugin worker was restarted; the model must be reloaded`) and goes through the recovery steps above; the daemon itself keeps running. Without isolation these still end the daemon (crash) or block it (hang). See [PLUGIN_ISOLATION.md](PLUGIN_ISOLATION.md).

@@ -24,7 +24,11 @@ Optionally ARISE forecasts CPU, memory, temperature and inference latency, check
 
 ARISE detects inference, input, plugin, activation, resource and sensor faults, records them with evidence and a probable cause, and tries bounded recovery: slow down, reload the backend, restart the plugin. A recovery counts only after successful inferences verify it. If it fails, the workload is released and left ARMED and `DEGRADED`; the daemon keeps running. See [diagnosis](docs/PHASE5_FAULT_DIAGNOSIS.md), [recovery](docs/PHASE5_AUTONOMOUS_RECOVERY.md) and [testing](docs/PHASE5_TESTING.md).
 
-**Validation status:** tested on x86_64 Linux and, partly, on a Raspberry Pi 4. Kernel resource limits and the installed service are not validated on the Pi; see [the Pi report](docs/PHASE5_PHASE6_RASPBERRY_PI4_REPORT.md).
+**Validation status:** tested on x86_64 Linux and, partly, on a Raspberry Pi 4. Kernel resource limits and the installed service are not validated on the Pi; see [the status report](ARISE_STATUS_REPORT.md), the single authoritative record of what is implemented, tested and validated.
+
+## Plugin isolation and integrity
+
+Set `plugin_isolation: process` in the contract (or `ARISE_PLUGIN_ISOLATION=process`) to run each plugin in its own worker process. A plugin crash or hang then cannot take the daemon down, shutdown does not wait for a hung backend, and releasing the workload returns all of its memory. The default is `in_process`. Plugins are checked against a SHA-256 list (`<plugin dir>/trusted.sha256`, written by `cmake --install`). This detects a modified plugin; it is not a signature. See [plugin isolation](docs/PLUGIN_ISOLATION.md).
 
 ## Terminal
 

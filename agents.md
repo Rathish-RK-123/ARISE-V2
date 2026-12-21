@@ -46,7 +46,7 @@ Before modifying code:
 
 1. Read README.md
 2. Read ARCHITECTURE.md
-3. Read PROJECT_STATUS.md
+3. Read ARISE_STATUS_REPORT.md
 4. Read documentation in docs/
 
 Never modify public interfaces without approval.
