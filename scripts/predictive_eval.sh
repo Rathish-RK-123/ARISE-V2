@@ -2,6 +2,7 @@
 # Runs arised with the language-model workload and records how its forecasts
 # compare with what happened. Optional CPU-load pulses are SIMULATED contention.
 # Usage: predictive_eval.sh BUILD_DIR MODEL.gguf OUT_DIR [disabled|observe|adapt] [SECONDS] [pulses|ramp|steady|mixed]
+# MAX_TEMP_C=NN overrides the contract's throttle temperature for this run.
 # "disabled" turns the predictive manager off: the no-change baseline for throughput and latency.
 # Also writes load_events.txt (epoch ms of every load change) and summary.json (scripts/predictive_summary.py).
 set -euo pipefail
@@ -10,6 +11,7 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$OUT/plugins" "$OUT/run"; OUT=$(realpath "$OUT"); rm -f "$OUT"/run/*
 ln -sf "$BUILD/arise_plugin_llm.so" "$OUT/plugins/"
 sed "s#path: [^,]*\.gguf#path: $MODEL#" "$REPO/configs/llm_workload.yaml" > "$OUT/contract.yaml"
+[ -n "${MAX_TEMP_C:-}" ] && sed -i "s/max_temp_c: [0-9.]*/max_temp_c: $MAX_TEMP_C/" "$OUT/contract.yaml"
 [ "$MODE" = adapt ] && sed -i 's/adapt: false/adapt: true/' "$OUT/contract.yaml"
 [ "$MODE" = disabled ] && sed -i 's/predictive: {enabled: true/predictive: {enabled: false/' "$OUT/contract.yaml"
 : > "$OUT/load_events.txt"
