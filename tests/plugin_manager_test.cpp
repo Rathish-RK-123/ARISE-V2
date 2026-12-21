@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 #include "arise/wal/plugin_manager.hpp"
 #include <array>
+#include <csignal>
+#include <unistd.h>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -288,3 +290,104 @@ TEST(CvPluginLifecycleTest, HardwareAcquireReleaseIsFdStableAcrossOneHundredActi
     EXPECT_TRUE(plugin->shutdown());
 #endif
 }
+
+// ---- SHA-256 integrity list --------------------------------------------------
+#include "arise/wal/sha256.hpp"
+
+namespace {
+std::string sha_of(const std::string& text) {
+    Sha256 hash;
+    hash.update(text.data(), text.size());
+    return hash.hex();
+}
+void write_text(const fs::path& path, const std::string& text) { std::ofstream(path) << text; }
+} // namespace
+
+TEST(Sha256Test, MatchesPublishedVectors) {
+    EXPECT_EQ(sha_of(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    EXPECT_EQ(sha_of("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    EXPECT_EQ(sha_of("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+              "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+    EXPECT_EQ(sha_of(std::string(1000000, 'a')), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+}
+
+TEST(Sha256Test, ListIsKeyedByFileNameAndIgnoresJunk) {
+    const auto list = fs::temp_directory_path() / ("arise-sha-" + std::to_string(::getpid()));
+    write_text(list, std::string(64, 'a') + "  /some/dir/plug.so\nnot a hash line\n" + std::string(64, 'b') + " *other.so\n");
+    const auto parsed = read_sha256_list(list);
+    ASSERT_TRUE(parsed);
+    EXPECT_EQ(parsed->size(), 2U);
+    EXPECT_EQ(parsed->at("plug.so"), std::string(64, 'a'));
+    EXPECT_EQ(parsed->at("other.so"), std::string(64, 'b'));
+    fs::remove(list);
+    EXPECT_FALSE(read_sha256_list(list));
+}
+
+TEST_F(PluginManagerTest, TrustListAcceptsOnlyMatchingFiles) {
+    const auto plugin = plugin_dir_ / "dummy_plugin.so";
+    ASSERT_TRUE(fs::exists(plugin));
+    const auto good = sha256_file(plugin);
+    ASSERT_TRUE(good);
+    write_text(plugin_dir_ / "trusted.sha256", *good + "  dummy_plugin.so\n");
+    pm_->discover_plugins(plugin_dir_.string());
+    EXPECT_NE(pm_->activate_plugin("DummyWorkload"), nullptr) << "a listed, unmodified plugin loads";
+    // The other test plugins are not on the list and must not load.
+    EXPECT_EQ(pm_->list_plugins().size(), 1U);
+}
+
+TEST_F(PluginManagerTest, TrustListRejectsATamperedPlugin) {
+    const auto plugin = plugin_dir_ / "dummy_plugin.so";
+    write_text(plugin_dir_ / "trusted.sha256", std::string(64, '0') + "  dummy_plugin.so\n");
+    pm_->discover_plugins(plugin_dir_.string());
+    EXPECT_EQ(pm_->activate_plugin("DummyWorkload"), nullptr);
+    EXPECT_TRUE(pm_->list_plugins().empty());
+}
+
+TEST_F(PluginManagerTest, UnreadableNamedTrustListTrustsNothing) {
+    pm_->set_trust_file(plugin_dir_ / "missing.sha256");
+    pm_->discover_plugins(plugin_dir_.string());
+    EXPECT_TRUE(pm_->list_plugins().empty()) << "a trust list that was asked for but cannot be read must fail closed";
+}
+
+#ifdef ARISE_PLUGIN_HOST_PATH
+// ---- Out-of-process loading (x86) ----------------------------------------------
+TEST_F(PluginManagerTest, IsolatedPluginRunsTheWholeLifecycleInAWorkerProcess) {
+    IsolationOptions options;
+    options.host_path = ARISE_PLUGIN_HOST_PATH;
+    pm_->isolate(options);
+    pm_->discover_plugins(plugin_dir_.string());
+    auto wrapper = pm_->activate_plugin("DummyWorkload");
+    ASSERT_NE(wrapper, nullptr);
+    EXPECT_EQ(wrapper->plugin_name(), "DummyPlugin");
+    EXPECT_TRUE(wrapper->initialize());
+    ASSERT_TRUE(wrapper->acquire());
+    EXPECT_GT(wrapper->worker_pid(), 0);
+    EXPECT_NE(wrapper->worker_pid(), ::getpid());
+    EXPECT_TRUE(wrapper->start());
+    EXPECT_TRUE(wrapper->stop());
+    const pid_t worker = wrapper->worker_pid();
+    EXPECT_TRUE(wrapper->release());
+    EXPECT_EQ(wrapper->worker_pid(), -1) << "release ends the worker";
+    EXPECT_NE(::kill(worker, 0), 0) << "and reaps it";
+}
+
+TEST_F(PluginManagerTest, KilledWorkerDoesNotTakeTheManagerDownAndRestarts) {
+    IsolationOptions options;
+    options.host_path = ARISE_PLUGIN_HOST_PATH;
+    pm_->isolate(options);
+    pm_->discover_plugins(plugin_dir_.string());
+    auto wrapper = pm_->activate_plugin("DummyWorkload");
+    ASSERT_NE(wrapper, nullptr);
+    ASSERT_TRUE(wrapper->initialize());
+    ASSERT_TRUE(wrapper->acquire());
+    const pid_t first = wrapper->worker_pid();
+    ASSERT_GT(first, 0);
+    ::kill(first, SIGKILL);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    EXPECT_EQ(wrapper->worker_pid(), first);  // not noticed until used
+    (void)wrapper->stop();                    // must return rather than crash
+    ASSERT_TRUE(wrapper->acquire()) << "the next lifecycle call starts a new worker";
+    EXPECT_NE(wrapper->worker_pid(), first);
+    EXPECT_TRUE(wrapper->release());
+}
+#endif

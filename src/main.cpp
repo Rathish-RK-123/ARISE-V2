@@ -1,3 +1,9 @@
+#if defined(__has_include)
+#if __has_include(<malloc.h>)
+#include <malloc.h>
+#define ARISE_HAVE_MALLOC_TRIM 1
+#endif
+#endif
 #include "arise/daemon.hpp"
 #include "arise/fsm.hpp"
 #include "arise/safety.hpp"
@@ -201,6 +207,16 @@ int main(int argc, char** argv) {
 
         arise::wal::PluginManager plugin_manager(logger);
         std::string plugin_dir = resolve_daemon_plugin_dir();
+        bool isolate = contract.isolate_plugin;
+        if (const char* mode = std::getenv("ARISE_PLUGIN_ISOLATION"); mode != nullptr && *mode != '\0') {
+            isolate = std::string_view(mode) == "process";
+        }
+        if (isolate) {
+            arise::wal::IsolationOptions isolation;
+            isolation.inference_timeout = std::chrono::milliseconds(contract.recovery.inference_timeout_ms);
+            isolation.load_timeout = std::max(isolation.load_timeout, isolation.inference_timeout);
+            plugin_manager.isolate(isolation);
+        }
         plugin_manager.discover_plugins(plugin_dir);
 
         auto plugin = plugin_manager.activate_plugin(contract.workload_type);
@@ -239,6 +255,13 @@ int main(int argc, char** argv) {
         });
         int activation_attempts = 0;
         std::optional<std::chrono::steady_clock::time_point> activation_retry_at;
+
+        // How long an inference already running may delay a release or shutdown
+        // before an isolated plugin's worker is killed.
+        std::chrono::milliseconds release_grace{10000};
+        if (const char* grace = std::getenv("ARISE_RELEASE_GRACE_MS"); grace != nullptr && *grace != '\0') {
+            release_grace = std::chrono::milliseconds(std::max(0L, std::strtol(grace, nullptr, 10)));
+        }
 
         const auto activate_workload = [&]() {
             if (!lifecycle.activate()) {
@@ -336,6 +359,7 @@ int main(int argc, char** argv) {
                 if (g_shutdown_requested.load(std::memory_order_relaxed) ||
                     g_deactivation_requested.load(std::memory_order_acquire)) {
                     calibration.cancel();
+                    plugin->interrupt(release_grace);
                 }
             }
             if (calibration.cancelled()) {
@@ -356,6 +380,10 @@ int main(int argc, char** argv) {
                 tenant.id = "arised";
                 tenant.type = "generic";
                 tenant.priority = 10;
+                // The daemon hosts one workload: allow it the whole machine
+                // and let thermal states take fractions of that.
+                tenant.full_cpu_quota_us = static_cast<int>(std::max(1U, std::thread::hardware_concurrency())) * 100000;
+                tenant.assigned_cpu_quota_us = tenant.full_cpu_quota_us;
                 resource_control = arise::ResourceControlBinding{std::move(arbiter), std::move(tenant)};
             } else {
                 logger->log(arise::LogLevel::warning, "main",
@@ -367,7 +395,7 @@ int main(int argc, char** argv) {
             if (contract.predictive.enabled) {
                 action_executor->enable_prediction(std::make_shared<arise::predictive::PredictiveManager>(
                     contract.predictive, faults, contract.workload_type, run_dir + "/predictive.json",
-                    std::thread::hardware_concurrency()));
+                    std::thread::hardware_concurrency(), [plugin] { return plugin->worker_pid(); }));
             }
             if (contract.recovery.enabled) {
                 const std::string name = backend_name;
@@ -479,6 +507,7 @@ int main(int argc, char** argv) {
             // Stop the producer loop before invalidating model handles. The
             // ActionExecutor join makes destruction of its InferenceManager
             // deterministic; that destroys model handles before the backend.
+            plugin->interrupt(release_grace);
             if (action_executor) {
                 action_executor->stop();
                 action_executor.reset();
@@ -493,6 +522,11 @@ int main(int argc, char** argv) {
             }
             const bool stopped = plugin->stop();
             const bool released = plugin->release();
+#ifdef ARISE_HAVE_MALLOC_TRIM
+            // glibc keeps freed memory in per-thread arenas, which made ARMED
+            // memory climb with every activation. Hand it back to the kernel.
+            ::malloc_trim(0);
+#endif
             faults->close_workload(contract.workload_type);
             if (!stopped || !released) {
                 faults->raise(arise::diagnostics::FaultCode::ReleaseFailure, contract.workload_type, "plugin",

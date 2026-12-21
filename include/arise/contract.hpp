@@ -93,6 +93,8 @@ struct QoSContract {
     // Defaults to passive arming. Only an explicit activation may acquire a
     // workload device, load model weights, calibrate, or execute inference.
     bool autostart{false};
+    // `plugin_isolation: process` runs the plugin in a worker process.
+    bool isolate_plugin{false};
     Constraints constraints;
     std::vector<std::string> priority_order;
     std::vector<std::string> model_degradation_order;

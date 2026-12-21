@@ -5,6 +5,8 @@
 #include <functional>
 #include <any>
 #include <optional>
+#include <chrono>
+#include <sys/types.h>
 #include "arise/core/result.hpp"
 #include "arise/backend/backend_interface.hpp"
 
@@ -85,6 +87,13 @@ public:
     // Recovery capabilities. nullopt means the plugin offers no health probe.
     virtual std::optional<bool> health_check() { return std::nullopt; }
     virtual bool supports_restart() const { return true; }
+
+    // For a plugin running in a worker process: its pid (else -1), and a
+    // deadline for whatever inference it is running.
+    virtual pid_t worker_pid() const { return -1; }
+    [[nodiscard]] virtual bool isolated() const { return false; }
+    virtual void set_worker_spawn_hook(std::function<bool(pid_t)> /*hook*/) {}
+    virtual void interrupt(std::chrono::milliseconds /*grace*/) {}
 
     virtual std::vector<double> run_calibration_harness(const std::string& model_id, size_t sample_count) = 0;
     

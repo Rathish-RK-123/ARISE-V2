@@ -3,6 +3,8 @@
 #include "arise/backend/workload_input.hpp"
 #include "arise/phase1.hpp" // For Logger
 #include "arise/wal/plugin_abi.h"
+#include "arise/wal/isolation.hpp"
+#include <functional>
 #include <string>
 #include <vector>
 #include <memory>
@@ -16,7 +18,13 @@ namespace wal {
 
 class PluginWrapper : public WorkloadPlugin {
 public:
+    // Returns the address of an arise_plugin_* function, or nullptr.
+    using SymbolResolver = std::function<void*(const char*)>;
+
     PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginManifest* manifest, std::shared_ptr<Logger> logger);
+    // `context` outlives the plugin instance (a dlopen handle or a worker).
+    PluginWrapper(std::shared_ptr<void> context, const ARISEPluginManifest* manifest, std::shared_ptr<Logger> logger,
+                  const SymbolResolver& resolve);
     ~PluginWrapper() override;
 
     std::string plugin_name() const override;
@@ -49,11 +57,19 @@ public:
 
     const ARISEPluginManifest* manifest() const { return manifest_; }
 
+    // Process isolation; both are no-ops for an in-process plugin.
+    void set_worker(std::shared_ptr<PluginWorker> worker) { worker_ = std::move(worker); }
+    [[nodiscard]] pid_t worker_pid() const override { return worker_ ? worker_->pid() : -1; }
+    void interrupt(std::chrono::milliseconds grace) override { if (worker_) worker_->interrupt(grace); }
+    [[nodiscard]] bool isolated() const override { return worker_ != nullptr; }
+    void set_worker_spawn_hook(std::function<bool(pid_t)> hook) override { if (worker_) worker_->set_spawn_hook(std::move(hook)); }
+
 private:
     std::shared_ptr<void> dl_handle_;
     const ARISEPluginManifest* manifest_ = nullptr;
     ARISEPluginHandle* instance_ = nullptr;
     std::shared_ptr<Logger> logger_;
+    std::shared_ptr<PluginWorker> worker_;
 
     // Function pointers
     decltype(&arise_plugin_create) fn_create = nullptr;
@@ -103,6 +119,12 @@ public:
     explicit PluginManager(std::shared_ptr<Logger> logger);
     ~PluginManager();
 
+    // Load plugins discovered from now on in worker processes.
+    void isolate(IsolationOptions options) { isolation_ = std::move(options); }
+    // SHA-256 list (sha256sum format) that plugins must match. Without a call
+    // or ARISE_PLUGIN_TRUST_FILE, <plugin dir>/trusted.sha256 is used if present.
+    void set_trust_file(std::filesystem::path path) { trust_file_ = std::move(path); }
+
     // Scan directory and load all valid .so plugins
     void discover_plugins(const std::string& directory_path);
 
@@ -113,7 +135,14 @@ public:
     std::shared_ptr<PluginWrapper> activate_plugin(const std::string& workload_type);
 
 private:
-    bool verify_plugin_signature(const std::filesystem::path& plugin_path);
+    // True when no trust list applies, or the file's hash is listed.
+    bool verify_plugin_integrity(const std::filesystem::path& plugin_path);
+    bool register_plugin(std::shared_ptr<PluginWrapper> wrapper, const std::filesystem::path& path);
+
+    std::optional<IsolationOptions> isolation_;
+    std::filesystem::path trust_file_;
+    bool trust_required_{false};
+    std::map<std::string, std::string> trusted_;  // file name -> sha256
 
     std::shared_ptr<Logger> logger_;
     // dlopen handles removed, managed by std::shared_ptr<void>
@@ -122,6 +151,9 @@ private:
     // Loaded plugins mapped by workload_type
     std::map<std::string, std::shared_ptr<PluginWrapper>> registry_;
 };
+
+std::shared_ptr<PluginWrapper> make_isolated_plugin(const std::filesystem::path& path, const IsolationOptions& options,
+                                                    std::shared_ptr<Logger> logger);
 
 } // namespace wal
 } // namespace arise

@@ -16,6 +16,8 @@ struct WorkloadTenant {
     std::string type;
     int priority{5}; // 1 (lowest) to 10 (highest)
     int assigned_cpu_quota_us{100000};
+    // Quota when unrestricted, per 100 ms period (100000 = one core).
+    int full_cpu_quota_us{100000};
     int current_fps_limit{30};
     bool throttled{false};
     std::uint32_t cpu_weight{500};
@@ -40,7 +42,8 @@ public:
         : cgroup_manager_(std::move(cgroup_manager)) {}
 
     [[nodiscard]] CgroupResult<void> register_tenant(WorkloadTenant tenant) {
-        if (tenant.id.empty() || tenant.priority < 1 || tenant.priority > 10 || tenant.assigned_cpu_quota_us <= 0) {
+        if (tenant.id.empty() || tenant.priority < 1 || tenant.priority > 10 || tenant.assigned_cpu_quota_us <= 0 ||
+            tenant.full_cpu_quota_us <= 0) {
             return {{CgroupErrorCode::InvalidLimit, "tenant priority must be 1..10 and CPU quota must be positive"}};
         }
         std::lock_guard lock(mutex_);
@@ -130,6 +133,12 @@ public:
         return KernelAllocation{cpu.value(), weight.value(), memory.value(), path.value()};
     }
 
+    // The quota the thermal policy would assign, without touching a kernel.
+    [[nodiscard]] static WorkloadTenant policy_preview(WorkloadTenant tenant, const ThermalState state) {
+        apply_policy(tenant, state);
+        return tenant;
+    }
+
 private:
     static ThermalState thermal_state(const double temp_c) {
         if (temp_c >= 85.0) return ThermalState::Shutdown;
@@ -139,17 +148,17 @@ private:
         return ThermalState::Nominal;
     }
     static void apply_policy(WorkloadTenant& tenant, const ThermalState state) {
+        // Percentages of the tenant's unrestricted quota.
+        int percent = 100;
         switch (state) {
-            case ThermalState::Nominal: tenant.assigned_cpu_quota_us = 100000; tenant.throttled = false; break;
-            case ThermalState::Warm: tenant.assigned_cpu_quota_us = tenant.priority < 5 ? 75000 : 100000; tenant.throttled = tenant.priority < 5; break;
-            case ThermalState::Hot:
-                tenant.assigned_cpu_quota_us = tenant.priority < 5 ? 50000 : (tenant.priority < 10 ? 75000 : 100000);
-                tenant.throttled = tenant.priority < 10; break;
+            case ThermalState::Nominal: break;
+            case ThermalState::Warm: percent = tenant.priority < 5 ? 75 : 100; break;
+            case ThermalState::Hot: percent = tenant.priority < 5 ? 50 : (tenant.priority < 10 ? 75 : 100); break;
             case ThermalState::Emergency:
-            case ThermalState::Shutdown:
-                tenant.assigned_cpu_quota_us = tenant.priority < 5 ? 20000 : (tenant.priority < 10 ? 40000 : 60000);
-                tenant.throttled = true; break;
+            case ThermalState::Shutdown: percent = tenant.priority < 5 ? 20 : (tenant.priority < 10 ? 40 : 60); break;
         }
+        tenant.assigned_cpu_quota_us = static_cast<int>(static_cast<std::int64_t>(tenant.full_cpu_quota_us) * percent / 100);
+        tenant.throttled = percent < 100;
     }
 
     std::unique_ptr<CGroupManager> cgroup_manager_;

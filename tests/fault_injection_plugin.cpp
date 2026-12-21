@@ -3,7 +3,7 @@
 // into the tests directory and never installed.
 //
 // The file named by ARISE_FAULT_CONTROL holds one word:
-//   ok | infer_fail | fail_until_restart | input_fail | start_fail | unhealthy | hang
+//   ok | infer_fail | fail_until_restart | input_fail | start_fail | unhealthy | hang | crash | hard_hang
 #include "arise/wal/plugin_abi.h"
 
 #include <chrono>
@@ -58,6 +58,10 @@ void arise_plugin_backend_unload_model(ARISEBackendHandle*, ARISEModelHandle* mo
 size_t arise_plugin_backend_get_output_count(ARISEBackendHandle*, ARISEModelHandle*) { return 1; }
 int arise_plugin_backend_infer(ARISEBackendHandle* backend, ARISEModelHandle*, const CTensor*, size_t, CTensor*, size_t) {
     const auto current = mode();
+    if (current == "crash") std::abort();  // takes the whole process down
+    if (current == "hard_hang") {          // ignores the control file: only a kill ends it
+        for (;;) std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
     if (current == "hang") {
         while (mode() == "hang") std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }

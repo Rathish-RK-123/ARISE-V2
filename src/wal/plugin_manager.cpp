@@ -1,4 +1,5 @@
 #include "arise/wal/plugin_manager.hpp"
+#include "arise/wal/sha256.hpp"
 #include <atomic>
 #include <deque>
 #include <dlfcn.h>
@@ -11,8 +12,8 @@ namespace fs = std::filesystem;
 namespace arise {
 namespace wal {
 
-#define BIND_SYM(handle, name) \
-    reinterpret_cast<decltype(fn_##name)>(dlsym(handle, "arise_plugin_" #name))
+#define BIND_SYM(resolve, name) \
+    reinterpret_cast<decltype(fn_##name)>(resolve("arise_plugin_" #name))
 
 // Wrapper for the Backend C API to C++ IBackendEngine
 class PluginBackendWrapper : public arise::backend::IBackendEngine {
@@ -82,6 +83,11 @@ public:
                                             c_inputs.data(), c_inputs.size(),
                                             c_outputs.data(), c_outputs.size());
         
+        if (res != 0 && plugin_->isolated()) {
+            if (res == kWorkerCrashed) return Error(ErrorCode::io_failure, "plugin worker crashed during inference");
+            if (res == kWorkerTimeout) return Error(ErrorCode::io_failure, "plugin worker timed out and was killed");
+            if (res == kWorkerRestarted) return Error(ErrorCode::io_failure, "plugin worker was restarted; the model must be reloaded");
+        }
         if (res != 0) return Error(ErrorCode::io_failure, "Plugin inference failed with code " + std::to_string(res));
 
         for (size_t i = 0; i < outputs.size(); ++i) {
@@ -246,46 +252,49 @@ private:
 // PluginWrapper Implementation
 
 PluginWrapper::PluginWrapper(std::shared_ptr<void> dl_handle, const ARISEPluginManifest* manifest, std::shared_ptr<Logger> logger)
-    : dl_handle_(std::move(dl_handle)), manifest_(manifest), logger_(std::move(logger)) {
+    : PluginWrapper(dl_handle, manifest, std::move(logger),
+                    [raw = dl_handle.get()](const char* symbol) { return dlsym(raw, symbol); }) {}
 
-    void* raw_handle = dl_handle_.get();
-    fn_create = BIND_SYM(raw_handle, create);
-    fn_destroy = BIND_SYM(raw_handle, destroy);
-    fn_initialize = BIND_SYM(raw_handle, initialize);
-    fn_configure = BIND_SYM(raw_handle, configure);
-    fn_start = BIND_SYM(raw_handle, start);
-    fn_pause = BIND_SYM(raw_handle, pause);
-    fn_resume = BIND_SYM(raw_handle, resume);
-    fn_stop = BIND_SYM(raw_handle, stop);
-    fn_shutdown = BIND_SYM(raw_handle, shutdown);
-    fn_acquire = reinterpret_cast<decltype(fn_acquire)>(dlsym(raw_handle, "arise_plugin_acquire"));
-    fn_release = reinterpret_cast<decltype(fn_release)>(dlsym(raw_handle, "arise_plugin_release"));
-    fn_health_check = reinterpret_cast<decltype(fn_health_check)>(dlsym(raw_handle, "arise_plugin_health_check"));
-    fn_get_metrics = BIND_SYM(raw_handle, get_metrics);
-    fn_free_metrics = BIND_SYM(raw_handle, free_metrics);
-    fn_get_graph = BIND_SYM(raw_handle, get_graph);
-    fn_free_graph = BIND_SYM(raw_handle, free_graph);
-    fn_eval_esc = reinterpret_cast<decltype(fn_eval_esc)>(dlsym(raw_handle, "arise_plugin_eval_escalation"));
-    fn_eval_rec = reinterpret_cast<decltype(fn_eval_rec)>(dlsym(raw_handle, "arise_plugin_eval_recovery"));
-    fn_get_resources = BIND_SYM(raw_handle, get_resources);
-    fn_free_resources = BIND_SYM(raw_handle, free_resources);
+PluginWrapper::PluginWrapper(std::shared_ptr<void> context, const ARISEPluginManifest* manifest,
+                             std::shared_ptr<Logger> logger, const SymbolResolver& resolve)
+    : dl_handle_(std::move(context)), manifest_(manifest), logger_(std::move(logger)) {
+    fn_create = BIND_SYM(resolve, create);
+    fn_destroy = BIND_SYM(resolve, destroy);
+    fn_initialize = BIND_SYM(resolve, initialize);
+    fn_configure = BIND_SYM(resolve, configure);
+    fn_start = BIND_SYM(resolve, start);
+    fn_pause = BIND_SYM(resolve, pause);
+    fn_resume = BIND_SYM(resolve, resume);
+    fn_stop = BIND_SYM(resolve, stop);
+    fn_shutdown = BIND_SYM(resolve, shutdown);
+    fn_acquire = reinterpret_cast<decltype(fn_acquire)>(resolve("arise_plugin_acquire"));
+    fn_release = reinterpret_cast<decltype(fn_release)>(resolve("arise_plugin_release"));
+    fn_health_check = reinterpret_cast<decltype(fn_health_check)>(resolve("arise_plugin_health_check"));
+    fn_get_metrics = BIND_SYM(resolve, get_metrics);
+    fn_free_metrics = BIND_SYM(resolve, free_metrics);
+    fn_get_graph = BIND_SYM(resolve, get_graph);
+    fn_free_graph = BIND_SYM(resolve, free_graph);
+    fn_eval_esc = reinterpret_cast<decltype(fn_eval_esc)>(resolve("arise_plugin_eval_escalation"));
+    fn_eval_rec = reinterpret_cast<decltype(fn_eval_rec)>(resolve("arise_plugin_eval_recovery"));
+    fn_get_resources = BIND_SYM(resolve, get_resources);
+    fn_free_resources = BIND_SYM(resolve, free_resources);
 
-    fn_run_calibration_harness = BIND_SYM(raw_handle, run_calibration_harness);
-    fn_execute_action = BIND_SYM(raw_handle, execute_action);
-    fn_get_telemetry_keys = BIND_SYM(raw_handle, get_telemetry_keys);
-    fn_free_telemetry_keys = BIND_SYM(raw_handle, free_telemetry_keys);
-    fn_get_qos_hints = reinterpret_cast<decltype(fn_get_qos_hints)>(dlsym(raw_handle, "arise_plugin_get_default_qos_hints"));
-    fn_free_qos_hints = BIND_SYM(raw_handle, free_qos_hints);
-    fn_create_backend = BIND_SYM(raw_handle, create_backend);
-    fn_destroy_backend = BIND_SYM(raw_handle, destroy_backend);
-    fn_backend_load = reinterpret_cast<decltype(fn_backend_load)>(dlsym(raw_handle, "arise_plugin_backend_load_model"));
-    fn_backend_unload = reinterpret_cast<decltype(fn_backend_unload)>(dlsym(raw_handle, "arise_plugin_backend_unload_model"));
-    fn_backend_infer = BIND_SYM(raw_handle, backend_infer);
+    fn_run_calibration_harness = BIND_SYM(resolve, run_calibration_harness);
+    fn_execute_action = BIND_SYM(resolve, execute_action);
+    fn_get_telemetry_keys = BIND_SYM(resolve, get_telemetry_keys);
+    fn_free_telemetry_keys = BIND_SYM(resolve, free_telemetry_keys);
+    fn_get_qos_hints = reinterpret_cast<decltype(fn_get_qos_hints)>(resolve("arise_plugin_get_default_qos_hints"));
+    fn_free_qos_hints = BIND_SYM(resolve, free_qos_hints);
+    fn_create_backend = BIND_SYM(resolve, create_backend);
+    fn_destroy_backend = BIND_SYM(resolve, destroy_backend);
+    fn_backend_load = reinterpret_cast<decltype(fn_backend_load)>(resolve("arise_plugin_backend_load_model"));
+    fn_backend_unload = reinterpret_cast<decltype(fn_backend_unload)>(resolve("arise_plugin_backend_unload_model"));
+    fn_backend_infer = BIND_SYM(resolve, backend_infer);
     fn_backend_get_output_count = reinterpret_cast<decltype(fn_backend_get_output_count)>(
-        dlsym(raw_handle, "arise_plugin_backend_get_output_count"));
-    fn_free_output = reinterpret_cast<decltype(fn_free_output)>(dlsym(raw_handle, "arise_plugin_free_output"));
-    fn_create_workload_inputs = BIND_SYM(raw_handle, create_workload_inputs);
-    fn_free_workload_inputs = BIND_SYM(raw_handle, free_workload_inputs);
+        resolve("arise_plugin_backend_get_output_count"));
+    fn_free_output = reinterpret_cast<decltype(fn_free_output)>(resolve("arise_plugin_free_output"));
+    fn_create_workload_inputs = BIND_SYM(resolve, create_workload_inputs);
+    fn_free_workload_inputs = BIND_SYM(resolve, free_workload_inputs);
 
     if (!fn_create || !fn_destroy || !fn_initialize) {
         throw std::runtime_error("Plugin is missing required C ABI symbols");
@@ -632,9 +641,12 @@ PluginManager::~PluginManager() {
     registry_by_uuid_.clear();
 }
 
-bool PluginManager::verify_plugin_signature(const std::filesystem::path& plugin_path) {
-    // STUB: Verify ECDSA / SHA256 here in production.
-    return true; 
+bool PluginManager::verify_plugin_integrity(const std::filesystem::path& plugin_path) {
+    if (!trust_required_) return true;
+    const auto listed = trusted_.find(plugin_path.filename().string());
+    if (listed == trusted_.end()) return false;
+    const auto actual = sha256_file(plugin_path);
+    return actual && *actual == listed->second;
 }
 
 #ifndef ARISE_DEFAULT_PLUGIN_DIR
@@ -679,70 +691,101 @@ void PluginManager::discover_plugins(const std::string& directory_path) {
     }
 
     logger_->log(LogLevel::info, "PluginManager", "Discovering plugins in directory: " + target_dir.string());
+
+    fs::path trust = trust_file_;
+    if (const char* env = std::getenv("ARISE_PLUGIN_TRUST_FILE"); trust.empty() && env != nullptr && *env != '\0') trust = env;
+    std::error_code exists_error;
+    if (trust.empty() && fs::exists(target_dir / "trusted.sha256", exists_error)) trust = target_dir / "trusted.sha256";
+    trust_required_ = !trust.empty();
+    trusted_.clear();
+    if (trust_required_) {
+        // A named list that cannot be read trusts nothing.
+        if (auto list = read_sha256_list(trust)) trusted_ = std::move(*list);
+        else logger_->log(LogLevel::error, "PluginManager", "Cannot read plugin trust list " + trust.string());
+    } else {
+        logger_->log(LogLevel::warning, "PluginManager", "No plugin trust list: plugin files are not verified");
+    }
+
     for (const auto& entry : fs::directory_iterator(target_dir)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".so") {
-            if (!verify_plugin_signature(entry.path())) {
-                logger_->log(LogLevel::error, "PluginManager", "Signature verification failed: " + entry.path().string());
-                continue;
-            }
+        if (!entry.is_regular_file() || entry.path().extension() != ".so") continue;
+        if (!verify_plugin_integrity(entry.path())) {
+            logger_->log(LogLevel::error, "PluginManager", "Integrity check failed, not loading: " + entry.path().string());
+            continue;
+        }
 
-            void* raw_handle = dlopen(entry.path().c_str(), RTLD_NOW | RTLD_LOCAL);
-            if (!raw_handle) {
-                logger_->log(LogLevel::error, "PluginManager", std::string("Failed to load ") + entry.path().c_str() + ": " + dlerror());
-                continue;
+        if (isolation_) {
+            // Nothing from the file is mapped into this process.
+            if (auto wrapper = make_isolated_plugin(entry.path(), *isolation_, logger_)) {
+                register_plugin(std::move(wrapper), entry.path());
             }
-            std::shared_ptr<void> handle(raw_handle, [](void* h) { dlclose(h); });
+            continue;
+        }
 
-            auto fn_manifest = reinterpret_cast<const ARISEPluginManifest* (*)()>(dlsym(handle.get(), "arise_plugin_manifest"));
-            if (!fn_manifest) {
-                logger_->log(LogLevel::error, "PluginManager", std::string("Plugin missing arise_plugin_manifest: ") + entry.path().c_str());
-                continue;
-            }
+        void* raw_handle = dlopen(entry.path().c_str(), RTLD_NOW | RTLD_LOCAL);
+        if (!raw_handle) {
+            logger_->log(LogLevel::error, "PluginManager", std::string("Failed to load ") + entry.path().c_str() + ": " + dlerror());
+            continue;
+        }
+        std::shared_ptr<void> handle(raw_handle, [](void* h) { dlclose(h); });
 
-            const ARISEPluginManifest* manifest = nullptr;
-            try {
-                manifest = fn_manifest();
-            } catch (...) {
-                logger_->log(LogLevel::error, "PluginManager", std::string("Plugin threw exception in get_manifest: ") + entry.path().c_str());
-                continue;
-            }
+        auto fn_manifest = reinterpret_cast<const ARISEPluginManifest* (*)()>(dlsym(handle.get(), "arise_plugin_manifest"));
+        if (!fn_manifest) {
+            logger_->log(LogLevel::error, "PluginManager", std::string("Plugin missing arise_plugin_manifest: ") + entry.path().c_str());
+            continue;
+        }
 
-            if (!manifest || manifest->plugin_api_version != ARISE_PLUGIN_API_VERSION) {
-                logger_->log(LogLevel::error, "PluginManager", std::string("Plugin API version mismatch: ") + entry.path().c_str());
-                continue;
-            }
+        const ARISEPluginManifest* manifest = nullptr;
+        try {
+            manifest = fn_manifest();
+        } catch (...) {
+            logger_->log(LogLevel::error, "PluginManager", std::string("Plugin threw exception in get_manifest: ") + entry.path().c_str());
+            continue;
+        }
+        // Checked before create(): an incompatible plugin must not run at all.
+        if (!manifest || manifest->plugin_api_version != ARISE_PLUGIN_API_VERSION) {
+            logger_->log(LogLevel::error, "PluginManager", std::string("Plugin API version mismatch: ") + entry.path().c_str());
+            continue;
+        }
 
-            if (manifest->plugin_abi_version != ARISE_PLUGIN_ABI_VERSION) {
-                logger_->log(LogLevel::error, "PluginManager", std::string("Plugin ABI version mismatch: ") + entry.path().c_str());
-                continue;
-            }
+        if (manifest->plugin_abi_version != ARISE_PLUGIN_ABI_VERSION) {
+            logger_->log(LogLevel::error, "PluginManager", std::string("Plugin ABI version mismatch: ") + entry.path().c_str());
+            continue;
+        }
 
-            std::string uuid = manifest->plugin_uuid ? manifest->plugin_uuid : "";
-            if (uuid.empty() || registry_by_uuid_.count(uuid)) {
-                logger_->log(LogLevel::error, "PluginManager", "Invalid or duplicate plugin UUID: " + uuid);
-                continue;
-            }
-
-            std::string workload_type = manifest->supported_workload_type ? manifest->supported_workload_type : "";
-            if (registry_.count(workload_type)) {
-                logger_->log(LogLevel::error, "PluginManager", "Duplicate plugin for workload type: " + workload_type);
-                continue;
-            }
-
-            try {
-                auto wrapper = std::make_shared<PluginWrapper>(handle, manifest, logger_);
-                registry_[workload_type] = wrapper;
-                registry_by_uuid_[uuid] = wrapper;
-
-                logger_->log(LogLevel::info, "PluginManager", 
-                    std::string("Discovered plugin: ") + manifest->plugin_name + 
-                    " v" + manifest->plugin_version + 
-                    " (Workload: " + workload_type + ")");
-            } catch (const std::exception& e) {
-                logger_->log(LogLevel::error, "PluginManager", std::string("Failed to initialize wrapper: ") + e.what());
-            }
+        try {
+            register_plugin(std::make_shared<PluginWrapper>(handle, manifest, logger_), entry.path());
+        } catch (const std::exception& e) {
+            logger_->log(LogLevel::error, "PluginManager", std::string("Failed to initialize wrapper: ") + e.what());
         }
     }
+}
+
+bool PluginManager::register_plugin(std::shared_ptr<PluginWrapper> wrapper, const std::filesystem::path& path) {
+    const auto* manifest = wrapper->manifest();
+    if (manifest->plugin_api_version != ARISE_PLUGIN_API_VERSION) {
+        logger_->log(LogLevel::error, "PluginManager", std::string("Plugin API version mismatch: ") + path.c_str());
+        return false;
+    }
+    if (manifest->plugin_abi_version != ARISE_PLUGIN_ABI_VERSION) {
+        logger_->log(LogLevel::error, "PluginManager", std::string("Plugin ABI version mismatch: ") + path.c_str());
+        return false;
+    }
+    const std::string uuid = manifest->plugin_uuid ? manifest->plugin_uuid : "";
+    if (uuid.empty() || registry_by_uuid_.count(uuid)) {
+        logger_->log(LogLevel::error, "PluginManager", "Invalid or duplicate plugin UUID: " + uuid);
+        return false;
+    }
+    const std::string workload_type = manifest->supported_workload_type ? manifest->supported_workload_type : "";
+    if (registry_.count(workload_type)) {
+        logger_->log(LogLevel::error, "PluginManager", "Duplicate plugin for workload type: " + workload_type);
+        return false;
+    }
+    registry_[workload_type] = wrapper;
+    registry_by_uuid_[uuid] = std::move(wrapper);
+    logger_->log(LogLevel::info, "PluginManager",
+                 std::string("Discovered plugin: ") + manifest->plugin_name + " v" + manifest->plugin_version +
+                 " (Workload: " + workload_type + (isolation_ ? ", isolated)" : ")"));
+    return true;
 }
 
 std::vector<const ARISEPluginManifest*> PluginManager::list_plugins() const {

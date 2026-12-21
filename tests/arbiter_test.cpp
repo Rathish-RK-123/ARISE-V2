@@ -59,6 +59,36 @@ struct WorkerGuard {
 };
 } // namespace
 
+// Regression: quotas were fixed fractions of ONE core, so a 4-core daemon was
+// capped at one core even when NOMINAL. They now scale with the tenant's full quota.
+TEST(ResourceArbiterPolicyTest, QuotaScalesWithTheTenantsFullQuota) {
+    for (const int cores : {1, 4, 8}) {
+        WorkloadTenant tenant;
+        tenant.id = "w";
+        tenant.priority = 5;
+        tenant.full_cpu_quota_us = cores * 100000;
+        tenant.assigned_cpu_quota_us = tenant.full_cpu_quota_us;
+        const auto nominal = ResourceArbiter::policy_preview(tenant, ThermalState::Nominal);
+        EXPECT_EQ(nominal.assigned_cpu_quota_us, cores * 100000) << "NOMINAL must not cap below the machine";
+        EXPECT_FALSE(nominal.throttled);
+        const auto hot = ResourceArbiter::policy_preview(tenant, ThermalState::Hot);
+        EXPECT_EQ(hot.assigned_cpu_quota_us, cores * 75000);
+        EXPECT_TRUE(hot.throttled);
+        const auto emergency = ResourceArbiter::policy_preview(tenant, ThermalState::Emergency);
+        EXPECT_EQ(emergency.assigned_cpu_quota_us, cores * 40000);
+    }
+}
+
+TEST(ResourceArbiterPolicyTest, LowPriorityIsThrottledFirstAndCriticalLast) {
+    WorkloadTenant low;
+    low.priority = 2;
+    WorkloadTenant top;
+    top.priority = 10;
+    EXPECT_LT(ResourceArbiter::policy_preview(low, ThermalState::Hot).assigned_cpu_quota_us,
+              ResourceArbiter::policy_preview(top, ThermalState::Hot).assigned_cpu_quota_us);
+    EXPECT_EQ(ResourceArbiter::policy_preview(top, ThermalState::Hot).assigned_cpu_quota_us, top.full_cpu_quota_us);
+}
+
 TEST(CGroupManagerTest, DetectsActualCgroupV2Hierarchy) {
     CGroupManager manager;
     const auto info = manager.info();

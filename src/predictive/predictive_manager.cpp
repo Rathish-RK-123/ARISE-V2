@@ -1,5 +1,6 @@
 #include "arise/predictive/predictive_manager.hpp"
 #include "arise/policy_engine.hpp"
+#include "arise/core/process_stats.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -18,15 +19,9 @@ std::string number(const double value) {
 }
 std::string number(const std::optional<double>& value) { return value ? number(*value) : "null"; }
 
-std::optional<double> resident_mb() {
-    std::ifstream statm("/proc/self/statm");
-    long size = 0, resident = 0;
-    if (!(statm >> size >> resident)) return std::nullopt;
-    return static_cast<double>(resident) * static_cast<double>(::sysconf(_SC_PAGESIZE)) / (1024.0 * 1024.0);
-}
 }  // namespace
 
-SystemSample SystemSampler::read(const double time_s) {
+SystemSample SystemSampler::read(const double time_s, const pid_t worker) {
     SystemSample sample;
     sample.time_s = time_s;
 
@@ -38,10 +33,26 @@ SystemSample SystemSampler::read(const double time_s) {
             total += field;
             if (i == 3 || i == 4) idle += field;
         }
+        std::optional<std::uint64_t> own = process_cpu_ticks(root_, "self");
+        std::uint64_t worker_ticks = 0;
+        if (own && worker > 0) {
+            worker_ticks = process_cpu_ticks(root_, std::to_string(worker)).value_or(0);
+            *own += worker_ticks;
+        }
         if (previous_total_ != 0 && total > previous_total_) {
             const auto elapsed = static_cast<double>(total - previous_total_);
             sample.cpu_pct = 100.0 * (1.0 - static_cast<double>(idle - previous_idle_) / elapsed);
+            // Unknown for one sample after the worker is replaced.
+            if (own && previous_self_ && worker == previous_worker_ && *own >= *previous_self_) {
+                sample.self_cpu_pct = std::min(100.0, 100.0 * static_cast<double>(*own - *previous_self_) / elapsed);
+                if (worker > 0 && worker_ticks >= previous_worker_ticks_) {
+                    sample.worker_cpu_pct = std::min(100.0, 100.0 * static_cast<double>(worker_ticks - previous_worker_ticks_) / elapsed);
+                }
+            }
         }
+        previous_self_ = own;
+        previous_worker_ticks_ = worker_ticks;
+        previous_worker_ = worker;
         previous_total_ = total;
         previous_idle_ = idle;
     }
@@ -85,9 +96,10 @@ const char* to_string(const Metric metric) {
 }
 
 PredictiveManager::PredictiveManager(PredictiveSpec spec, std::shared_ptr<diagnostics::FaultManager> faults,
-                                     std::string workload, std::filesystem::path status_path, const unsigned cores)
+                                     std::string workload, std::filesystem::path status_path, const unsigned cores,
+                                     std::function<pid_t()> worker_pid)
     : spec_(spec), faults_(std::move(faults)), workload_(std::move(workload)),
-      status_path_(std::move(status_path)), cores_(std::max(1U, cores)) {}
+      status_path_(std::move(status_path)), cores_(std::max(1U, cores)), worker_pid_(std::move(worker_pid)) {}
 
 PredictiveManager::~PredictiveManager() { stop(); }
 
@@ -102,7 +114,7 @@ void PredictiveManager::start(std::filesystem::path system_root) {
         std::mutex wait_mutex;
         std::condition_variable_any wake;
         while (!token.stop_requested()) {
-            tick(sampler.read(now_s()));
+            tick(sampler.read(now_s(), worker_pid_ ? worker_pid_() : -1));
             std::unique_lock lock(wait_mutex);
             wake.wait_for(lock, token, std::chrono::milliseconds(spec_.sample_ms), [] { return false; });
         }
@@ -158,7 +170,7 @@ Prediction PredictiveManager::predict_locked(const Metric metric, const double c
     p.current = current;
     const bool above = metric != Metric::Memory;
     switch (metric) {
-        case Metric::Cpu: p.limit = spec_.cpu_high_pct; break;
+        case Metric::Cpu: p.limit = external_cpu_ ? spec_.cpu_external_pct : spec_.cpu_high_pct; break;
         case Metric::Memory: p.limit = spec_.mem_available_min_mb; break;
         case Metric::Temperature: p.limit = spec_.temp_high_c; break;
         default: p.limit = baseline_latency_ms_ * spec_.latency_factor; break;
@@ -177,8 +189,20 @@ Prediction PredictiveManager::predict_locked(const Metric metric, const double c
     p.confidence = !enough ? "insufficient"
         : (extrapolate && score.evaluated >= 30 && score.mae() < score.naive_mae()) ? "medium" : "low";
     p.risk = enough && (above ? p.predicted >= p.limit : p.predicted <= p.limit);
+    // Other load matters only if together with our own demand it fills the machine.
+    if (metric == Metric::Cpu && external_cpu_) p.risk = p.risk && p.predicted + own_demand_pct_locked() >= spec_.cpu_high_pct;
     if (enough) scorers_[index].expect(now + horizon, p.predicted, current, trend);
     return p;
+}
+
+// What the workload uses when nothing restricts it, from level-0 timings, so
+// that slowing down does not itself make the pressure look gone.
+double PredictiveManager::own_demand_pct_locked() const {
+    double demand = self_cpu_pct_;
+    if (free_latency_ms_ > 0.0 && free_cpu_seconds_ > 0.0) {
+        demand = std::max(demand, 100.0 * free_cpu_seconds_ / (free_latency_ms_ / 1000.0) / static_cast<double>(cores_));
+    }
+    return std::min(demand, 100.0);
 }
 
 void PredictiveManager::tick(SystemSample sample) {
@@ -198,15 +222,30 @@ void PredictiveManager::tick(SystemSample sample) {
     }
 
     status_.predictions.clear();
+    std::optional<double> cpu = sample.cpu_pct;
+    if (cpu && sample.self_cpu_pct) {
+        if (!external_cpu_) {  // the signal changes meaning: start it afresh
+            external_cpu_ = true;
+            forecasters_[static_cast<std::size_t>(Metric::Cpu)] = {};
+            scorers_[static_cast<std::size_t>(Metric::Cpu)] = {};
+        }
+        self_cpu_pct_ = *sample.self_cpu_pct;
+        worker_cpu_pct_ = sample.worker_cpu_pct;
+        cpu = std::clamp(*cpu - *sample.self_cpu_pct, 0.0, 100.0);
+    } else if (external_cpu_) {
+        cpu.reset();  // unknown share this time; do not mix the two signals
+    }
     const std::array<std::pair<Metric, std::optional<double>>, 3> measured{{
-        {Metric::Cpu, sample.cpu_pct}, {Metric::Memory, sample.mem_available_mb}, {Metric::Temperature, sample.temp_c}}};
+        {Metric::Cpu, cpu}, {Metric::Memory, sample.mem_available_mb}, {Metric::Temperature, sample.temp_c}}};
     for (const auto& [metric, value] : measured) {
         if (!value) continue;
         const auto index = static_cast<std::size_t>(metric);
-        const double limit = metric == Metric::Cpu ? spec_.cpu_high_pct
+        const bool other_load = metric == Metric::Cpu && external_cpu_;
+        const double limit = metric == Metric::Cpu ? (external_cpu_ ? spec_.cpu_external_pct : spec_.cpu_high_pct)
             : metric == Metric::Memory ? spec_.mem_available_min_mb : spec_.temp_high_c;
         // Forecasts made before an intervention no longer test the forecaster.
-        if (status_.level == 0) scorers_[index].settle(now, *value, limit, metric != Metric::Memory);
+        // Our slowdown does not change what other processes do.
+        if (status_.level == 0 || other_load) scorers_[index].settle(now, *value, limit, metric != Metric::Memory);
         forecasters_[index].observe(now, *value);
         status_.predictions.push_back(predict_locked(metric, *value, now));
     }
@@ -253,7 +292,9 @@ void PredictiveManager::tick(SystemSample sample) {
         level_changed_ = now;
         risk_streak_ = 0;
         // Intervention changes what later samples mean.
-        for (auto& scorer : scorers_) scorer.discard_pending();
+        for (std::size_t i = 0; i < scorers_.size(); ++i) {
+            if (!(external_cpu_ && i == static_cast<std::size_t>(Metric::Cpu))) scorers_[i].discard_pending();
+        }
         if (faults_) {
             std::string note = "level=" + std::to_string(decision.level) + " reason=" + decision.reason;
             if (risk) {
@@ -271,7 +312,10 @@ void PredictiveManager::tick(SystemSample sample) {
 
     status_.mean_latency_ms = latency_ms_;
     status_.cpu_seconds_per_inference = cpu_seconds_;
-    status_.rss_mb = resident_mb();
+    status_.rss_mb = process_rss_mb("self");
+    if (const pid_t worker = worker_pid_ ? worker_pid_() : -1; worker > 0 && status_.rss_mb) {
+        *status_.rss_mb += process_rss_mb(std::to_string(worker)).value_or(0.0);
+    }
     status_.rate_limit_hz.reset();
     if (status_.level > 0 && free_latency_ms_ > 0.0) {
         const double run_time_s = free_latency_ms_ / 1000.0;
@@ -301,6 +345,11 @@ void PredictiveManager::write_status_locked() const {
             << "  \"mean_latency_ms\": " << number(status_.mean_latency_ms) << ",\n"
             << "  \"cpu_seconds_per_inference\": " << number(status_.cpu_seconds_per_inference) << ",\n"
             << "  \"rss_mb\": " << number(status_.rss_mb) << ",\n"
+            << "  \"cpu_signal\": \"" << (external_cpu_ ? "external" : "total") << "\",\n"
+            << "  \"self_cpu_pct\": " << (external_cpu_ ? number(self_cpu_pct_) : "null") << ",\n"
+            << "  \"workload_cpu_pct\": " << (external_cpu_ ? number(worker_cpu_pct_) : "null") << ",\n"
+            << "  \"overhead_cpu_pct\": "
+            << (external_cpu_ && worker_cpu_pct_ ? number(std::max(0.0, self_cpu_pct_ - *worker_cpu_pct_)) : "null") << ",\n"
             << "  \"under_voltage\": "
             << (history_.empty() || !history_.back().under_voltage ? "null" : *history_.back().under_voltage ? "true" : "false")
             << ",\n  \"predictions\": [";

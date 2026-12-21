@@ -133,6 +133,7 @@ add_executable(arised
   src/policy_engine.cpp
   src/telemetry.cpp
   src/wal/plugin_manager.cpp
+    src/wal/isolated_plugin.cpp
   src/sensors/sensor_provider.cpp
   src/action_executor.cpp
   src/diagnostics/fault_manager.cpp
@@ -144,6 +145,13 @@ add_executable(arised
   src/third_party/sqlite3.c)
 
 set_source_files_properties(src/third_party/sqlite3.c PROPERTIES COMPILE_FLAGS "-w")
+
+# Worker process for plugins run with `plugin_isolation: process`.
+add_executable(arise-plugin-host src/wal/plugin_host_main.cpp)
+target_include_directories(arise-plugin-host PRIVATE include)
+target_compile_features(arise-plugin-host PRIVATE cxx_std_20)
+target_link_libraries(arise-plugin-host PRIVATE ${CMAKE_DL_LIBS} pthread)
+add_dependencies(arised arise-plugin-host)
 
 add_library(arise_plugin_cv SHARED src/plugins/cv/cv_plugin.cpp src/onnx_engine.cpp)
 target_include_directories(arise_plugin_cv PRIVATE include)
@@ -188,8 +196,16 @@ if(ARISE_LLAMA_CPP_DIR)
   target_compile_features(arise_plugin_llm PRIVATE cxx_std_20)
   target_link_libraries(arise_plugin_llm PRIVATE
     ${ARISE_LLM_LIBLLAMA} ${ARISE_LLM_LIBGGML} ${ARISE_LLM_LIBGGML_BASE})
+  # llama.cpp's own libraries carry a run path into their build tree. Loading
+  # the ggml backends through the plugin lets an installed copy resolve them.
+  find_library(ARISE_LLM_LIBGGML_CPU ggml-cpu PATHS ${ARISE_LLAMA_CPP_DIR}/build/bin NO_DEFAULT_PATH)
+  if(ARISE_LLM_LIBGGML_CPU)
+    target_link_options(arise_plugin_llm PRIVATE "-Wl,--no-as-needed")
+    target_link_libraries(arise_plugin_llm PRIVATE ${ARISE_LLM_LIBGGML_CPU})
+  endif()
   set_target_properties(arise_plugin_llm PROPERTIES PREFIX ""
-    BUILD_RPATH ${ARISE_LLAMA_CPP_DIR}/build/bin)
+    BUILD_RPATH ${ARISE_LLAMA_CPP_DIR}/build/bin
+    INSTALL_RPATH "$ORIGIN/../llama:$ORIGIN/../..")
 endif()
 
 add_library(arise_plugin_nlp SHARED src/plugins/nlp/nlp_plugin.cpp src/onnx_engine.cpp)
@@ -329,7 +345,24 @@ target_compile_definitions(arised PRIVATE
 target_compile_definitions(arise-status PRIVATE
   ARISE_DEFAULT_RUN_DIR="/run/arise")
 
-install(TARGETS arise_foundation arised arise-status arise-arbiterd
+# Installed binaries find the shared libraries installed beside them (ONNX
+# Runtime lands in the libdir, which Debian's loader does not search by
+# default). Without these the installed daemon fails to start.
+# (Only the daemon needs it: the other executables do not link ONNX Runtime,
+# and the host loads plugins that carry their own run path.)
+set_target_properties(arised PROPERTIES INSTALL_RPATH "\$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+# whisper.cpp's libraries are installed without a run path of their own, and a
+# DT_RUNPATH is not used for a library's own dependencies. The old-style
+# DT_RPATH is, so the daemon and the ASR plugin use that.
+target_link_options(arised PRIVATE -Wl,--disable-new-dtags)
+if(TARGET arise_plugin_asr)
+  set_target_properties(arise_plugin_asr PROPERTIES INSTALL_RPATH "\$ORIGIN/../..")
+  target_link_options(arise_plugin_asr PRIVATE -Wl,--disable-new-dtags)
+endif()
+foreach(plugin arise_plugin_cv arise_plugin_nlp arise_plugin_timeseries arise_plugin_anomaly arise_plugin_rl)
+  set_target_properties(${plugin} PROPERTIES INSTALL_RPATH "\$ORIGIN/../..")
+endforeach()
+install(TARGETS arise_foundation arised arise-status arise-arbiterd arise-plugin-host
   EXPORT ARISETargets
   RUNTIME_DEPENDENCY_SET arise_runtime_dependencies
   RUNTIME DESTINATION ${CMAKE_INSTALL_SBINDIR}
@@ -347,6 +380,39 @@ install(TARGETS
 if(ARISE_USE_WHISPERCPP)
   install(TARGETS arise_plugin_asr LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/plugins)
 endif()
+if(ARISE_LLAMA_CPP_DIR)
+  # Installed under the prefix: the service cannot see a checkout in /home.
+  install(TARGETS arise_plugin_llm LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/plugins)
+  install(DIRECTORY ${ARISE_LLAMA_CPP_DIR}/build/bin/ DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/llama
+    FILES_MATCHING PATTERN "libllama.so*" PATTERN "libggml*.so*")
+  install(FILES configs/llm_workload.yaml DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
+  # llama.cpp's libraries carry a run path into the tree they were built in.
+  # Point it at their own directory so the installed copy is self-contained.
+  install(CODE "
+    file(GLOB llama_libs \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/arise/llama/*.so.*\")
+    foreach(lib IN LISTS llama_libs)
+      if(NOT IS_SYMLINK \"\${lib}\")
+        file(READ_ELF \"\${lib}\" RUNPATH old_runpath)
+        string(REPLACE \";\" \":\" old_runpath \"\${old_runpath}\")  # the list form uses ; for :
+        if(old_runpath)
+          file(RPATH_CHANGE FILE \"\${lib}\" OLD_RPATH \"\${old_runpath}\" NEW_RPATH \"\\\$ORIGIN\")
+        endif()
+      endif()
+    endforeach()
+  ")
+endif()
+# arised refuses installed plugins that do not match this list.
+install(CODE "
+  set(plugin_dir \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/arise/plugins\")
+  file(GLOB plugins \"\${plugin_dir}/*.so\")
+  set(list \"\")
+  foreach(plugin IN LISTS plugins)
+    file(SHA256 \"\${plugin}\" hash)
+    get_filename_component(name \"\${plugin}\" NAME)
+    string(APPEND list \"\${hash}  \${name}\\n\")
+  endforeach()
+  file(WRITE \"\${plugin_dir}/trusted.sha256\" \"\${list}\")
+")
 if(NOT CMAKE_CROSSCOMPILING)
   install(RUNTIME_DEPENDENCY_SET arise_runtime_dependencies
     PRE_EXCLUDE_REGEXES "^linux-vdso\\.so" "^ld-linux.*"

@@ -86,6 +86,11 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
     contract.version = get_field<std::string>(contract_node, "version", "arise_contract");
     contract.workload_type = get_field_or<std::string>(contract_node, "workload_type", "cv");
     contract.autostart = get_field_or<bool>(contract_node, "autostart", false);
+    const auto isolation = get_field_or<std::string>(contract_node, "plugin_isolation", "in_process");
+    if (isolation != "in_process" && isolation != "process") {
+        throw Error(ErrorCode::parse_failure, "arise_contract.plugin_isolation must be 'in_process' or 'process'");
+    }
+    contract.isolate_plugin = isolation == "process";
 
     // Constraints
     require_field(contract_node, "constraints", "arise_contract");
@@ -251,6 +256,7 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
         bounded("consecutive", p.consecutive, 1, 100);
         bounded("clear_s", p.clear_s, 1, 3600);
         bounded("cpu_high_pct", p.cpu_high_pct, 1, 100);
+        bounded("cpu_external_pct", p.cpu_external_pct, 0, 100);
         bounded("mem_available_min_mb", p.mem_available_min_mb, 0, 1048576);
         bounded("temp_high_c", p.temp_high_c, 1, 120);
         bounded("latency_factor", p.latency_factor, 1, 100);

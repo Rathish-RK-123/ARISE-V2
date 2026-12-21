@@ -103,7 +103,8 @@ if(TARGET GTest::gtest_main)
     wal_test.cpp
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
-    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp)
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp)
   target_link_libraries(arise_wal_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread)
@@ -143,13 +144,15 @@ if(TARGET GTest::gtest_main)
   add_executable(arise_plugin_manager_test
     plugin_manager_test.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_plugin_manager_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
     spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
-  add_dependencies(arise_plugin_manager_test arise_plugin_cv)
+  add_dependencies(arise_plugin_manager_test arise_plugin_cv arise-plugin-host)
   target_compile_definitions(arise_plugin_manager_test PRIVATE
-    ARISE_CV_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_cv>")
+    ARISE_CV_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_cv>"
+    ARISE_PLUGIN_HOST_PATH="$<TARGET_FILE:arise-plugin-host>")
   arise_enable_static_analysis(arise_plugin_manager_test)
   # These suites share files in the working directory; do not run them in parallel.
   gtest_discover_tests(arise_plugin_manager_test PROPERTIES RESOURCE_LOCK shared_test_files)
@@ -157,6 +160,7 @@ if(TARGET GTest::gtest_main)
   add_executable(arise_plugin_input_contract_test
     plugin_input_contract_test.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_plugin_input_contract_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -181,6 +185,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/fsm.cpp
     ${PROJECT_SOURCE_DIR}/src/inference_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
     ${PROJECT_SOURCE_DIR}/src/diagnostics/fault_manager.cpp
     ${PROJECT_SOURCE_DIR}/src/diagnostics/recovery_manager.cpp
@@ -206,6 +211,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/linux_sensor_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/ina219_provider.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/hardware/accelerator_inventory.cpp
     ${PROJECT_SOURCE_DIR}/src/observability.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp
@@ -243,6 +249,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/plugins/asr/asr_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/backend/whisper_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_include_directories(arise_asr_test PRIVATE 
     ${PROJECT_SOURCE_DIR}/include 
@@ -262,6 +269,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/plugins/tts/tts_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/backend/espeak_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_tts_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -275,6 +283,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/plugins/nlp/nlp_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_nlp_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -293,6 +302,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/plugins/timeseries/timeseries_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_timeseries_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -313,6 +323,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/plugins/anomaly/anomaly_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_anomaly_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -333,6 +344,7 @@ if(TARGET GTest::gtest_main)
     ${PROJECT_SOURCE_DIR}/src/plugins/rl/rl_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/onnx_engine.cpp
     ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
     ${PROJECT_SOURCE_DIR}/src/logger.cpp)
   target_link_libraries(arise_rl_test PRIVATE
     arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -415,6 +427,7 @@ if(TARGET GTest::gtest_main)
     add_executable(arise_production_foundation_test
       production_foundation_test.cpp
       ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
       ${PROJECT_SOURCE_DIR}/src/logger.cpp)
     target_link_libraries(arise_production_foundation_test PRIVATE
       arise::foundation arise_project_options GTest::gtest_main GTest::gmock
@@ -533,11 +546,44 @@ if(TARGET GTest::gtest_main)
       ARISE_FAULT_PLUGIN_DIR="$<TARGET_FILE_DIR:arise_plugin_fault_injection>")
     target_link_libraries(arise_recovery_daemon_test PRIVATE arise_project_options GTest::gtest_main pthread)
     gtest_discover_tests(arise_recovery_daemon_test PROPERTIES TIMEOUT 120)
+
+    add_executable(arise_multi_workload_test multi_workload_test.cpp)
+    add_dependencies(arise_multi_workload_test arised arise-plugin-host arise_plugin_fault_injection)
+    target_compile_definitions(arise_multi_workload_test PRIVATE
+      ARISE_DAEMON_PATH="$<TARGET_FILE:arised>"
+      ARISE_FAULT_PLUGIN_DIR="$<TARGET_FILE_DIR:arise_plugin_fault_injection>")
+    target_link_libraries(arise_multi_workload_test PRIVATE arise_project_options GTest::gtest_main pthread)
+    gtest_discover_tests(arise_multi_workload_test PROPERTIES TIMEOUT 180)
   endif()
+
+  # Packaging regression: an installed tree must run without the build tree.
+  add_test(NAME InstalledLayout.IsSelfContained
+    COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${CMAKE_BINARY_DIR} -DWORK_DIR=${CMAKE_BINARY_DIR}/installed-layout-check
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/installed_layout_check.cmake)
+  set_tests_properties(InstalledLayout.IsSelfContained PROPERTIES TIMEOUT 300 RESOURCE_LOCK install_tree)
 
   add_executable(arise_banner_test banner_test.cpp)
   target_link_libraries(arise_banner_test PRIVATE arise_branding arise_project_options GTest::gtest_main)
   gtest_discover_tests(arise_banner_test)
+
+# Language-model plugin: only when it is built (-DARISE_LLAMA_CPP_DIR). The
+# model-driven cases skip unless ARISE_LLM_TEST_MODEL names a GGUF file.
+if(TARGET arise_plugin_llm)
+  add_executable(arise_llm_plugin_test llm_plugin_test.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/plugin_manager.cpp
+    ${PROJECT_SOURCE_DIR}/src/wal/isolated_plugin.cpp
+    ${PROJECT_SOURCE_DIR}/src/logger.cpp)
+  target_link_libraries(arise_llm_plugin_test PRIVATE
+    arise::foundation arise_project_options GTest::gtest_main
+    spdlog::spdlog yaml-cpp::yaml-cpp pthread dl)
+  add_dependencies(arise_llm_plugin_test arise_plugin_llm arise-plugin-host)
+  target_compile_definitions(arise_llm_plugin_test PRIVATE
+    ARISE_LLM_PLUGIN_PATH="$<TARGET_FILE:arise_plugin_llm>"
+    ARISE_PLUGIN_HOST_PATH="$<TARGET_FILE:arise-plugin-host>")
+  gtest_discover_tests(arise_llm_plugin_test PROPERTIES TIMEOUT 600)
+endif()
+
 else()
   message(STATUS "GoogleTest not available: tests are not added. Install libgtest-dev or configure -DARISE_FETCH_GTEST=ON.")
 endif()
+

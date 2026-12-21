@@ -1,5 +1,6 @@
 // Forecasting, scheduling and the proactive rule, driven with a synthetic clock
 // and SIMULATED samples.
+#include <algorithm>
 #include <gtest/gtest.h>
 
 #include "arise/policy_engine.hpp"
@@ -126,6 +127,31 @@ TEST(SystemSampler, ReportsOnlyWhatItCanRead) {
     EXPECT_DOUBLE_EQ(*sampler.read(3).cpu_pct, 75.0);
 }
 
+// ARISE's overhead (the daemon), the workload (its plugin worker) and everything
+// else must be told apart: only the last is outside pressure.
+TEST(SystemSampler, SeparatesDaemonWorkloadAndTheRestOfTheSystem) {
+    TempDir root;
+    // /proc/<pid>/stat: fields 14 and 15 are utime and stime.
+    const auto stat = [](const int user, const int system) {
+        return "1 (x) S 0 0 0 0 0 0 0 0 0 0 " + std::to_string(user) + " " + std::to_string(system) + " 0 0 20 0 1 0 0 0 0\n";
+    };
+    root.write("proc/stat", "cpu 100 0 100 800 0 0 0 0 0 0\n");
+    root.write("proc/self/stat", stat(10, 0));
+    root.write("proc/4242/stat", stat(50, 0));
+    SystemSampler sampler(root.path);
+    (void)sampler.read(1, 4242);
+    // Over the interval: 1000 ticks of CPU time system-wide (400 busy), the daemon used 20, the worker 200.
+    root.write("proc/stat", "cpu 300 0 200 1500 0 0 0 0 0 0\n");
+    root.write("proc/self/stat", stat(30, 0));
+    root.write("proc/4242/stat", stat(250, 0));
+    const auto sample = sampler.read(2, 4242);
+    ASSERT_TRUE(sample.cpu_pct && sample.self_cpu_pct && sample.worker_cpu_pct);
+    EXPECT_NEAR(*sample.cpu_pct, 100.0 * 300.0 / 1000.0, 1e-9);
+    EXPECT_NEAR(*sample.worker_cpu_pct, 20.0, 1e-9);                       // the workload
+    EXPECT_NEAR(*sample.self_cpu_pct - *sample.worker_cpu_pct, 2.0, 1e-9);  // ARISE overhead
+    EXPECT_NEAR(*sample.cpu_pct - *sample.self_cpu_pct, 8.0, 1e-9);        // everything else
+}
+
 TEST(Scheduler, ServesCriticalFirstAndKeepsMinimums) {
     const std::vector<WorkloadDemand> demands{
         {"background", 2, false, 1.0, 4.0, 0.5},
@@ -139,6 +165,40 @@ TEST(Scheduler, ServesCriticalFirstAndKeepsMinimums) {
     const auto again = plan_rates(demands, 4.0);
     for (std::size_t i = 0; i < plan.size(); ++i) EXPECT_DOUBLE_EQ(plan[i].rate_hz, again[i].rate_hz);
     EXPECT_DOUBLE_EQ(plan_rates(demands, 100.0)[0].rate_hz, 4.0);
+}
+
+TEST(Scheduler, EqualPrioritiesShareFairlyRegardlessOfOrder) {
+    // Three equals competing for 3 cores: each wants 2 but they may not all have it.
+    std::vector<WorkloadDemand> demands{
+        {"a", 5, false, 1.0, 2.0, 0.1}, {"b", 5, false, 1.0, 2.0, 0.1}, {"c", 5, false, 1.0, 2.0, 0.1}};
+    const auto plan = plan_rates(demands, 3.0);
+    for (const auto& a : plan) EXPECT_NEAR(a.rate_hz, 1.0, 1e-9) << a.id;
+    std::reverse(demands.begin(), demands.end());
+    const auto reversed = plan_rates(demands, 3.0);
+    for (const auto& a : reversed) EXPECT_NEAR(a.rate_hz, 1.0, 1e-9) << a.id;
+}
+
+TEST(Scheduler, SmallDemandsAreSatisfiedAndTheirSurplusIsShared) {
+    // The small workload needs only 0.5 core; the two large ones split the other 2.5.
+    const std::vector<WorkloadDemand> demands{
+        {"small", 5, false, 1.0, 0.5, 0.0}, {"big1", 5, false, 1.0, 4.0, 0.0}, {"big2", 5, false, 1.0, 4.0, 0.0}};
+    const auto plan = plan_rates(demands, 3.0);
+    EXPECT_NEAR(plan[0].rate_hz, 0.5, 1e-9);
+    EXPECT_FALSE(plan[0].reduced);
+    EXPECT_NEAR(plan[1].rate_hz, 1.25, 1e-9);
+    EXPECT_NEAR(plan[2].rate_hz, 1.25, 1e-9);
+    double used = 0;
+    for (const auto& a : plan) used += a.rate_hz;
+    EXPECT_LE(used, 3.0 + 1e-9);
+}
+
+TEST(Scheduler, HigherPriorityStillBeatsLowerAndMinimumsHold) {
+    const std::vector<WorkloadDemand> demands{
+        {"low1", 3, false, 1.0, 4.0, 0.25}, {"low2", 3, false, 1.0, 4.0, 0.25}, {"high", 9, false, 1.0, 3.0, 0.5}};
+    const auto plan = plan_rates(demands, 3.0);
+    EXPECT_NEAR(plan[2].rate_hz, 3.0, 1e-9);   // the high priority takes the whole budget
+    EXPECT_NEAR(plan[0].rate_hz, 0.25, 1e-9);  // the minimums survive
+    EXPECT_NEAR(plan[1].rate_hz, 0.25, 1e-9);
 }
 
 TEST(ProactivePolicy, PriorityAndHysteresis) {
@@ -180,6 +240,39 @@ TEST(PredictiveManager, ActsOnARisingTrendBeforeTheLimit) {
     EXPECT_NE(h.dir.read("predictive.json").find("\"mode\": \"adapt\""), std::string::npos);
     for (int i = 0; i < 6; ++i) h.step(30.0);
     EXPECT_NE(h.dir.read("d.jsonl").find("prediction_outcome"), std::string::npos);
+}
+
+// Regression: the workload's own CPU use used to be read as external system
+// pressure, so a busy TinyLlama made ARISE slow TinyLlama.
+TEST(PredictiveManager, OwnCpuIsNotMistakenForExternalPressure) {
+    Harness h;
+    for (int i = 0; i < 40; ++i) {
+        SystemSample sample;
+        sample.time_s = h.time += 1.0;
+        sample.cpu_pct = 95.0;       // the whole machine looks busy...
+        sample.self_cpu_pct = 94.0;  // ...but it is all the workload
+        sample.mem_available_mb = 4000.0;
+        h.manager.observe_inference(sample.time_s, 2000.0, 7.0);
+        h.manager.tick(sample);
+    }
+    EXPECT_FALSE(h.manager.rate_limit_hz()) << "own load must not trigger a slowdown";
+    EXPECT_EQ(h.dir.read("d.jsonl").find("proactive_slowdown"), std::string::npos);
+    EXPECT_NE(h.dir.read("predictive.json").find("\"cpu_signal\""), std::string::npos);
+}
+
+TEST(PredictiveManager, ExternalCpuPressureStillTriggersAnAdaptation) {
+    Harness h;
+    double external = 10;
+    for (int i = 0; i < 60 && !h.manager.rate_limit_hz(); ++i) {
+        SystemSample sample;
+        sample.time_s = h.time += 1.0;
+        sample.self_cpu_pct = 40.0;
+        sample.cpu_pct = std::min(100.0, 40.0 + (external += 4.0));  // someone else is ramping up
+        sample.mem_available_mb = 4000.0;
+        h.manager.observe_inference(sample.time_s, 2000.0, 7.0);
+        h.manager.tick(sample);
+    }
+    EXPECT_TRUE(h.manager.rate_limit_hz()) << "external load rising past the limit must be acted on";
 }
 
 TEST(PredictiveManager, RelaxesAfterACalmPeriod) {

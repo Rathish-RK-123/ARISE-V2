@@ -32,6 +32,9 @@ RestartPreventExitStatus=100
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
+# Home directories are hidden from the service. Keep models in
+# /var/lib/arise/models; plugins, plugin libraries (llama.cpp) and the plugin
+# host are installed under the prefix and need nothing from a home directory.
 ProtectHome=yes
 ReadWritePaths=/var/lib/arise /var/log/arise
 StateDirectory=arise

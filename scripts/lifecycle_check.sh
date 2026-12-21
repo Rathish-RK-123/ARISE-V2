@@ -72,6 +72,15 @@ wait_for() { # pattern occurrences seconds
 rss() { awk '/^VmRSS:/{print $2}' "/proc/$PID/status"; }
 threads() { awk '/^Threads:/{print $2}' "/proc/$PID/status"; }
 fds() { ls "/proc/$PID/fd" | wc -l; }
+# Plugin worker processes (isolation mode), reported beside the daemon.
+workers_rss() {
+    local total=0 kb p
+    for p in $(pgrep -P "$PID" 2>/dev/null); do
+        kb=$(awk '/^VmRSS:/{print $2}' "/proc/$p/status" 2>/dev/null)
+        total=$((total + ${kb:-0}))
+    done
+    echo "$total"
+}
 cpu_ticks() { awk '{print $14 + $15}' "/proc/$PID/stat"; }
 cpu_percent() { # seconds
     local a b
@@ -106,12 +115,29 @@ for i in $(seq "$CYCLES"); do
     n=$(count 'Inference #')
     kill -USR1 "$PID"
     if ! wait_for 'Inference #' $((n + 5)) 30; then fail "cycle $i: no inference after activation"; break; fi
-    active="rss=$(rss)kB threads=$(threads)"
+    active="rss=$(rss)kB threads=$(threads) workers_rss=$(workers_rss)kB"
+    if [ "$i" -le 2 ] && [ "${ENFORCEMENT:-required}" = required ]; then
+        # Resource control must reach the plugin worker, and NOMINAL must not cap the daemon to one core.
+        w=$(pgrep -P "$PID" | head -1)
+        if [ -n "$w" ]; then
+            wcg=$(sed -n 's/^0:://p' "/proc/$w/cgroup"); dcg=$(sed -n 's/^0:://p' "/proc/$PID/cgroup")
+            case "$wcg" in *arise-workloads*) wl=1 ;; *) wl=0 ;; esac
+            [ "$wl" = 1 ] && [ "$wcg" != "$dcg" ] && pass "worker is limited; the daemon is not (worker $wcg, daemon $dcg)" \
+                || fail "worker cgroup '$wcg', daemon cgroup '$dcg': the worker must be the only tenant"
+            quota=$(awk '{print $1}' "/sys/fs/cgroup$wcg/cpu.max" 2>/dev/null)
+            [ "$quota" = max ] || [ "${quota:-0}" -ge $(( $(nproc) * 100000 )) ] 2>/dev/null \
+                && pass "NOMINAL CPU quota is the whole machine (cpu.max=$quota)" || fail "NOMINAL CPU quota is only ${quota:-unknown}"
+        else
+            info "in-process plugin: no worker to check"
+        fi
+        c=$(sed -n 's/^0:://p' "/proc/$PID/cgroup"); q=$(awk '{print $1}' /sys/fs/cgroup$c/cpu.max 2>/dev/null)
+        info "daemon cgroup $c cpu.max=${q:-n/a}"
+    fi
     a=$(count 'resources have been released')
     kill -USR2 "$PID"
     if ! wait_for 'resources have been released' $((a + 1)) 15; then fail "cycle $i: release did not complete"; break; fi
     sleep 0.5
-    info "cycle $i: ACTIVE $active | ARMED rss=$(rss)kB threads=$(threads) fds=$(fds)"
+    info "cycle $i: ACTIVE $active | ARMED rss=$(rss)kB threads=$(threads) fds=$(fds) workers_rss=$(workers_rss)kB"
 done
 alive && pass "$CYCLES activate/release cycles, daemon still running" || fail "daemon exited during cycles"
 bad=$(grep -cE 'Resource-control .*failed|Device or resource busy' "$LOG")
@@ -125,9 +151,9 @@ fi
 # 3. memory and CPU while ACTIVE
 if alive; then
     n=$(count 'Inference #'); kill -USR1 "$PID"; wait_for 'Inference #' $((n + 25)) 60
-    r0=$(rss); n0=$(count 'Inference #')
+    r0=$(($(rss) + $(workers_rss))); n0=$(count 'Inference #')
     cpu=$(cpu_percent "$SOAK")
-    r1=$(rss); n1=$(count 'Inference #')
+    r1=$(($(rss) + $(workers_rss))); n1=$(count 'Inference #')
     info "ACTIVE soak ${SOAK}s: inferences=$((n1 - n0)) rss_start=${r0}kB rss_end=${r1}kB growth=$((r1 - r0))kB cpu=${cpu}%"
     info "readings: $(grep -E '"(temp_c|power_w|throttled)"' "$RUN/status.json" | tr -d ' \n')"
     [ $((r1 - r0)) -lt 4096 ] && pass "memory growth below 4 MB during soak" || fail "memory grew $((r1 - r0)) kB"

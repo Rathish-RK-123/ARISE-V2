@@ -13,6 +13,9 @@ struct PredictiveSpec {
     int consecutive{3};           // risky forecasts needed before acting
     int clear_s{30};              // calm time needed before relaxing
     double cpu_high_pct{90.0};
+    // Other processes' share of the machine that counts as contention, when
+    // it would also take total CPU to cpu_high_pct.
+    double cpu_external_pct{30.0};
     double mem_available_min_mb{512.0};
     double temp_high_c{75.0};
     double latency_factor{1.5};   // over the workload's own early median

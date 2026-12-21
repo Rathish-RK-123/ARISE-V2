@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <deque>
 #include <filesystem>
+#include <functional>
+#include <sys/types.h>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -21,7 +23,9 @@ namespace arise::predictive {
 // One observation. An absent value was not measured; it is never zero.
 struct SystemSample {
     double time_s{0.0};
-    std::optional<double> cpu_pct;
+    std::optional<double> cpu_pct;       // whole machine
+    std::optional<double> self_cpu_pct;    // this daemon and its plugin worker together
+    std::optional<double> worker_cpu_pct;  // the plugin worker alone: the workload (process mode only)
     std::optional<double> mem_available_mb;
     std::optional<double> cpu_freq_mhz;
     std::optional<double> temp_c;
@@ -32,11 +36,15 @@ struct SystemSample {
 class SystemSampler {
 public:
     explicit SystemSampler(std::filesystem::path root = "/") : root_(std::move(root)) {}
-    SystemSample read(double time_s);  // temperature is supplied by the caller
+    // `worker` is a child process whose CPU also counts as our own (-1: none).
+    SystemSample read(double time_s, pid_t worker = -1);  // temperature is supplied by the caller
 
 private:
     std::filesystem::path root_;
     std::uint64_t previous_total_{0}, previous_idle_{0};
+    std::optional<std::uint64_t> previous_self_;
+    std::uint64_t previous_worker_ticks_{0};
+    pid_t previous_worker_{-1};
 };
 
 enum class Metric : std::size_t { Cpu, Memory, Temperature, Latency, Count };
@@ -70,7 +78,8 @@ public:
     static constexpr std::size_t kHistory = 600;
 
     PredictiveManager(PredictiveSpec spec, std::shared_ptr<diagnostics::FaultManager> faults, std::string workload,
-                      std::filesystem::path status_path, unsigned cores);
+                      std::filesystem::path status_path, unsigned cores,
+                      std::function<pid_t()> worker_pid = {});
     ~PredictiveManager();
 
     void start(std::filesystem::path system_root = "/");
@@ -91,6 +100,7 @@ public:
 
 private:
     Prediction predict_locked(Metric metric, double current, double now);
+    [[nodiscard]] double own_demand_pct_locked() const;
     void write_status_locked() const;
 
     PredictiveSpec spec_;
@@ -98,6 +108,11 @@ private:
     std::string workload_;
     std::filesystem::path status_path_;
     unsigned cores_;
+    std::function<pid_t()> worker_pid_;
+    // True once our own CPU use is known, so the CPU signal is other load.
+    bool external_cpu_{false};
+    double self_cpu_pct_{0.0};
+    std::optional<double> worker_cpu_pct_;
 
     mutable std::mutex mutex_;
     std::array<Forecaster, static_cast<std::size_t>(Metric::Count)> forecasters_;

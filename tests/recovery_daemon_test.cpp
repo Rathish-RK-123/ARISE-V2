@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <chrono>
+#include <cstdio>
 #include <csignal>
 #include <cstdlib>
 #include <fcntl.h>
@@ -11,6 +12,8 @@
 #include <string>
 #include <sys/wait.h>
 #include <thread>
+#include <utility>
+#include <vector>
 #include <unistd.h>
 
 namespace fs = std::filesystem;
@@ -22,6 +25,7 @@ class RecoveryDaemon : public ::testing::Test {
 protected:
     fs::path dir;
     pid_t pid{-1};
+    std::vector<std::pair<std::string, std::string>> extra_env;  // set in the daemon only
 
     void SetUp() override {
         dir = fs::temp_directory_path() / ("arise-daemon-" + std::to_string(::getpid()) + "-" +
@@ -85,6 +89,7 @@ protected:
             ::setenv("ARISE_RUN_DIR", (dir / "run").c_str(), 1);
             ::setenv("ARISE_DIAGNOSTICS_PATH", (dir / "d.jsonl").c_str(), 1);
             ::unsetenv("ARISE_RESOURCE_ENFORCEMENT");
+            for (const auto& [key, value] : extra_env) ::setenv(key.c_str(), value.c_str(), 1);
             if (::chdir(dir.c_str()) != 0) ::_exit(97);
             ::execl(ARISE_DAEMON_PATH, ARISE_DAEMON_PATH, (dir / "contract.yaml").c_str(), nullptr);
             ::_exit(98);
@@ -152,10 +157,31 @@ TEST_F(RecoveryDaemon, UnhealthyPluginIsDetectedEvenWhileInferenceSucceeds) {
 }
 
 // A 1 % CPU limit makes any machine "under pressure"; the pressure is contrived.
+// A process outside ARISE that keeps one core busy: SIMULATED external pressure.
+// The predictor ignores the workload's own CPU use, so a test that expects a
+// CPU-driven slowdown has to supply load that is not the workload's.
+struct ExternalLoad {
+    pid_t pid{-1};
+    ExternalLoad() {
+        pid = ::fork();
+        if (pid == 0) {
+            volatile unsigned long spin = 1;
+            for (;;) spin = spin * 1664525UL + 1013904223UL;
+        }
+    }
+    ~ExternalLoad() {
+        if (pid > 0) {
+            ::kill(pid, SIGKILL);
+            ::waitpid(pid, nullptr, 0);
+        }
+    }
+};
+
 TEST_F(RecoveryDaemon, PredictionSlowsTheWorkloadWithoutDisturbingRecovery) {
     std::ofstream(dir / "contract.yaml", std::ios::app)
         << "  predictive: {enabled: true, adapt: true, sample_ms: 100, horizon_s: 1, min_samples: 3, "
-           "consecutive: 2, cpu_high_pct: 1, min_rate_hz: 1.0}\n";
+           "consecutive: 2, cpu_high_pct: 1, cpu_external_pct: 1, min_rate_hz: 1.0}\n";
+    const ExternalLoad external;
     start();
     activate();
     ASSERT_TRUE(wait_for("d.jsonl", "proactive_slowdown"));
@@ -227,6 +253,121 @@ TEST_F(RecoveryDaemon, HungBackendIsReportedRatherThanLookingHealthy) {
     set("hang");
     ASSERT_TRUE(wait_for("d.jsonl", "EXECUTION_STALLED"));
     set("ok");  // let the call return so shutdown can finish
+    EXPECT_EQ(terminate(), 0);
+}
+
+
+// ---- Plugin process isolation (x86 only; faults are simulated) ---------------
+class IsolatedDaemon : public RecoveryDaemon {
+protected:
+    void SetUp() override {
+        RecoveryDaemon::SetUp();
+        extra_env = {{"ARISE_PLUGIN_ISOLATION", "process"}, {"ARISE_RELEASE_GRACE_MS", "300"}};
+    }
+    // Plugin worker processes that are children of the daemon.
+    std::size_t workers() const {
+        std::size_t n = 0;
+        for (const auto& entry : fs::directory_iterator("/proc")) {
+            const auto name = entry.path().filename().string();
+            if (name.find_first_not_of("0123456789") != std::string::npos) continue;
+            std::ifstream stat(entry.path() / "stat");
+            std::string line;
+            std::getline(stat, line);
+            const auto close = line.rfind(')');
+            if (close == std::string::npos) continue;
+            char state = 0;
+            long ppid = 0;
+            if (std::sscanf(line.c_str() + close + 1, " %c %ld", &state, &ppid) == 2 && ppid == pid && state != 'Z') ++n;
+        }
+        return n;
+    }
+};
+
+TEST_F(IsolatedDaemon, PluginCrashDoesNotKillTheDaemonAndIsRecovered) {
+    start();
+    activate();
+    ASSERT_TRUE(wait_for("log", "Inference #", 2));
+    set("crash");
+    ASSERT_TRUE(wait_for("log", "plugin worker crashed"));
+    EXPECT_EQ(::kill(pid, 0), 0) << "daemon must survive a plugin abort()";
+    set("ok");
+    ASSERT_TRUE(wait_for("d.jsonl", "recovery_verified"));
+    ASSERT_TRUE(wait_for("log", "Inference #", count("log", "Inference #") + 3));
+    EXPECT_EQ(terminate(), 0);
+}
+
+TEST_F(IsolatedDaemon, HardHangIsCancelledByTimeoutWithoutBlockingTheDaemon) {
+    auto contract = read("contract.yaml");
+    contract.replace(contract.find("max_activation_retries: 2"), 25, "inference_timeout_ms: 400");
+    std::ofstream(dir / "contract.yaml") << contract;
+    start();
+    activate();
+    ASSERT_TRUE(wait_for("log", "Inference #", 2));
+    set("hard_hang");
+    ASSERT_TRUE(wait_for("log", "was cancelled after"));
+    EXPECT_EQ(::kill(pid, 0), 0);
+    set("ok");
+    ASSERT_TRUE(wait_for("log", "Inference #", count("log", "Inference #") + 3));
+    EXPECT_EQ(terminate(), 0);
+}
+
+TEST_F(IsolatedDaemon, ShutdownDuringAHardHangDoesNotWaitForTheBackend) {
+    auto contract = read("contract.yaml");
+    contract.replace(contract.find("max_activation_retries: 2"), 25, "inference_timeout_ms: 20000");
+    std::ofstream(dir / "contract.yaml") << contract;
+    start();
+    activate();
+    ASSERT_TRUE(wait_for("log", "Inference #", 2));
+    set("hard_hang");
+    std::this_thread::sleep_for(500ms);
+    const auto begin = std::chrono::steady_clock::now();
+    EXPECT_EQ(terminate(), 0);  // terminate() allows 10 s; the timeout above is 20 s
+    EXPECT_LT(std::chrono::steady_clock::now() - begin, 8s);
+}
+
+TEST_F(IsolatedDaemon, DeactivationDuringAHardHangReleasesTheWorker) {
+    auto contract = read("contract.yaml");
+    contract.replace(contract.find("max_activation_retries: 2"), 25, "inference_timeout_ms: 20000");
+    std::ofstream(dir / "contract.yaml") << contract;
+    start();
+    activate();
+    ASSERT_TRUE(wait_for("log", "Inference #", 2));
+    set("hard_hang");
+    std::this_thread::sleep_for(500ms);
+    ::kill(pid, SIGUSR2);
+    ASSERT_TRUE(wait_for("log", "resources have been released"));
+    EXPECT_EQ(workers(), 0U) << "no plugin worker may outlive the release";
+    EXPECT_EQ(terminate(), 0);
+}
+
+TEST_F(IsolatedDaemon, RepeatedActivationLeavesNoWorkersBehind) {
+    start();
+    EXPECT_LE(workers(), 1U) << "ARMED holds at most the selected plugin's idle worker";
+    for (std::size_t cycle = 1; cycle <= 6; ++cycle) {
+        activate();
+        ASSERT_TRUE(wait_for("log", "Inference #", cycle * 2));
+        EXPECT_EQ(workers(), 1U);
+        ::kill(pid, SIGUSR2);
+        ASSERT_TRUE(wait_for("log", "resources have been released", cycle));
+        EXPECT_EQ(workers(), 0U) << "cycle " << cycle;
+    }
+    EXPECT_EQ(terminate(), 0);
+}
+
+TEST_F(IsolatedDaemon, RepeatedCrashesStayContained) {
+    start();
+    activate();
+    ASSERT_TRUE(wait_for("log", "Inference #", 2));
+    for (std::size_t round = 1; round <= 3; ++round) {
+        const auto crashes = count("log", "plugin worker crashed");
+        set("crash");
+        ASSERT_TRUE(wait_for("log", "plugin worker crashed", crashes + 1));
+        set("ok");
+        ASSERT_TRUE(wait_for("d.jsonl", "recovery_verified", round));
+        ASSERT_TRUE(wait_for("log", "Inference #", count("log", "Inference #") + 2));
+        EXPECT_EQ(::kill(pid, 0), 0);
+    }
+    EXPECT_EQ(workers(), 1U);
     EXPECT_EQ(terminate(), 0);
 }
 

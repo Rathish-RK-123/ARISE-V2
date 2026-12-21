@@ -1,4 +1,5 @@
 #include "arise/action_executor.hpp"
+#include "arise/core/process_stats.hpp"
 #include "arise/wal/workload_plugin.hpp"
 #include "arise/hardware/accelerator_inventory.hpp"
 #include "arise/observability.hpp"
@@ -34,16 +35,25 @@ std::int64_t steady_ms() {
 }
 
 diagnostics::FaultCode classify_inference_error(const std::string& message) {
+    if (message.find("worker timed out") != std::string::npos) return diagnostics::FaultCode::InferenceTimeout;
+    if (message.find("plugin worker") != std::string::npos) return diagnostics::FaultCode::BackendFailure;
     for (const char* marker : {"bad_alloc", "bad allocation", "Failed to allocate", "out of memory"}) {
         if (message.find(marker) != std::string::npos) return diagnostics::FaultCode::AllocationFailure;
     }
     return diagnostics::FaultCode::InferenceFailure;
 }
 
-double process_cpu_seconds() {
+// CPU used by the daemon plus its plugin worker, if any.
+double workload_cpu_seconds(const pid_t worker) {
     timespec time{};
     ::clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &time);
-    return static_cast<double>(time.tv_sec) + static_cast<double>(time.tv_nsec) * 1e-9;
+    double seconds = static_cast<double>(time.tv_sec) + static_cast<double>(time.tv_nsec) * 1e-9;
+    if (worker > 0) {
+        if (const auto ticks = process_cpu_ticks("/", std::to_string(worker))) {
+            seconds += static_cast<double>(*ticks) / static_cast<double>(::sysconf(_SC_CLK_TCK));
+        }
+    }
+    return seconds;
 }
 } // namespace
 
@@ -136,8 +146,25 @@ std::string ActionExecutor::resource_control_error() const {
 bool ActionExecutor::initialize_resource_control() {
     if (!resource_control_) return true;
     auto tenant = resource_control_->tenant;
-    tenant.pid = static_cast<int>(::getpid());
-    const auto registered = resource_control_->arbiter->register_tenant(std::move(tenant));
+    const auto id = tenant.id;
+    const bool isolated = plugin_ && plugin_->isolated();
+    if (isolated) {
+        // Only the plugin's own process is the workload. The daemon (control loop,
+        // safety layer, recovery) stays outside the quota, so a busy workload
+        // cannot starve the code that is meant to protect it.
+        if (const pid_t worker = plugin_->worker_pid(); worker > 0) tenant.pid = static_cast<int>(worker);
+        else tenant.pid.reset();
+    } else {
+        tenant.pid = static_cast<int>(::getpid());
+    }
+    auto registered = resource_control_->arbiter->register_tenant(std::move(tenant));
+    if (registered && isolated) {
+        // A worker that is restarted later is born outside the limits: place it before it is used.
+        auto* arbiter = resource_control_->arbiter.get();
+        plugin_->set_worker_spawn_hook([arbiter, id](const pid_t child) {
+            return static_cast<bool>(arbiter->attach_process(id, static_cast<int>(child)));
+        });
+    }
     if (registered) {
         resource_control_enforced_.store(true, std::memory_order_release);
         return true;
@@ -307,8 +334,16 @@ void ActionExecutor::stop() {
         if (predictive_) predictive_->stop();
         if (resource_control_) {
             const auto tenant_id = resource_control_->tenant.id;
-            if (const auto detached = resource_control_->arbiter->detach_process(tenant_id, static_cast<int>(::getpid())); !detached) {
-                logger_->log(LogLevel::error, "ActionExecutor", "Resource-control detach failed: " + detached.error().message);
+            const bool isolated = plugin_ && plugin_->isolated();
+            if (isolated) plugin_->set_worker_spawn_hook(nullptr);
+            // The cgroup cannot be removed while the worker is still in it.
+            if (const pid_t worker = isolated ? plugin_->worker_pid() : -1; worker > 0) {
+                (void)resource_control_->arbiter->detach_process(tenant_id, static_cast<int>(worker));
+            }
+            if (!isolated) {
+                if (const auto detached = resource_control_->arbiter->detach_process(tenant_id, static_cast<int>(::getpid())); !detached) {
+                    logger_->log(LogLevel::error, "ActionExecutor", "Resource-control detach failed: " + detached.error().message);
+                }
             }
             if (const auto removed = resource_control_->arbiter->unregister_tenant(tenant_id); !removed) {
                 logger_->log(LogLevel::error, "ActionExecutor", "Resource-control cleanup failed: " + removed.error().message);
@@ -450,7 +485,8 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
             FaultCode thrown = FaultCode::Unknown;
             std::string thrown_reason;
             std::optional<std::uint64_t> request_id;
-            const double cpu_before = process_cpu_seconds();
+            const pid_t worker = plugin_ ? plugin_->worker_pid() : -1;
+            const double cpu_before = workload_cpu_seconds(worker);
             try {
                 auto inputs = workload_input_provider_(*spec_opt);
                 if (!inputs) {
@@ -503,7 +539,7 @@ void ActionExecutor::execution_loop(std::stop_token stoken) {
                 uint64_t count = ++inference_count_;
                 if (predictive_) {
                     predictive_->observe_inference(predictive::PredictiveManager::now_s(), latency_ms,
-                                                   process_cpu_seconds() - cpu_before);
+                                                   workload_cpu_seconds(worker) - cpu_before);
                 }
                 if (recovery_) {
                     // A synchronous backend can only be found slow afterwards.
