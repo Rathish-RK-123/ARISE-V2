@@ -2,7 +2,7 @@
 
 **This is the only authoritative status report.** Other status, phase and handoff reports were merged into it (see [Appendix B](#appendix-b-document-map-and-consolidation-record)). Update this file whenever implementation or testing changes the project's status. Do not add a competing status document.
 
-Last updated: 21 Dec 2026 (x86 engineering session; the Raspberry Pi was disconnected).
+Last updated: 22 Dec 2026. 21 Dec: x86 session (Pi disconnected). 21–22 Dec: Raspberry Pi 4 session (section 6.6, 7.4).
 
 **How to read the labels**
 
@@ -14,7 +14,7 @@ Last updated: 21 Dec 2026 (x86 engineering session; the Raspberry Pi was disconn
 | **Pending (Pi)** | Not run on a Raspberry Pi. Needs the board. |
 | **Simulated** | A fault, load or sensor value injected by a test. Not a real event. |
 
-**No result in this report from 21 Dec is a Raspberry Pi result.** The Pi results are those of 18 Dec, taken on commit `e9579fd`, which predates every change made on 21 Dec.
+**Raspberry Pi results exist for two dates and must not be mixed.** 18 Dec (commit `e9579fd`, §6.5, §7.3) predates all isolation, quota and predictive-signal changes. 21 Dec (build and tests on `2d7da54`; hardware runs on `2d7da54`–`b71cb9d`, §6.6, §7.4) tests them natively on the board. The Pi still has **no memory cgroup controller**, so kernel resource enforcement is still not validated there.
 
 ---
 
@@ -44,7 +44,7 @@ sysfs / vcgencmd / hwmon ──► TelemetryEngine ──► PolicyEngine ──
 
 ### Repository layout
 
-`include/arise/` public headers · `src/` daemon, WAL (plugin loader, isolation), arbiter, predictive, diagnostics, backends, plugins (`src/plugins/*`) · `tests/` GoogleTest suites and test plugins · `scripts/` lifecycle, predictive evaluation, Pi scripts (`scripts/pi/`) · `configs/` contracts · `systemd/` unit, slice, sysusers · `docs/` design and testing documents · `validation_logs/` raw logs (never committed).
+`include/arise/` public headers · `src/` daemon, WAL (plugin loader, isolation), arbiter, predictive, diagnostics, backends, plugins (`src/plugins/*`) · `tests/` GoogleTest suites and test plugins · `scripts/` lifecycle (`lifecycle_check.sh`), predictive evaluation and benchmark (`predictive_eval.sh`, `predictive_benchmark.sh`), real-model fault and concurrency checks (`isolation_fault_check.sh`, `concurrent_workload_check.sh`), Pi scripts (`scripts/pi/`) · `configs/` contracts · `systemd/` unit, slice, sysusers · `docs/` design and testing documents · `validation_logs/` raw logs (never committed).
 
 ### Build options that matter
 
@@ -58,7 +58,8 @@ sysfs / vcgencmd / hwmon ──► TelemetryEngine ──► PolicyEngine ──
 |---|---|
 | Branch | `main` |
 | Remote | `Rathish-RK-123/ARISE-V2`, `origin/main` = `cc64f2b` (checked 20 Dec by `git ls-remote`) |
-| Local HEAD | the commit that adds this file (`git log -1`); code state is `a82f7e4` |
+| Local HEAD | `git log -1` (this report is committed with it); latest code commit `b71cb9d` |
+| Pi deployed | `b71cb9d` (fast-forwarded from `59d10e1` by `git bundle` over SSH, no GitHub); Pi working tree clean except untracked `validation_logs/pi/`. The native build and the full test run used `2d7da54`; later commits added scripts only |
 | Unpushed | ahead of `origin/main` by the commits listed below plus the 21 Dec ones (`git log origin/main..HEAD`) |
 | Not committed on purpose | `validation_logs/` (raw logs) |
 
@@ -97,7 +98,7 @@ Unpushed commits, oldest first:
 | Pi stability fixes | cgroup `EBUSY`, executor self-join, exit codes, memory growth per inference, default config (17 Dec) | Yes | Yes | Partially validated |
 | 5 | Fault diagnosis and autonomous recovery | Yes | Yes | Partially validated (simulated faults, enforcement off) |
 | 6 | Predictive resource and workload management; llama.cpp plugin | Yes | Yes | Partially validated; **forecasts show no skill; `adapt` was faulty on the Pi** |
-| 6.1 (21 Dec) | Reliability and enforcement hardening: plugin isolation, quota fix, external-pressure signal, trust list, install fixes, fair scheduling | Yes | Yes (see §6) | **Pending: nothing from 21 Dec has touched a Pi** |
+| 6.1 (21 Dec) | Reliability and enforcement hardening: plugin isolation, quota fix, external-pressure signal, trust list, install fixes, fair scheduling | Yes | Yes (see §6) | **Partially validated on the Pi (22 Dec, §6.6)**: isolation, containment, memory, TinyLlama, concurrency, install layout work on ARM64; **kernel enforcement (quota, worker cgroup) not validated: no memory controller** |
 
 The Phase 1–4 documents under `docs/` (phase 3 and 4 acceptance, audits, certification) are kept as design and evidence records; their results are summarised in Appendix A.
 
@@ -105,7 +106,7 @@ The Phase 1–4 documents under `docs/` (phase 3 and 4 acceptance, audits, certi
 
 ## 4. Implemented components and capabilities
 
-### 4.1 Plugin fault containment (new, 21 Dec) — Implemented, Tested (x86), Pending (Pi)
+### 4.1 Plugin fault containment (21 Dec) — Implemented, Tested (x86), **Validated on the Pi (22 Dec)**
 
 * `plugin_isolation: in_process | process` in the contract; `ARISE_PLUGIN_ISOLATION` overrides it. `process` is set in `configs/llm_workload.yaml`; the default stays `in_process`.
 * `arise-plugin-host` loads the plugin; the daemon talks to it over two socketpairs (`src/wal/isolation_wire.hpp`, `src/wal/isolated_plugin.cpp`, `src/wal/plugin_host_main.cpp`). Every ABI symbol has a proxy, so nothing above `PluginWrapper` changed.
@@ -115,7 +116,7 @@ The Phase 1–4 documents under `docs/` (phase 3 and 4 acceptance, audits, certi
 * `release()` ends the worker: all plugin memory, threads and descriptors return to the kernel.
 * ARMED keeps at most one idle worker (the selected plugin's, holding no model).
 
-### 4.2 Resource enforcement — Implemented, Tested (x86 with real delegated cgroups), Pending (Pi)
+### 4.2 Resource enforcement — Implemented, Tested (x86 with real delegated cgroups), **Pi: not validated (no memory controller)**
 
 * **CPU quota fix.** `ResourceArbiter` quotas were fixed fractions of **one core** (NOMINAL = 100000/100000 µs), capping the whole daemon to one core while ONNX Runtime and llama.cpp use four threads. Quotas are now percentages of the tenant's full quota (`full_cpu_quota_us`, set to `cores × 100000` by the daemon). NOMINAL is no longer a cap; Warm/Hot/Emergency throttle lower priorities first.
 * **Separation of ARISE and the workload.** In process mode only the worker is placed in the workload cgroup; the daemon's control loop, safety layer and recovery stay in `main`, unthrottled by the workload's quota. Each restarted worker is attached to the cgroup before it is used (spawn hook); attach failure kills it. In process mode the CPU time and memory of the worker count as the workload's.
@@ -123,13 +124,13 @@ The Phase 1–4 documents under `docs/` (phase 3 and 4 acceptance, audits, certi
 * Predictive status now reports `self_cpu_pct` (daemon + worker), `workload_cpu_pct` (worker) and `overhead_cpu_pct` (daemon).
 * Service unit unchanged (no boot or service change was made). `ProtectHome=yes` stays: models belong in `/var/lib/arise/models`, and the language-model plugin and libraries are now installed under the prefix (§4.4).
 
-### 4.3 Phase 6 predictive management — Implemented, Tested (x86), `adapt` default **off**
+### 4.3 Phase 6 predictive management — Implemented, Tested (x86 and Pi), `adapt` default **off** (no benefit measured on either)
 
 * Holt forecasts with a "no change" fallback and a scorer (MAE, TP/FP/TN/FN).
 * **Fix (21 Dec).** The CPU signal is external load (system minus ARISE's own CPU) whenever ARISE's own use is known; its limit is `cpu_external_pct` (default 30, bounded 0–100). A risk needs the predicted external load **plus the workload's own demand** (from level-0 timings) to reach `cpu_high_pct`. Slowing down no longer makes the pressure look gone, and scoring continues while slowed.
 * CPU scheduler `plan_rates`: critical first; higher priority still beats lower; **equal priorities now share max-min fairly in CPU terms** (before, the first of several equals took everything).
 
-### 4.4 Plugin framework — Implemented, Tested (x86), Pending (Pi)
+### 4.4 Plugin framework — Implemented, Tested (x86 and Pi); installed service pending approval
 
 * **Integrity list.** Plugins are verified against a `sha256sum`-format list (`ARISE_PLUGIN_TRUST_FILE`, else `<plugin dir>/trusted.sha256`). A named list that cannot be read trusts nothing; an unlisted or modified plugin is not loaded; no list at all loads with a warning. `cmake --install` writes the list. **This is not a signature.** Whoever can write the plugin directory can also rewrite the list. Real signature verification (a public key held outside that directory) is **not implemented**.
 * **Version checks** now run before `create()` in both loaders.
@@ -149,21 +150,21 @@ Status words: **Fixed (x86)** = fixed and regression-tested on x86, not yet seen
 
 | # | Issue | Status |
 |---|---|---|
-| 1 | A plugin crash kills the daemon | **Fixed (x86)** with `process` isolation. Still true for `in_process` (the default). |
-| 2 | A hung synchronous backend cannot be interrupted; shutdown waits for it | **Fixed (x86)** with `process` isolation. `in_process` unchanged. |
-| 3 | ARMED memory grows over repeated activations (Pi: 44 → 101 MB over 40; x86 41 → 120 MB) | Isolation: **flat** (15 MB). In-process: **partly mitigated** by `malloc_trim` after release (41 → 64 MB over 40 on x86); allocator arenas are the likely cause, but the residual growth is not explained. |
-| 4 | Daemon capped to one core in NOMINAL under enforcement | **Fixed (x86)** (`cpu.max` = whole machine verified under a real delegated cgroup). Effect on the Pi unverified. |
-| 5 | Workload CPU read as external pressure; `adapt` slowed TinyLlama for its own load | **Fixed (x86)**, unit-tested. The Pi failure was not reproduced on the Pi after the fix. |
-| 6 | llama.cpp plugin: no install rule, no automated test | **Fixed (x86)**. |
-| 7 | Installed `arised` could not find its libraries (ONNX Runtime; whisper.cpp with ASR) | **Fixed (x86)**, regression-tested. Found on 21 Dec; affected all installed trees. |
+| 1 | A plugin crash kills the daemon | **Fixed (x86, and on the Pi with real TinyLlama: worker kill recovered, daemon survived, §6.6)** with `process` isolation. Still true for `in_process` (the default). |
+| 2 | A hung synchronous backend cannot be interrupted; shutdown waits for it | **Fixed (x86 and Pi)** with `process` isolation: a frozen TinyLlama worker was detected and replaced; SIGTERM with a frozen worker exited in 3.3 s (§6.6). `in_process` unchanged. |
+| 3 | ARMED memory grows over repeated activations (Pi: 44 → 101 MB over 40; x86 41 → 120 MB) | Isolation: **flat** (15 MB on x86, **13.4 MB on the Pi over 40 cycles**, §7.4). In-process: **partly mitigated** by `malloc_trim` after release (41 → 64 MB over 40 on x86); allocator arenas are the likely cause, but the residual growth is not explained. |
+| 4 | Daemon capped to one core in NOMINAL under enforcement | **Fixed (x86)** (`cpu.max` = whole machine verified under a real delegated cgroup). Quota arithmetic tests pass on the Pi; **the kernel effect on the Pi is not validated** (no memory controller). |
+| 5 | Workload CPU read as external pressure; `adapt` slowed TinyLlama for its own load | **Fixed; verified on the Pi (22 Dec).** With TinyLlama using all four cores, the CPU forecast raised no risk (0 TP, 0 FP, 167 TN, steady, `observe`), and none of the 8 `adapt` slowdowns in the cooled runs had a CPU cause (all temperature forecasts). §7.4. |
+| 6 | llama.cpp plugin: no install rule, no automated test | **Fixed (x86 and Pi)**: `LlmPlugin` 9/9 and `InstalledLayout` pass on the Pi with real TinyLlama. |
+| 7 | Installed `arised` could not find its libraries (ONNX Runtime; whisper.cpp with ASR) | **Fixed (x86 and Pi: `InstalledLayout.IsSelfContained` passes natively)**; the real `/usr` install and service are not tested. Found on 21 Dec; affected all installed trees. |
 | 8 | Plugin signature check was a stub | **Partly fixed**: SHA-256 integrity list. **Open**: real signatures. |
 | 9 | Equal-priority workloads were not shared fairly by `plan_rates` | **Fixed (x86)**. Not wired to multiple workloads in one daemon (see 13). |
 | 10 | Forecasts show no skill over "no change" | **Open.** x86 benchmark: **no skill, and `adapt` reduces throughput** (§7.2); `adapt` stays off. |
 | 11 | Memory cgroup controller disabled on the Pi (`cgroup_disable=memory`) | **Open; needs owner approval.** `arised.service` cannot activate without it. |
-| 12 | Cooling inadequate on the Pi (83.7 °C peak) | **Open** (hardware). |
-| 13 | One daemon runs one workload. There is no multi-workload scheduler inside the daemon. Concurrency is several daemons, each with its own plugin worker | **Open by design.** |
-| 14 | Thermal predictor not calibrated; health check falls back with warnings | **Open.** |
-| 15 | Thermal state flaps with a 2 °C hysteresis band | **Open.** |
+| 12 | Cooling inadequate on the Pi | **Open** (hardware). Confirmed 22 Dec: TinyLlama reaches ~80 °C in the first minute and peaks at 83–84 °C, within 1–2 °C of the 85 °C hard trip; runs started straight after another run **did trip it** (9 of 12, exit 100, §7.4). Lowering the contract throttle temperature (78 → 70 → 65 °C) did not change the peak (80.3/80.3/79.9 °C): the spike comes from model load and the first inference, before any policy can react. |
+| 13 | One daemon runs one workload (two real TinyLlama daemons side by side were tested on the Pi, §6.6). There is no multi-workload scheduler inside the daemon. Concurrency is several daemons, each with its own plugin worker | **Open by design.** |
+| 14 | Thermal predictor not calibrated; health check falls back with warnings | **Open; confirmed on the Pi 22 Dec**: every run logs "Prediction health check failed (mean error 3–10 °C > 3.0 °C)" and uses the +5 °C fallback. |
+| 15 | Thermal state flaps | **Open.** On the LLM contract (throttle 78 °C) the Pi logged 9–10 state transitions in a 300 s run. The 2 °C band is from the 18 Dec experiment contract (57/55 °C); the LLM contract was not measured for band width. Not fixed. |
 | 16 | `in_process` plugin search falls back to `./build` and `.` | **Open** (security note). |
 | 17 | Older items in `RASPBERRY_PI_ISSUES.md` (camera plugin drops outputs, no watchdog, INA219 writes to `0x40`, logger truncates tracked `arise.log`, native `.deb` labelled `amd64`, …) | **Open**; see that file. |
 | 18 | Memory-controller-independent CPU enforcement and memory-limit event monitoring (PSI) untested against real pressure | **Open.** |
@@ -258,6 +259,43 @@ Per-suite Pi results, final code (passed/failed/skipped):
 
 `LlamaEngineTest` covered the older engine, not the llama.cpp plugin (which now has its own tests, §4.4).
 
+### 6.6 Raspberry Pi 4, 21–22 Dec (actual hardware; commits `2d7da54` to `b71cb9d`; includes all 21 Dec changes)
+
+Platform: Raspberry Pi 4 Model B Rev 1.5, 8 GB, Debian 13 aarch64, kernel 6.18.65+rpt-rpi-v8, GCC 14.2, CMake 3.31.6 (portable), systemd 257; 29 GB SD card with 21 GB free. Cgroup controllers still `cpuset cpu io pids` (**no memory**; `cgroup_disable=memory` on the kernel command line, unchanged). Pi state before: `throttled=0x0`, 50 °C, load 0. Raw logs: `validation_logs/pi/20261221-*` (never overwritten; also copied to the laptop).
+
+**Deployment and build.** The 4 local commits were sent as a `git bundle` over SSH and fast-forwarded (no GitHub). Native incremental build in the existing `build/` directory with `-j4`: **exit 0, 0 errors, 108 warnings, about 16 minutes** (not comparable to the 44-minute clean `-j2` build of 18 Dec). `throttled` read `0x80000` afterwards (soft temperature limit reached while compiling).
+
+**Full test suite (`ctest -j2`, 288 s, TinyLlama set as the LLM test model): 288 tests, 269 passed, 13 failed, 6 skipped.**
+
+| Failed | Cause (what was actually observed) |
+|---|---|
+| #72 ONNXEngine real model, #111 PluginOutputBridge, #117, #118 IntegrationRuntimeLoop | Fixture ONNX files absent from the clone (`tests/fixtures/` is git-ignored): #117 threw `models[heavy].path: file not found: tests/fixtures/heavy.onnx`; #118 asserts `tiny_add.onnx` exists; #72 and #111 fail their model-load assertions the same way (not individually traced to the file name) |
+| #120, #121, #123, #124, #125, #182 TTS | #120 prints `eSpeak NG runtime is unavailable`; the other five are in the same TTS stack and were not inspected one by one. Installing eSpeak NG needs `apt` (approval) |
+| #170 CGroupManagerIntegration, #171 ResourceArbiterIntegration | #171 prints `delegated test root lacks required cpu and memory controllers`; #170 is in the same file and was not inspected separately |
+| #201 ProductionPackaging | release `.deb`/`.tar.gz` not present (assertions at `production_packaging_test.cpp:10-11`) |
+
+Skipped (6): #105, #107 (no camera), #116, #169, #181, #216 (cgroup or ASR). Compared with 18 Dec (252 tests, 233/13/6) the failing count is the same 13 and every failure remains an environment gap; **none is a regression**, but four of them (the TTS and fixture groups) were not traced to a line of evidence for every test.
+
+**New suites on the Pi, all passing:** `IsolatedDaemon` 6/6, `MultiWorkload` 5/5, `InstalledLayout.IsSelfContained` 1/1, `LlmPlugin` 9/9 (real TinyLlama Q4_K_M, in-process and isolated), `PluginManagerTest` 12/12, `Scheduler` 4/4, `PredictiveManager` 10/10, `SystemSampler` 2/2, `ResourceArbiterPolicy` 2/2, `RecoveryDaemon` 9/9.
+
+**Delegated cgroup subset** (`systemd-run --user --scope -p Delegate=yes`, `CGroup|ResourceArbiter|StabilityRegression`, 20 tests): 15 passed, **2 failed (#170, #171)**, 3 skipped (#168, #169, #216). The scope offers only `cpu pids`. **The enforcement tests cannot pass without the memory controller.**
+
+**Lifecycle, `ENFORCEMENT=off`, 40 cycles + 600 s soak (`scripts/lifecycle_check.sh`).** Process isolation: **all checks passed** (PASS lines include 40 cycles, no cgroup errors, SIGTERM exit 0 in ACTIVE, calibrating and degraded states, lost input, fatal error exit 1, no self-join deadlock, systemd restart). In-process, same day: all checks passed. Both are *unenforced* runs and validate **no** resource limit.
+
+**Isolation fault check with real TinyLlama (`scripts/isolation_fault_check.sh`; faults SIMULATED by `kill -9` and `SIGSTOP`; model, daemon and recovery real; inference timeout 60 s): 8/8 passed.**
+
+| Check | Result |
+|---|---|
+| Model loaded, two inferences | pass |
+| `kill -9` of the worker | recovered, two further inferences after **14.9 s** (includes reloading TinyLlama); daemon survived |
+| `SIGSTOP` (frozen worker) | detected and replaced; two further inferences after **74.3 s** (the 60 s timeout plus reload); daemon survived |
+| SIGTERM while the worker is frozen | daemon exited in **3.3 s** |
+| Worker left behind | none |
+
+**Two TinyLlama daemons at once (`scripts/concurrent_workload_check.sh`, 240 s, A's worker killed at the midpoint; SIMULATED fault): 4/4 passed.** B kept inferring (8 inferences after the kill), A survived and recovered alone (3 inferences after the kill); 5.8 GB free after the run. The throughput of two heavy models sharing four cores was not compared with one.
+
+**Not run on the Pi:** the `sanitizer` builds, the installed service (`/usr` install, `systemctl`), enforcement-required lifecycle, kernel quota, memory cgroup, multi-hour soak, power draw (no sensor).
+
 ---
 
 ## 7. Performance and resource measurements
@@ -351,79 +389,133 @@ What this shows:
 
 **Validation parameters** (`scripts/lifecycle_check.sh`; time-series ONNX, `ENFORCEMENT=off`, `SOAK=600`, `CYCLES=5` and `40`): reaches ARMED; holds no device or model while ARMED; survives cycles; no cgroup errors; ACTIVE threads released; soak growth < 4 MB; SIGTERM exits 0 within 10 s when ACTIVE, calibrating or degraded; lost input ends ARMED; fatal error exits non-zero; no self-join deadlock; a transient systemd unit restarts it.
 
+### 7.4 Raspberry Pi 4, 21–22 Dec (hardware; enforcement off; isolation `process` unless stated)
+
+**Memory over 40 activate/release cycles, time-series ONNX workload (ARMED RSS after each release):**
+
+| Mode | Cycle 1 | 5 | 12 | 20 | 30 | 40 |
+|---|---|---|---|---|---|---|
+| In-process, 18 Dec (no `malloc_trim`) | 44 | 87 (cycle 8) | 94 | 101 (25) | 101 | 101 MB |
+| In-process, 22 Dec (`malloc_trim` after release) | 41.2 | 50.1 | 56.4 | 60.5 | 60.8 | **73.8 MB** |
+| **Isolated (`process`)** | **13.4** | **13.4** | **13.4** | **13.4** | **13.4** | **13.4 MB** |
+
+Isolated: threads 2 (ARMED) and 6 (ACTIVE), file descriptors 4, flat for all 40 cycles; while ACTIVE the worker held about 40.6 MB and the daemon 13.5 MB. **Memory growth over repeated activation is resolved by isolation on the Pi; in-process it is reduced (101 → 74 MB at cycle 40) but still grows.** 600 s soak: isolated 2035 inferences, RSS +1.3 MB, daemon CPU 0.7 % (daemon only, the worker is not counted); in-process 2131 inferences, +20 kB, 98.4 % CPU (daemon and plugin together). Both under the 4 MB bound.
+
+**TinyLlama (Q4_K_M) through the isolated plugin, `observe`/`disabled`, steady load, 200 s runs started below 58 °C:** median inference 4.85–4.88 s per 16-token request, p95 6.3–6.4 s (consistent with the 18 Dec 4.8–6.6 s). Only 13–14 inferences per 200 s because the thermal policy cuts the rate to one per 20 s (`REDUCE_TOKENS`) within the first minute. Daemon RSS 12–13 MB, daemon CPU 0.5–0.8 %. The worker's own RSS during these runs was not recorded (18 Dec: 695–698 MB ACTIVE); `LlmPlugin.RepeatedLoadAndReleaseDoesNotGrowMemory` passes isolated on the Pi.
+
+**Thermal (TinyLlama, all cooled runs):** start 57–59 °C, average 71–78 °C, **peak 81–84 °C**, `throttled` stays `0xe0000` (throttling, frequency capping and soft limit have occurred since boot). Policy transitions `NOMINAL ↔ REDUCE_TOKENS` at 78–80 °C and back at ~66 °C. A first benchmark attempt that started each run straight after the previous one (first samples 70–79 °C) **tripped the independent safety layer** (`CRITICAL THERMAL TRIP`, exit 100, 85.2 °C in the one inspected) in **9 of 12 runs** (all of pulses, ramp and mixed; the three steady runs did not): the hard limit works on hardware, and those runs are not benchmark data (kept in `validation_logs/pi/20261221-predictive-bench/`). The benchmark script now cools the board first.
+
+**Phase 6 benchmark on the Pi (cooled; 3 loads; 200 s per run; CPU load SIMULATED by `yes` processes; single runs, so small differences are noise; `mixed` was not run):**
+
+| load | mode | inferences | latency mean / p95 ms | daemon CPU % | slowdowns (load / no load) | s to first slowdown |
+|---|---|---|---|---|---|---|
+| steady | disabled | 14 | 5480.4 / 6360.0 | 0.6 | 0 / 0 | none |
+| steady | observe | 13 | 5288.0 / 6311.9 | 0.7 | 0 / 0 | none |
+| steady | adapt | 14 | 5808.9 / 6389.4 | 0.8 | 0 / 4 | none |
+| pulses | disabled | 13 | 6765.5 / 10920.3 | 0.5 | 0 / 0 | none |
+| pulses | observe | 11 | 7006.0 / 12100.6 | 0.6 | 0 / 0 | none |
+| pulses | adapt | 12 | 7112.5 / 11717.0 | 0.6 | 0 / 2 | none |
+| ramp | disabled | 13 | 7882.3 / 14288.2 | 0.5 | 0 / 0 | none |
+| ramp | observe | 13 | 7816.0 / 13361.6 | 0.6 | 0 / 0 | none |
+| ramp | adapt | 12 | 8666.9 / 12818.4 | 0.6 | 0 / 2 | none |
+
+Forecast quality (`observe` runs; 10 s horizon):
+
+| load | metric | MAE forecast | MAE no change | TP | FP | TN | FN |
+|---|---|---|---|---|---|---|---|
+| steady | cpu_pct | 0.7723 | 0.7527 | 0 | 0 | 167 | 0 |
+| steady | mem_available_mb | 0.5169 | 0.4804 | 0 | 0 | 168 | 0 |
+| steady | temp_c | 2.133 | 2.018 | 29 | 20 | 108 | 11 |
+| steady | latency_ms | 138.6 | 461.7 | 0 | 0 | 30 | 0 |
+| pulses | cpu_pct | 40.13 | 39.57 | 61 | 25 | 50 | 30 |
+| pulses | mem_available_mb | 0.5332 | 0.4559 | 0 | 0 | 167 | 0 |
+| pulses | temp_c | 3.658 | 3.412 | 28 | 20 | 99 | 20 |
+| pulses | latency_ms | 0 | 0 | 0 | 0 | 0 | 0 |
+| ramp | cpu_pct | 16.17 | 16.8 | 75 | 20 | 62 | 8 |
+| ramp | mem_available_mb | 0.6299 | 0.5242 | 0 | 0 | 166 | 0 |
+| ramp | temp_c | 1.497 | 1.461 | 29 | 10 | 123 | 4 |
+| ramp | latency_ms | 5265 | 3236 | 0 | 0 | 29 | 25 |
+
+What this shows (hardware, not x86):
+
+* **The own-CPU false slowdown is gone.** TinyLlama saturates the four cores, yet the steady CPU forecast raised no risk (167 true negatives, 0 false positives). All 8 `adapt` slowdowns were temperature forecasts (`reason=forecast_pressure temp_c=73.5–77 predicted=75.4–79 limit=75 confidence=low`); 3 of 8 outcomes were `pressure_observed`, 5 were not.
+* **Forecasts still have no clear skill.** MAE is equal to or slightly worse than "no change" for temperature (2.13 vs 2.02 steady; 3.66 vs 3.41 pulses), memory and most CPU/latency cases. CPU under pulses: 61 TP, 25 FP, 30 FN. Ramp latency is worse than "no change" (5265 vs 3236 ms). The one lead (steady latency 139 vs 462 ms) has only 30 samples.
+* **`adapt` has no measurable benefit.** Inference counts and median latency match `disabled` within noise (12–14 inferences, 5.5–8.7 s mean), `adapt` adds 2–4 slowdowns per run without external load, and no slowdown preceded a load change. **`adapt` stays off.**
+* **Thermal policy dominates** the Pi results: whatever the predictor does, the reactive thermal policy has already reduced the rate to 0.05 Hz.
+* Overhead: daemon CPU 0.5–0.8 % of one core in every mode.
+
+**CPU quota and worker-only cgroup placement on the Pi: not measured.** The arithmetic tests pass on ARM, but the kernel behaviour needs the memory controller (see §10).
+
 ---
 
 ## 8. Known limitations and risks
 
-* **Everything from 21 Dec is x86 only.** Process isolation, the quota fix, the external-pressure signal and the install fixes have not run on ARM or on a Cortex-A72. Do not claim them for the Pi.
+* **Run on the Pi (22 Dec):** process isolation, containment, memory stability, the external-pressure signal, plugin integrity, installed-layout self-containment and concurrent daemons. **Not validated on the Pi:** CPU quota scaling and worker-only cgroup placement (need the memory controller), the installed systemd service, sanitizers, long soaks, power.
 * **`in_process` is still the default**, so the default configuration keeps the crash, hang and memory-growth problems. Isolation is opt-in per contract.
 * Isolation needs `fork`/`posix_spawn` and a second process per plugin. On a 4 GB Pi the worker's memory is the model's; the daemon adds about 15 MB.
 * The SHA-256 list detects accidental change and tampering by someone who cannot also edit the list. It is not a signature. Plugin discovery still falls back to `./build` and `.`.
 * A killed worker loses its model: the next inference after a crash returns "restarted; reload", and recovery reloads it. Loading TinyLlama took 15 s cold on the Pi, so a crash costs that long.
 * A hung call is killed only at its deadline. `recovery.inference_timeout_ms` must exceed the slowest legitimate inference (120 s for TinyLlama on the Pi).
-* Cgroup enforcement (and therefore `arised.service`) needs the memory controller; with it missing the daemon refuses to activate.
+* Cgroup enforcement (and therefore `arised.service`) needs the memory controller; with it missing the daemon refuses to activate. **Unchanged on the Pi on 22 Dec**: enabling it needs an edit of `/boot/firmware/cmdline.txt` and a reboot, which requires the owner's approval.
+* **Thermal margin is thin.** TinyLlama peaks 1–2 °C below the 85 °C hard trip even from a 57 °C start, and the throttle point does not change that peak. Sustained use needs cooling, or a cap on llama.cpp threads (not tested).
 * The Pi's cooling is inadequate for sustained LLM inference; all Pi latency figures are affected by firmware throttling.
 * Forecasting: no skill over "no change" on any load tested, and `adapt` must stay off unless the benchmark in §7.2 shows a benefit.
 * One daemon = one workload; there is no cross-workload arbiter in a single process, so multi-workload fairness at the CPU-quota level depends on the kernel (`cpu.weight` by priority) rather than on `plan_rates`.
-* The multi-workload tests use the fault-injection plugin, not several heavy models; they show containment and independent recovery, not performance under shared CPU.
+* The automated multi-workload tests use the fault-injection plugin; the real-model concurrency check ran two TinyLlama daemons for 240 s and shows containment and independent recovery, not fair throughput under shared CPU.
 * Hardware-dependent items never exercised: INA219/INA3221 power sensors, camera and I²C workloads, GPU/NPU, Jetson, RK3588.
 
 ---
 
 ## 9. Next development priorities
 
-1. **Owner:** resolve the GH007 push block; push (only the owner does this).
-2. **Pi:** run the checklist in §10 with `plugin_isolation: process`, **enforcement off first**, then on.
-3. **Pi, with approval:** back up `/boot/firmware/cmdline.txt`, add `cgroup_enable=memory` to its single line, reboot; then rerun `verify.sh` and the lifecycle check with enforcement on.
-4. Add cooling, then repeat TinyLlama latency and thermal runs.
-5. Decide whether to make `process` the default for plugins that load large models.
-6. Install and test the systemd service on the Pi (with approval, `sudo`): confirm that `ProtectHome=yes` is not a problem now that plugin, libraries and models are under `/usr/lib/arise` and `/var/lib/arise`.
-7. Real plugin signatures (key outside the plugin directory).
-8. Calibrate the thermal predictor on the Pi; widen the thermal hysteresis band.
-9. A real in-process multi-workload scheduler, if the product needs it, using `plan_rates` and per-worker cgroups.
-10. Investigate the residual in-process memory growth (a heap profile over 100+ cycles).
+1. **Owner approval needed:** enable the memory cgroup controller on the Pi (§10, "Approval-required"). Without it, CPU quota, worker-only placement, memory limits and the systemd service stay unvalidated. Then rerun `scripts/lifecycle_check.sh` with `ENFORCEMENT=required` and the delegated cgroup tests.
+2. **Owner approval needed:** install the service on the Pi (`sudo`), and `espeak-ng` if the TTS tests are to run.
+3. **Owner:** resolve the GH007 push block; push (only the owner does this).
+4. Cooling (heatsink/fan) and re-measurement. TinyLlama peaks 1–2 °C under the 85 °C trip. Test a llama.cpp thread cap (3 threads) as a software alternative; it was not tried.
+5. Make the first minute safer: the heat spike comes from model load plus the first inference before the reactive policy acts, and a lower throttle point did not change it (§7.4). Options: start in a reduced state, or load with fewer threads.
+6. Calibrate the thermal predictor on the Pi (health check fails on every run) and reduce state flapping (9–10 transitions in 300 s).
+7. Decide whether `process` should be the default for plugins that load large models. It is now validated on the Pi for TinyLlama and the time-series workload.
+8. Forecasting: no skill and no `adapt` benefit on x86 or the Pi. Do not invest further unless a different signal or model is proposed; keep `adapt` off.
+9. Real plugin signatures (a key held outside the plugin directory).
+10. A real in-process multi-workload scheduler, if the product needs one (`plan_rates` exists but is not wired in).
+11. Residual in-process memory growth (74 MB at cycle 40 on the Pi); a heap profile over 100+ cycles.
+12. Record the worker's RSS for TinyLlama in the isolated benchmark runs (not captured on 22 Dec).
 
 ---
 
 ## 10. Raspberry Pi deployment and validation checklist
 
-Pi: `pi@10.42.0.206`, repo `/home/pi/ARISE-V2`, llama.cpp and TinyLlama in `/home/pi/edge-ai-baseline`. It was unreachable on 20–21 Dec; the SSH session must be reopened. Never put the password in a command or file.
+Pi: `pi@10.42.0.206`, repo `/home/pi/ARISE-V2`, llama.cpp and TinyLlama in `/home/pi/edge-ai-baseline`. Use the shared SSH socket `~/.ssh/arise-pi.sock`, opened by the owner with `ssh -M -S ~/.ssh/arise-pi.sock -o ControlPersist=4h -fN pi@10.42.0.206`; close it with `ssh -S ~/.ssh/arise-pi.sock -O exit pi@10.42.0.206`. Never put the password in a command or file. Deploy without GitHub: `git bundle` over SSH, then `git merge --ff-only`.
 
-**Before anything**
+**Done on the Pi (22 Dec, §6.6, §7.4)**
 
-- [ ] Connect (close the session afterwards with `ssh -S ~/.ssh/arise-pi.sock -O exit pi@10.42.0.206`), record `cat /proc/device-tree/model`, `uname -srm`, `vcgencmd get_throttled` (want `0x0`), `cat /sys/fs/cgroup/cgroup.controllers`.
-- [ ] Copy the commits (`scripts/pi/deploy.sh`, `git bundle`); do not push to GitHub from here.
-- [ ] CMake ≥ 3.28 (Trixie, or the portable CMake 3.31.6 in `edge-ai-baseline/tools`).
+- [x] Record platform, `vcgencmd get_throttled`, cgroup controllers (no `memory`).
+- [x] Deploy local commits without GitHub; Pi tree clean.
+- [x] Native ARM64 build (exit 0).
+- [x] Full `ctest`: 269 passed, 13 failed (all environmental), 6 skipped.
+- [x] New suites on ARM: `IsolatedDaemon`, `MultiWorkload`, `InstalledLayout`, `LlmPlugin` (real TinyLlama), `PluginManagerTest`, `Scheduler`, `PredictiveManager`, `SystemSampler`, `ResourceArbiterPolicy`, `RecoveryDaemon`.
+- [x] Lifecycle with isolation, 40 cycles + 600 s soak, enforcement off; in-process comparison the same day.
+- [x] TinyLlama through the isolated plugin: worker kill, hang, shutdown with a frozen worker.
+- [x] Two TinyLlama daemons concurrently, independent recovery.
+- [x] Phase 6 benchmark (steady, pulses, ramp; disabled/observe/adapt), cooled.
+- [x] Delegated cgroup subset: 15 passed, 2 failed (memory controller), 3 skipped.
 
-**Build and tests** (needs a network for dependencies)
+**Not done: blocked by the missing memory controller (owner approval)**
 
-- [ ] Configure and build natively, `-j2` (≈44 min): `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DARISE_FETCH_GTEST=ON -DARISE_LLAMA_CPP_DIR=$HOME/edge-ai-baseline/llama.cpp`
-- [ ] Full `ctest`; expected failures are the environmental ones in §6.5; **any new failure is a regression**.
-- [ ] New suites on ARM: `IsolatedDaemon.*`, `MultiWorkload.*`, `InstalledLayout.*`, `PluginManagerTest.*`, `Scheduler.*`, `PredictiveManager.*`, `LlmPlugin.*` with `ARISE_LLM_TEST_MODEL` set to TinyLlama.
-- [ ] `scripts/pi/verify.sh`.
+- [ ] **Exact change:** back up `/boot/firmware/cmdline.txt`, remove `cgroup_disable=memory` and add `cgroup_enable=memory` (the file is a single line; do not add a newline), reboot. **Risk:** a malformed `cmdline.txt` can leave the Pi unable to boot; the backup and SD-card access allow recovery. Memory accounting adds a small kernel overhead.
+- [ ] After that: `cat /sys/fs/cgroup/cgroup.controllers` shows `memory`; `scripts/lifecycle_check.sh build OUT` with `ARISE_PLUGIN_ISOLATION=process` and `ENFORCEMENT=required` (worker in `arise-workloads`, daemon in `main`, NOMINAL `cpu.max` = 4 × 100000, no cgroup errors); `ctest -R 'CGroup|ResourceArbiter|Stability'` in a delegated scope; TinyLlama latency with enforcement on vs off.
 
-**Isolation and recovery (enforcement off)**
+**Not done: need `sudo` (owner approval)**
 
-- [ ] `ARISE_PLUGIN_ISOLATION=process ENFORCEMENT=off CYCLES=40 SOAK=600 scripts/lifecycle_check.sh build validation_logs/pi/<run>`; compare ARMED memory with 44 → 101 MB in-process.
-- [ ] Same with `in_process` for a same-day baseline.
-- [ ] TinyLlama through ARISE in `process` mode: tokens/s, first-inference time, RSS of daemon and worker, 3+ cycles, then a longer soak (≥ 30 min) with cooling.
-- [ ] Kill the worker during an inference (`kill -9`); confirm recovery and the model reload time.
-- [ ] Set a short `inference_timeout_ms` and hang it (`hard_hang` mode of the test plugin); confirm cancellation.
+- [ ] Install to `/usr`, `/etc`, `/var` (`-DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LOCALSTATEDIR=/var`); `trusted.sha256` present; the service starts `arised` with the llama.cpp plugin from `/usr/lib/arise`, models in `/var/lib/arise/models`; `ProtectHome=yes` is not a problem.
+- [ ] `apt install espeak-ng` (to run the six TTS tests).
 
-**Enforcement (needs the memory controller; owner approval for the boot change)**
+**Not done: no approval needed, still open**
 
-- [ ] `cgroup.controllers` shows `memory`.
-- [ ] `scripts/lifecycle_check.sh` with `ENFORCEMENT=required`, `process` mode: worker in `arise-workloads`, daemon in `main`, NOMINAL `cpu.max` = 4 × 100000, no cgroup errors.
-- [ ] Delegated cgroup unit tests (`ctest -R 'CGroup|ResourceArbiter|Stability'` in a delegated scope): expect 0 failures.
-- [ ] TinyLlama latency with enforcement on vs off; confirm the one-core cap is gone.
-
-**Prediction**
-
-- [ ] `scripts/predictive_eval.sh` (see §7.2) on the Pi for steady, pulses, ramp, mixed in `disabled`, `observe` and `adapt` modes; keep `adapt` off unless there is a measured benefit.
-
-**Service (needs `sudo`; ask first)**
-
-- [ ] Install to `/usr`, `/etc`, `/var` (`-DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LOCALSTATEDIR=/var`); `trusted.sha256` present; the service starts `arised` with the llama.cpp plugin from `/usr/lib/arise`, models in `/var/lib/arise/models`.
+- [ ] Copy or generate the missing ONNX fixtures to run the four fixture-dependent tests.
+- [ ] Sanitizer builds on ARM64.
+- [ ] Long soak of TinyLlama with cooling (≥ 30 min); worker RSS recording.
+- [ ] Thread-capped llama.cpp thermal test.
 
 **Do not**: push to GitHub; amend or rebase; weaken or delete tests; overwrite `validation_logs/`; claim Pi results from x86 runs; edit `/boot/firmware/cmdline.txt` or services without approval.
 
@@ -431,28 +523,31 @@ Pi: `pi@10.42.0.206`, repo `/home/pi/ARISE-V2`, llama.cpp and TinyLlama in `/hom
 
 ## 11. Status matrix: implemented, tested, partially validated, pending
 
-| Capability | Implemented | Tested (x86) | Partially validated (Pi, 18 Dec) | Pending (Pi) |
+"Pi 22 Dec" means native ARM64 hardware on 21–22 Dec (§6.6, §7.4).
+
+| Capability | Implemented | Tested (x86) | Pi 22 Dec | Still pending |
 |---|---|---|---|---|
-| Core daemon, lifecycle, FSM, safety | ✔ | ✔ | ✔ | long soak, cooled board |
+| Core daemon, lifecycle, FSM, safety | ✔ | ✔ | ✔ (lifecycle 40 cycles + soak; hard thermal trip fired as designed) | cooled long soak |
 | Plugin loading (in-process) | ✔ | ✔ | ✔ | – |
-| **Plugin process isolation** | ✔ | ✔ (daemon + ASan/TSan + multi-workload) | – | **all** |
-| Plugin integrity list (SHA-256) | ✔ | ✔ | – | installed service |
+| **Plugin process isolation** | ✔ | ✔ (daemon, ASan/TSan, multi-workload) | **✔ validated** (tests, 40-cycle lifecycle, TinyLlama kill/hang/shutdown) | sanitizers on ARM; enforcement combination |
+| Plugin integrity list (SHA-256) | ✔ | ✔ | ✔ (`PluginManagerTest`, `InstalledLayout`) | installed service |
 | Plugin signatures | – | – | – | **not implemented** |
-| llama.cpp plugin | ✔ | ✔ (tiny model) | ✔ (TinyLlama, enforcement off) | with isolation; with enforcement |
-| llama.cpp plugin install/packaging | ✔ | ✔ (scratch prefix) | – | real install |
-| cgroup-v2 enforcement | ✔ | ✔ (delegated scope) | ✗ (memory controller off) | **all** |
-| CPU quota scaling (NOMINAL uncapped) | ✔ | ✔ | – | **verify** |
-| Worker-only cgroup tenancy | ✔ | ✔ (lifecycle, delegated) | – | **verify** |
-| Phase 5 fault detection and recovery | ✔ | ✔ | ✔ (simulated faults) | real faults |
-| Worker crash/hang containment | ✔ | ✔ | – | **all** |
-| Phase 6 forecasting | ✔ | ✔ | ✔ (no skill) | re-benchmark |
-| External-pressure CPU signal | ✔ | ✔ (unit, benchmark) | – | **verify** (the Pi `adapt` failure) |
-| Predictive `adapt` | ✔ (off) | ✔ | ✗ (faulty on the Pi) | only if §7.2 and the Pi both show benefit |
-| Fair equal-priority scheduler | ✔ | ✔ (unit) | – | not wired to a multi-workload daemon |
-| Multi-workload (several daemons) | ✔ | ✔ (fault plugin) | – | with real models |
-| Installed-tree self-containment | ✔ | ✔ | – | real install |
-| systemd service | ✔ (unchanged) | staged install | ✗ | **all** |
+| llama.cpp plugin | ✔ | ✔ | **✔** (`LlmPlugin` 9/9 with TinyLlama, isolated and not) | with enforcement |
+| llama.cpp plugin install/packaging | ✔ | ✔ | ✔ scratch-prefix layout test passes | real `/usr` install |
+| cgroup-v2 enforcement | ✔ | ✔ (delegated scope) | ✗ blocked (memory controller off) | **all**, needs approval |
+| CPU quota scaling | ✔ | ✔ | policy tests pass; **kernel effect not validated** | needs memory controller |
+| Worker-only cgroup tenancy | ✔ | ✔ | **not validated** | needs memory controller |
+| Phase 5 detection and recovery | ✔ | ✔ | ✔ (`RecoveryDaemon` 9/9; real worker kill and hang with TinyLlama) | real (non-injected) faults |
+| Worker crash/hang containment | ✔ | ✔ | **✔** | – |
+| Phase 6 forecasting | ✔ | ✔ | ✔ run; **no skill** | – (see priority 8) |
+| External-pressure CPU signal | ✔ | ✔ | **✔ fixed on hardware** (0 CPU false positives with TinyLlama at full load) | – |
+| Predictive `adapt` | ✔ (off) | ✔ | ✗ no benefit (cooled benchmark) | keep off |
+| Fair equal-priority scheduler | ✔ | ✔ (unit) | ✔ unit tests only | not wired to a multi-workload daemon |
+| Multi-workload (several daemons) | ✔ | ✔ | **✔** two real TinyLlama daemons, independent recovery | fair throughput not measured |
+| Installed-tree self-containment | ✔ | ✔ | ✔ (`InstalledLayout`) | real install |
+| systemd service | ✔ (unchanged) | staged install | ✗ | **needs approval** |
 | Power telemetry (INA219/INA3221) | ✔ | mock only | ✗ no sensor | needs a sensor |
+| Thermal predictor / hysteresis | ✔ | ✔ | ✗ uncalibrated, flaps | **open** |
 | Jetson, RK3588, GPU/NPU | partial | mock | – | needs hardware |
 
 ---
