@@ -59,7 +59,7 @@ sysfs / vcgencmd / hwmon ──► TelemetryEngine ──► PolicyEngine ──
 | Branch | `main` |
 | Remote | `Rathish-RK-123/ARISE-V2`, `origin/main` = `cc64f2b` (checked 20 Dec by `git ls-remote`) |
 | Local HEAD | the commit that adds this file (`git log -1`); code state is `a82f7e4` |
-| Unpushed | 7 commits ahead of `origin/main` |
+| Unpushed | ahead of `origin/main` by the commits listed below plus the 21 Dec ones (`git log origin/main..HEAD`) |
 | Not committed on purpose | `validation_logs/` (raw logs) |
 
 Already on GitHub (`origin/main`): `c8d457e` Phase 3 and 4 implementation · `858f5f4` Pi 4 runtime stability fixes · `08907e4` (titled "Describe your changes") · `cc64f2b` terminal banner and Pi verification scripts. **No Phase 5 or 6 work is on GitHub.** The unpushed commits below are also on the Pi (up to `59d10e1`).
