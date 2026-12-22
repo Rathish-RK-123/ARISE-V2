@@ -82,7 +82,7 @@ constexpr std::array<std::string_view, 17> kPanel{
     R"(       '---------+---------')",
     R"(                 v)",
     R"(          .---------------.)",
-    R"(          | MEMORY (RAM) |)",
+    R"(          |  MEMORY (RAM)  |)",
     R"(          '---------------')"};
 constexpr std::size_t kPanelColumn = 37;
 
