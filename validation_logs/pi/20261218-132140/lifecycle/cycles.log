@@ -1,0 +1,144 @@
+[2026-12-18 13:25:03.464] [arise] [info] [16463] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/validation_logs/pi/20261218-132140/lifecycle/contract.yaml
+[2026-12-18 13:25:03.465] [arise] [info] [16463] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-18 13:25:03.466] [arise] [info] [16463] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-18 13:25:03.466] [arise] [info] [16463] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-18 13:25:03.466] [arise] [info] [16463] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-18 13:25:03.467] [arise] [info] [16463] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-18 13:25:03.467] [arise] [info] [16463] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-18 13:25:03.478] [arise] [info] [16463] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-18 13:25:03.478] [arise] [info] [16463] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-18 13:25:03.479] [arise] [info] [16463] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-18 13:25:03.479] [arise] [info] [16463] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-18 13:25:03.479] [arise] [info] [16463] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-18 13:25:03.479] [arise] [info] [16463] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-18 13:25:03.479] [arise] [info] [16463] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-18 13:25:09.684] [arise] [info] [16463] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:09.685] [arise] [info] [16463] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:25:09.685] [arise] [error] [16499] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:09.686] [arise] [info] [16463] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:25:09.686] [arise] [info] [16463] [InferenceManager] Preloading 1 models
+[2026-12-18 13:25:09.908] [arise] [info] [16463] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:25:09.908] [arise] [warning] [16463] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:25:09.908] [arise] [info] [16463] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:25:09.909] [arise] [info] [16520] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:25:10.842] [arise] [info] [16520] [CalibrationModule] patchtst: FPS=40.182811 P99=32.616656ms Power=0.000000W
+[2026-12-18 13:25:10.842] [arise] [warning] [16520] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:25:10.842] [arise] [info] [16520] [CalibrationModule] Calibration complete
+[2026-12-18 13:25:10.860] [arise] [critical] [16463] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:25:10.860] [arise] [error] [16463] [Diagnostics] Fault #1 RESOURCE_CONTROL_FAILURE category=RESOURCE severity=CRITICAL workload=TimeSeriesForecasting evidence=controller 'memory' is unavailable in the delegated cgroup | probable cause: unknown: no correlated evidence (confidence none)
+[2026-12-18 13:25:10.885] [arise] [info] [16463] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:25:10.897] [arise] [error] [16463] [Diagnostics] Fault #2 ACTIVATION_FAILURE category=LIFECYCLE severity=RECOVERABLE workload=TimeSeriesForecasting evidence=Resource control could not be established: controller 'memory' is unavailable in the delegated cgroup | probable cause: resource acquisition blocked activation (confidence low)
+[2026-12-18 13:25:10.897] [arise] [info] [16463] [Recovery] activation_retry_planned ACTIVATION_FAILURE workload=TimeSeriesForecasting 1000 ms attempt=1
+[2026-12-18 13:25:11.897] [arise] [info] [16463] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:11.898] [arise] [info] [16463] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:25:11.898] [arise] [error] [16614] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:11.898] [arise] [info] [16463] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:25:11.899] [arise] [info] [16463] [InferenceManager] Preloading 1 models
+[2026-12-18 13:25:12.004] [arise] [info] [16463] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:25:12.004] [arise] [warning] [16463] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:25:12.004] [arise] [info] [16463] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:25:12.004] [arise] [info] [16627] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:25:12.934] [arise] [info] [16627] [CalibrationModule] patchtst: FPS=40.264582 P99=33.515536ms Power=0.000000W
+[2026-12-18 13:25:12.934] [arise] [warning] [16627] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:25:12.934] [arise] [info] [16627] [CalibrationModule] Calibration complete
+[2026-12-18 13:25:12.935] [arise] [critical] [16463] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:25:13.098] [arise] [info] [16463] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:25:13.109] [arise] [info] [16463] [Recovery] activation_retry_planned ACTIVATION_FAILURE workload=TimeSeriesForecasting 2000 ms attempt=2
+[2026-12-18 13:25:15.111] [arise] [info] [16463] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:15.112] [arise] [info] [16463] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:25:15.112] [arise] [error] [16774] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:15.115] [arise] [info] [16463] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:25:15.115] [arise] [info] [16463] [InferenceManager] Preloading 1 models
+[2026-12-18 13:25:15.256] [arise] [info] [16463] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:25:15.256] [arise] [warning] [16463] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:25:15.256] [arise] [info] [16463] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:25:15.257] [arise] [info] [16787] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:25:16.183] [arise] [info] [16787] [CalibrationModule] patchtst: FPS=40.467669 P99=31.809089ms Power=0.000000W
+[2026-12-18 13:25:16.183] [arise] [warning] [16787] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:25:16.183] [arise] [info] [16787] [CalibrationModule] Calibration complete
+[2026-12-18 13:25:16.185] [arise] [critical] [16463] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:25:16.312] [arise] [info] [16463] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:25:16.326] [arise] [info] [16463] [Recovery] recovery_abandoned ACTIVATION_FAILURE workload=TimeSeriesForecasting activation retries exhausted attempt=2
+[2026-12-18 13:25:45.061] [arise] [info] [16463] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:45.062] [arise] [info] [16463] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:25:45.062] [arise] [error] [18088] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:45.063] [arise] [info] [16463] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:25:45.063] [arise] [info] [16463] [InferenceManager] Preloading 1 models
+[2026-12-18 13:25:45.208] [arise] [info] [16463] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:25:45.208] [arise] [warning] [16463] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:25:45.208] [arise] [info] [16463] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:25:45.208] [arise] [info] [18101] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:25:46.138] [arise] [info] [18101] [CalibrationModule] patchtst: FPS=40.325210 P99=32.548563ms Power=0.000000W
+[2026-12-18 13:25:46.138] [arise] [warning] [18101] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:25:46.138] [arise] [info] [18101] [CalibrationModule] Calibration complete
+[2026-12-18 13:25:46.139] [arise] [critical] [16463] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:25:46.262] [arise] [info] [16463] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:25:46.272] [arise] [error] [16463] [Diagnostics] Fault #3 ACTIVATION_FAILURE category=LIFECYCLE severity=RECOVERABLE workload=TimeSeriesForecasting evidence=Resource control could not be established: controller 'memory' is unavailable in the delegated cgroup | probable cause: resource acquisition blocked activation (confidence low)
+[2026-12-18 13:25:46.272] [arise] [info] [16463] [Recovery] activation_retry_planned ACTIVATION_FAILURE workload=TimeSeriesForecasting 1000 ms attempt=1
+[2026-12-18 13:25:47.273] [arise] [info] [16463] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:47.273] [arise] [info] [16463] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:25:47.274] [arise] [error] [18202] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:47.274] [arise] [info] [16463] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:25:47.274] [arise] [info] [16463] [InferenceManager] Preloading 1 models
+[2026-12-18 13:25:47.377] [arise] [info] [16463] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:25:47.377] [arise] [warning] [16463] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:25:47.377] [arise] [info] [16463] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:25:47.377] [arise] [info] [18215] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:25:48.556] [arise] [info] [18215] [CalibrationModule] patchtst: FPS=30.394572 P99=74.024838ms Power=0.000000W
+[2026-12-18 13:25:48.556] [arise] [warning] [18215] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:25:48.556] [arise] [info] [18215] [CalibrationModule] Calibration complete
+[2026-12-18 13:25:48.561] [arise] [critical] [16463] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:25:48.674] [arise] [info] [16463] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:25:48.687] [arise] [info] [16463] [Recovery] activation_retry_planned ACTIVATION_FAILURE workload=TimeSeriesForecasting 2000 ms attempt=2
+[2026-12-18 13:25:50.689] [arise] [info] [16463] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:50.690] [arise] [info] [16463] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:25:50.690] [arise] [error] [18472] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:25:50.690] [arise] [info] [16463] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:25:50.690] [arise] [info] [16463] [InferenceManager] Preloading 1 models
+[2026-12-18 13:25:50.791] [arise] [info] [16463] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:25:50.791] [arise] [warning] [16463] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:25:50.791] [arise] [info] [16463] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:25:50.792] [arise] [info] [18485] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:25:51.733] [arise] [info] [18485] [CalibrationModule] patchtst: FPS=39.562029 P99=32.924856ms Power=0.000000W
+[2026-12-18 13:25:51.733] [arise] [warning] [18485] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:25:51.733] [arise] [info] [18485] [CalibrationModule] Calibration complete
+[2026-12-18 13:25:51.734] [arise] [critical] [16463] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:25:51.890] [arise] [info] [16463] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:25:51.900] [arise] [info] [16463] [Recovery] recovery_abandoned ACTIVATION_FAILURE workload=TimeSeriesForecasting activation retries exhausted attempt=2
+[2026-12-18 13:36:55.953] [arise] [info] [16463] [main] ARISE edge daemon exiting gracefully

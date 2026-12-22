@@ -1,0 +1,609 @@
+{
+  "platform": "Raspberry Pi 4 Model B Rev 1.5",
+  "is_raspberry_pi": true,
+  "idle_c": 48.686,
+  "rise_in_a_c": 14.61,
+  "throttle_c": 57.0,
+  "recover_c": 55.0,
+  "b_start_c": 50.634,
+  "A": {
+    "seconds": 600.1,
+    "temp_c_avg": 61.22,
+    "temp_c_peak": 66.218,
+    "daemon_cpu_pct_avg": 135.0,
+    "system_cpu_pct_avg": 34.3,
+    "rss_kb_avg": 52950,
+    "rss_kb_peak": 52992,
+    "firmware_throttle_values": [
+      "throttled=0x0"
+    ]
+  },
+  "B": {
+    "seconds": 900.2,
+    "temp_c_avg": 55.36,
+    "temp_c_peak": 58.426,
+    "daemon_cpu_pct_avg": 50.3,
+    "system_cpu_pct_avg": 13.2,
+    "rss_kb_avg": 52858,
+    "rss_kb_peak": 52892,
+    "firmware_throttle_values": [
+      "throttled=0x0"
+    ]
+  },
+  "rate_hz_A": {
+    "NOMINAL": 5.0
+  },
+  "rate_hz_B": {
+    "NOMINAL": 5.02,
+    "REDUCE_INFERENCE_FREQUENCY": 1.0
+  },
+  "detection_latency_s": null,
+  "adaptation_latency_s": 1.025,
+  "by_state_A": {
+    "NOMINAL": {
+      "samples": 598,
+      "daemon_cpu_pct_avg": 135.0,
+      "temp_c_avg": 61.22
+    }
+  },
+  "by_state_B": {
+    "NOMINAL": {
+      "samples": 7,
+      "daemon_cpu_pct_avg": 129.0,
+      "temp_c_avg": 55.43
+    },
+    "REDUCE_INFERENCE_FREQUENCY": {
+      "samples": 714,
+      "daemon_cpu_pct_avg": 34.5,
+      "temp_c_avg": 55.2
+    },
+    "NOMINAL_after_recovery": {
+      "samples": 176,
+      "daemon_cpu_pct_avg": 111.0,
+      "temp_c_avg": 56.0
+    }
+  },
+  "transitions_B": [
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ],
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ]
+  ],
+  "verdict": {
+    "baseline_free_of_adaptation": "PASS",
+    "adaptation_triggered": "PASS",
+    "inference_rate_reduced": "PASS",
+    "rate_restored_after_cooling": "PASS",
+    "temperature_comparison": "see table",
+    "current_and_power": "NOT MEASURED",
+    "clean_exit": "PASS"
+  }
+}

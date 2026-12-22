@@ -1,0 +1,13 @@
+{"time_ms":1797871236193,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"TimeSeriesForecasting","subsystem":"policy engine","evidence":"state REDUCE_INFERENCE_FREQUENCY","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797871241193,"event":"fault_detected","id":2,"fault":"INPUT_UNAVAILABLE","category":"PLUGIN","severity":"RECOVERABLE","recoverable":true,"workload":"TimeSeriesForecasting","subsystem":"workload input","evidence":"plugin did not produce workload inputs for model 'patchtst'","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797871243193,"event":"recovery_planned","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"reduce_rate after 0 ms","attempt":1,"elapsed_ms":0}
+{"time_ms":1797871244193,"event":"recovery_started","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"reduce_rate","attempt":0,"elapsed_ms":999}
+{"time_ms":1797871244194,"event":"recovery_action_completed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"reduce_rate: rate limited to 1 Hz","attempt":0,"elapsed_ms":1000}
+{"time_ms":1797871244394,"event":"verification_failed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"plugin did not produce workload inputs for model 'patchtst'","attempt":0,"elapsed_ms":1200}
+{"time_ms":1797871244394,"event":"recovery_planned","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"restart_workload after 1000 ms","attempt":1,"elapsed_ms":1200}
+{"time_ms":1797871245594,"event":"recovery_started","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"restart_workload","attempt":1,"elapsed_ms":2400}
+{"time_ms":1797871245686,"event":"recovery_action_completed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"restart_workload","attempt":0,"elapsed_ms":2492}
+{"time_ms":1797871245794,"event":"verification_failed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"plugin did not produce workload inputs for model 'patchtst'","attempt":1,"elapsed_ms":2600}
+{"time_ms":1797871245794,"event":"recovery_abandoned","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"recovery options exhausted","attempt":1,"elapsed_ms":2600}
+{"time_ms":1797871245794,"event":"fault_closed","id":2,"fault":"INPUT_UNAVAILABLE","resolution":"UNRESOLVED","occurrences":5}
+{"time_ms":1797871246902,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"UNRESOLVED","occurrences":2}

@@ -1,0 +1,16 @@
+{
+  "mode": "observe",
+  "horizon_s": 10,
+  "level": 0,
+  "reason": "no_risk",
+  "rate_limit_hz": null,
+  "mean_latency_ms": 5855,
+  "cpu_seconds_per_inference": 22.79,
+  "rss_mb": 681.5,
+  "under_voltage": false,
+  "predictions": [
+    {"metric": "cpu_pct", "current": 0.5, "predicted": 0.5, "limit": 90, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 32, "mae": 57.27, "naive_mae": 55.98, "tp": 0, "fp": 12, "tn": 16, "fn": 4},
+    {"metric": "mem_available_mb", "current": 7405, "predicted": 7405, "limit": 512, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 33, "mae": 0.3658, "naive_mae": 0.3498, "tp": 0, "fp": 0, "tn": 33, "fn": 0},
+    {"metric": "temp_c", "current": 65.24, "predicted": 65.24, "limit": 75, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 33, "mae": 5.184, "naive_mae": 4.398, "tp": 10, "fp": 10, "tn": 9, "fn": 4}
+  ]
+}

@@ -1,0 +1,39 @@
+==================================================
+              ARISE DAEMON STATUS                 
+==================================================
+ health_state : DEGRADED
+ state : REDUCE_TOKENS
+ active_model_id : tinyllama
+ cpu_arch : aarch64
+ cpu_cores : 4
+ gpu_detected : true
+ npu_detected : false
+ total_ram_mb : 7819
+ cgroup_v2_mounted : true
+ temp_c : 67.679
+ power_w : null
+ throttled : false
+ resource_control_enforced : false
+ total_inferences : 3
+ total_errors : 0
+ total_adaptations : 1
+ total_recoveries : 0
+ avg_latency_ms : 5038.56
+------------------ forecast ----------------------
+{
+  "mode": "observe",
+  "horizon_s": 10,
+  "level": 0,
+  "reason": "no_risk",
+  "rate_limit_hz": null,
+  "mean_latency_ms": 5212,
+  "cpu_seconds_per_inference": 20.22,
+  "rss_mb": 678.7,
+  "under_voltage": false,
+  "predictions": [
+    {"metric": "cpu_pct", "current": 0.5, "predicted": 0.5, "limit": 90, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 31, "mae": 48.98, "naive_mae": 46.49, "tp": 0, "fp": 3, "tn": 20, "fn": 8},
+    {"metric": "mem_available_mb", "current": 7405, "predicted": 7405, "limit": 512, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 32, "mae": 0.3526, "naive_mae": 0.2815, "tp": 0, "fp": 0, "tn": 32, "fn": 0},
+    {"metric": "temp_c", "current": 67.68, "predicted": 67.68, "limit": 75, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 32, "mae": 5.882, "naive_mae": 4.413, "tp": 1, "fp": 11, "tn": 20, "fn": 0}
+  ]
+}
+==================================================

@@ -1,0 +1,20 @@
+{
+  "health_state": "DEGRADED",
+  "state": "REDUCE_TOKENS",
+  "active_model_id": "tinyllama",
+  "cpu_arch": "aarch64",
+  "cpu_cores": 4,
+  "gpu_detected": true,
+  "npu_detected": false,
+  "total_ram_mb": 7819,
+  "cgroup_v2_mounted": true,
+  "temp_c": 74.984,
+  "power_w": null,
+  "throttled": false,
+  "resource_control_enforced": false,
+  "total_inferences": 8,
+  "total_errors": 4,
+  "total_adaptations": 3,
+  "total_recoveries": 1,
+  "avg_latency_ms": 9701.51
+}

@@ -1,0 +1,34 @@
+== steady / disabled (240 s)
+== steady / observe (240 s)
+== steady / adapt (240 s)
+== pulses / disabled (240 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/pulses-disabled.txt
+== pulses / observe (240 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/pulses-observe.txt
+== pulses / adapt (240 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/pulses-adapt.txt
+== ramp / disabled (240 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/ramp-disabled.txt
+== ramp / observe (240 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/ramp-observe.txt
+== ramp / adapt (240 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/ramp-adapt.txt
+== mixed / disabled (300 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/mixed-disabled.txt
+== mixed / observe (300 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/mixed-observe.txt
+== mixed / adapt (300 s)
+run failed: see validation_logs/pi/20261221-predictive-bench/mixed-adapt.txt
+| load | mode | inferences | latency mean / p95 ms | daemon CPU % | slowdowns (load / no load) | s to first slowdown |
+|---|---|---|---|---|---|---|
+| steady | disabled | 14 | 5172.8 / 6358.4 | 0.6 | 0 / 0 | [] |
+| steady | observe | 13 | 5112.2 / 6372.8 | 0.7 | 0 / 0 | [] |
+| steady | adapt | 13 | 5135.8 / 6349.6 | 0.7 | 0 / 5 | [] |
+
+| load | metric | MAE forecast | MAE no change | TP | FP | TN | FN |
+|---|---|---|---|---|---|---|---|
+| steady | cpu_pct | 0.8295 | 0.7837 | 0 | 0 | 205 | 0 |
+| steady | mem_available_mb | 0.6717 | 0.6308 | 0 | 0 | 206 | 0 |
+| steady | temp_c | 2.518 | 2.262 | 12 | 21 | 152 | 20 |
+| steady | latency_ms | 908.1 | 871.9 | 0 | 0 | 37 | 0 |
+BENCH_DONE

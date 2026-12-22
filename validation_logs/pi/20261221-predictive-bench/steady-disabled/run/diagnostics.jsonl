@@ -1,0 +1,6 @@
+{"time_ms":1797871321598,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797871401599,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"RESOLVED","occurrences":1}
+{"time_ms":1797871407959,"event":"fault_detected","id":2,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797871507960,"event":"fault_closed","id":2,"fault":"THERMAL_LIMIT","resolution":"RESOLVED","occurrences":1}
+{"time_ms":1797871520626,"event":"fault_detected","id":3,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797871549554,"event":"fault_closed","id":3,"fault":"THERMAL_LIMIT","resolution":"UNRESOLVED","occurrences":1}

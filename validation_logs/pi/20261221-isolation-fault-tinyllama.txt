@@ -1,0 +1,13 @@
+PASS  model loaded and two inferences ran
+INFO  model load to first inferences: see /home/pi/ARISE-V2/validation_logs/pi/20261221-isolation-fault-tinyllama/arised.log; temp 73 C
+INFO  killed worker 100703 after inference 2
+PASS  recovered after worker kill: 14.9 s to two further inferences (includes model reload)
+PASS  daemon survived the worker kill
+INFO  froze worker 101079 (simulated hang), timeout 60000 ms
+PASS  recovered after hang: 74.3 s to two further inferences
+PASS  hang was detected (inference timeout or unanswered health probe)
+PASS  daemon survived the hang
+PASS  SIGTERM with a frozen worker: daemon exited in 3.3 s
+PASS  no worker left behind
+RESULT: 0 failed
+FAULT_DONE

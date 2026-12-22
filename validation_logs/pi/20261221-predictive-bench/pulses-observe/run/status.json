@@ -1,0 +1,8 @@
+{
+  "lifecycle_state": "ACTIVE",
+  "workload_type": "LanguageModel",
+  "autostart": false,
+  "active": true,
+  "health_state": "HEALTHY",
+  "degraded_reason": ""
+}

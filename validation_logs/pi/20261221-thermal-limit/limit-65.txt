@@ -1,0 +1,9 @@
+daemon exit status: 0
+inferences: 25
+grep: /home/pi/ARISE-V2/validation_logs/pi/20261221-thermal-limit/limit-65/last-forecast.json: No such file or directory
+no forecasts recorded
+proactive_slowdown: 0
+proactive_relax: 0
+prediction_outcome: 0
+pressure_not_observed: 0
+fault_detected: 5

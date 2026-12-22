@@ -1,0 +1,37 @@
+[2026-12-18 13:38:46.568] [arise] [info] [26536] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/validation_logs/pi/20261218-132140/lifecycle/contract-fatal.yaml
+[2026-12-18 13:38:46.571] [arise] [info] [26536] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-18 13:38:46.572] [arise] [info] [26536] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-18 13:38:46.572] [arise] [info] [26536] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-18 13:38:46.573] [arise] [info] [26536] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-18 13:38:46.573] [arise] [info] [26536] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-18 13:38:46.574] [arise] [info] [26536] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-18 13:38:46.594] [arise] [info] [26536] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-18 13:38:46.595] [arise] [info] [26536] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-18 13:38:46.595] [arise] [info] [26536] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-18 13:38:46.596] [arise] [info] [26536] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-18 13:38:46.596] [arise] [info] [26536] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-18 13:38:46.596] [arise] [info] [26536] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-18 13:38:46.596] [arise] [info] [26536] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-18 13:38:46.696] [arise] [info] [26536] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:38:46.697] [arise] [info] [26536] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-18 13:38:46.697] [arise] [error] [26554] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-18 13:38:46.697] [arise] [info] [26536] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-18 13:38:46.698] [arise] [info] [26536] [InferenceManager] Preloading 1 models
+[2026-12-18 13:38:46.863] [arise] [info] [26536] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:38:46.863] [arise] [warning] [26536] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-18 13:38:46.863] [arise] [info] [26536] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-18 13:38:46.864] [arise] [info] [26573] [CalibrationModule] Calibrating model: patchtst
+[2026-12-18 13:38:47.794] [arise] [info] [26573] [CalibrationModule] patchtst: FPS=40.435663 P99=32.773991ms Power=0.000000W
+[2026-12-18 13:38:47.794] [arise] [warning] [26573] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-18 13:38:47.794] [arise] [info] [26573] [CalibrationModule] Calibration complete
+[2026-12-18 13:38:47.812] [arise] [critical] [26536] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+[2026-12-18 13:38:47.912] [arise] [info] [26536] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-18 13:38:48.097] [arise] [info] [26536] [TelemetryEngine] Stopped telemetry loop
+[2026-12-18 13:38:48.105] [arise] [info] [26536] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-18 13:38:48.105] [arise] [info] [26536] [main] ARISE edge daemon exiting gracefully

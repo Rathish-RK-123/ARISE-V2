@@ -1,0 +1,23 @@
+{
+  "mode": "disabled",
+  "load": "mixed",
+  "inferences": 411,
+  "latency_ms": {
+    "mean": 797.7,
+    "p50": 645.6,
+    "p95": 1494.6
+  },
+  "daemon_cpu_pct_of_one_core": 0.5,
+  "max_rss_mb": 13.1,
+  "load_windows": 4,
+  "slowdowns": 0,
+  "relaxations": 0,
+  "slowdowns_during_load": 0,
+  "slowdowns_without_load": 0,
+  "seconds_from_load_start_to_slowdown": [
+    null,
+    null,
+    null,
+    null
+  ]
+}

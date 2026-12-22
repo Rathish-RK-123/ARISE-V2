@@ -1,0 +1,20 @@
+{
+  "mode": "observe",
+  "horizon_s": 10,
+  "level": 0,
+  "reason": "no_risk",
+  "rate_limit_hz": null,
+  "mean_latency_ms": 0,
+  "cpu_seconds_per_inference": 0,
+  "rss_mb": 681.8,
+  "cpu_signal": "external",
+  "self_cpu_pct": 97.79,
+  "workload_cpu_pct": 97.54,
+  "overhead_cpu_pct": 0.2457,
+  "under_voltage": false,
+  "predictions": [
+    {"metric": "cpu_pct", "current": 2.211, "predicted": 2.063, "limit": 30, "risk": false, "method": "trend", "confidence": "insufficient", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0},
+    {"metric": "mem_available_mb", "current": 7392, "predicted": 7392, "limit": 512, "risk": false, "method": "trend", "confidence": "insufficient", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0},
+    {"metric": "temp_c", "current": 84.24, "predicted": 84.24, "limit": 75, "risk": false, "method": "trend", "confidence": "insufficient", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0}
+  ]
+}

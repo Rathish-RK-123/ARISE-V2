@@ -1,0 +1,223 @@
+[2026-12-17 16:19:11.496] [arise] [info] [44674] [main] ARISE edge daemon starting with configuration: /home/rk/Documents/ARISE-V2/validation_logs/x86-thermal-2/contract.yaml
+[2026-12-17 16:19:11.496] [arise] [info] [44674] [PluginManager] Discovering plugins in directory: /home/rk/Documents/ARISE-V2/build
+[2026-12-17 16:19:11.497] [arise] [info] [44674] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-17 16:19:11.497] [arise] [info] [44674] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-17 16:19:11.498] [arise] [info] [44674] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-17 16:19:11.498] [arise] [info] [44674] [PluginManager] Discovered plugin: SpeechRecognition Reference Plugin v1.0.0 (Workload: SpeechRecognition)
+[2026-12-17 16:19:11.498] [arise] [info] [44674] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-17 16:19:11.498] [arise] [info] [44674] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-17 16:19:11.499] [arise] [info] [44674] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-17 16:19:11.499] [arise] [info] [44674] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[timeseries] thermal limits lowered by environment: throttle 56.0 C, recover 54.0 C
+[2026-12-17 16:19:11.499] [arise] [info] [44674] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-17 16:19:11.499] [arise] [info] [44674] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-17 16:19:11.499] [arise] [info] [44674] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-17 16:19:11.499] [arise] [info] [44674] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-17 16:19:11.700] [arise] [info] [44674] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon8/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 16:19:11.702] [arise] [info] [44674] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: acpitz at /sys/class/thermal/thermal_zone0/temp
+[2026-12-17 16:19:11.703] [arise] [error] [44676] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: spd5118 at /sys/class/hwmon/hwmon8/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu11/cpufreq/scaling_cur_freq
+[2026-12-17 16:19:11.705] [arise] [info] [44674] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-17 16:19:11.705] [arise] [info] [44674] [InferenceManager] Preloading 1 models
+[2026-12-17 16:19:11.798] [arise] [info] [44674] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-17 16:19:11.798] [arise] [warning] [44674] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-17 16:19:11.798] [arise] [info] [44674] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-17 16:19:11.798] [arise] [info] [44683] [CalibrationModule] Calibrating model: patchtst
+[2026-12-17 16:19:12.038] [arise] [info] [44683] [CalibrationModule] patchtst: FPS=172.788755 P99=6.459662ms Power=0.000000W
+[2026-12-17 16:19:12.038] [arise] [warning] [44683] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-17 16:19:12.038] [arise] [info] [44683] [CalibrationModule] Calibration complete
+[2026-12-17 16:19:12.038] [arise] [warning] [44674] [main] Kernel resource enforcement is not configured; status will report it as unavailable
+[2026-12-17 16:19:12.038] [arise] [info] [44674] [ActionExecutor] Starting execution loop
+[2026-12-17 16:19:12.038] [arise] [warning] [44684] [MissionFSM] Transition: NOMINAL -> REDUCE_INFERENCE_FREQUENCY (Temp: 56.000000C)
+[2026-12-17 16:19:12.038] [arise] [info] [44684] [ActionExecutor] Adaptation: NOMINAL -> REDUCE_INFERENCE_FREQUENCY at 1.000000 Hz
+[2026-12-17 16:19:12.048] [arise] [info] [44684] [ActionExecutor] Inference #1 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.105557ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:13.046] [arise] [info] [44684] [ActionExecutor] Inference #2 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.745430ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:14.046] [arise] [info] [44684] [ActionExecutor] Inference #3 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.716847ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:15.047] [arise] [info] [44684] [ActionExecutor] Inference #4 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.601619ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:16.048] [arise] [info] [44684] [ActionExecutor] Inference #5 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.663005ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:17.048] [arise] [info] [44684] [ActionExecutor] Inference #6 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.614474ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:18.048] [arise] [info] [44684] [ActionExecutor] Inference #7 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.763895ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:19.049] [arise] [info] [44684] [ActionExecutor] Inference #8 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.034494ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:20.049] [arise] [info] [44684] [ActionExecutor] Inference #9 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.703973ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:21.049] [arise] [info] [44684] [ActionExecutor] Inference #10 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.565121ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:22.049] [arise] [info] [44684] [ActionExecutor] Inference #11 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 5.453259ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:23.050] [arise] [info] [44684] [ActionExecutor] Inference #12 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.056134ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:24.050] [arise] [info] [44684] [ActionExecutor] Inference #13 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.756511ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:25.050] [arise] [info] [44684] [ActionExecutor] Inference #14 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.346770ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:26.051] [arise] [info] [44684] [ActionExecutor] Inference #15 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.666252ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:27.051] [arise] [info] [44684] [ActionExecutor] Inference #16 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.786849ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:28.051] [arise] [info] [44684] [ActionExecutor] Inference #17 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.579377ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:29.052] [arise] [info] [44684] [ActionExecutor] Inference #18 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.501742ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:30.053] [arise] [info] [44684] [ActionExecutor] Inference #19 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.664688ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:31.052] [arise] [info] [44684] [ActionExecutor] Inference #20 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.565110ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:32.052] [arise] [info] [44684] [ActionExecutor] Inference #21 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.623862ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:33.052] [arise] [info] [44684] [ActionExecutor] Inference #22 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.460985ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:34.052] [arise] [info] [44684] [ActionExecutor] Inference #23 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.610536ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:35.054] [arise] [info] [44684] [ActionExecutor] Inference #24 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.475081ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:36.053] [arise] [info] [44684] [ActionExecutor] Inference #25 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.593243ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:37.053] [arise] [info] [44684] [ActionExecutor] Inference #26 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.841551ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:38.053] [arise] [info] [44684] [ActionExecutor] Inference #27 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.479480ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:39.053] [arise] [info] [44684] [ActionExecutor] Inference #28 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.387457ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:40.054] [arise] [info] [44684] [ActionExecutor] Inference #29 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.504518ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:41.054] [arise] [info] [44684] [ActionExecutor] Inference #30 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.507884ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:42.054] [arise] [info] [44684] [ActionExecutor] Inference #31 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.560372ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:43.055] [arise] [info] [44684] [ActionExecutor] Inference #32 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.200897ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:44.054] [arise] [info] [44684] [ActionExecutor] Inference #33 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.703992ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:45.054] [arise] [info] [44684] [ActionExecutor] Inference #34 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.569460ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:19:46.055] [arise] [info] [44684] [ActionExecutor] Inference #35 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.510809ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:47.055] [arise] [info] [44684] [ActionExecutor] Inference #36 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.464842ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:48.055] [arise] [info] [44684] [ActionExecutor] Inference #37 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.677182ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:49.055] [arise] [info] [44684] [ActionExecutor] Inference #38 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.707529ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:50.056] [arise] [info] [44684] [ActionExecutor] Inference #39 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.583986ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:51.056] [arise] [info] [44684] [ActionExecutor] Inference #40 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.645682ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:52.057] [arise] [info] [44684] [ActionExecutor] Inference #41 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.507262ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:53.057] [arise] [info] [44684] [ActionExecutor] Inference #42 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.838024ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:54.057] [arise] [info] [44684] [ActionExecutor] Inference #43 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.769164ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:55.057] [arise] [info] [44684] [ActionExecutor] Inference #44 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.648718ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:56.059] [arise] [info] [44684] [ActionExecutor] Inference #45 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.738207ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:57.057] [arise] [info] [44684] [ActionExecutor] Inference #46 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.591821ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:58.058] [arise] [info] [44684] [ActionExecutor] Inference #47 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.545474ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:19:59.058] [arise] [info] [44684] [ActionExecutor] Inference #48 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.474350ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:00.058] [arise] [info] [44684] [ActionExecutor] Inference #49 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.470633ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:01.059] [arise] [info] [44684] [ActionExecutor] Inference #50 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.637136ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:02.060] [arise] [info] [44684] [ActionExecutor] Inference #51 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.767312ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:03.060] [arise] [info] [44684] [ActionExecutor] Inference #52 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.528232ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:04.060] [arise] [info] [44684] [ActionExecutor] Inference #53 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.871908ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:05.063] [arise] [info] [44684] [ActionExecutor] Inference #54 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 9.107604ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:06.060] [arise] [info] [44684] [ActionExecutor] Inference #55 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.562526ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:07.061] [arise] [info] [44684] [ActionExecutor] Inference #56 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.394109ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:08.061] [arise] [info] [44684] [ActionExecutor] Inference #57 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.966967ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:09.061] [arise] [info] [44684] [ActionExecutor] Inference #58 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.544071ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:10.062] [arise] [info] [44684] [ActionExecutor] Inference #59 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.636016ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:11.062] [arise] [info] [44684] [ActionExecutor] Inference #60 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.690797ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:12.062] [arise] [info] [44684] [ActionExecutor] Inference #61 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.718569ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:13.063] [arise] [info] [44684] [ActionExecutor] Inference #62 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.528793ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:14.063] [arise] [info] [44684] [ActionExecutor] Inference #63 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.610306ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:15.064] [arise] [info] [44684] [ActionExecutor] Inference #64 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.993497ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:16.064] [arise] [info] [44684] [ActionExecutor] Inference #65 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.559069ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:17.064] [arise] [info] [44684] [ActionExecutor] Inference #66 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.159588ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:18.065] [arise] [info] [44684] [ActionExecutor] Inference #67 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.190706ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:19.064] [arise] [info] [44684] [ActionExecutor] Inference #68 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.638659ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:20.064] [arise] [info] [44684] [ActionExecutor] Inference #69 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.575019ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:21.064] [arise] [info] [44684] [ActionExecutor] Inference #70 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.601139ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:22.065] [arise] [info] [44684] [ActionExecutor] Inference #71 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.465314ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:23.067] [arise] [info] [44684] [ActionExecutor] Inference #72 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.983117ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:24.065] [arise] [info] [44684] [ActionExecutor] Inference #73 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.709012ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:25.067] [arise] [info] [44684] [ActionExecutor] Inference #74 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.622000ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:26.066] [arise] [info] [44684] [ActionExecutor] Inference #75 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.590098ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:27.066] [arise] [info] [44684] [ActionExecutor] Inference #76 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.809751ms | Temp: 56.000000C | Power: n/a
+[2026-12-17 16:20:28.066] [arise] [info] [44684] [ActionExecutor] Inference #77 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.629523ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:29.066] [arise] [info] [44684] [ActionExecutor] Inference #78 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.276127ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:30.068] [arise] [info] [44684] [ActionExecutor] Inference #79 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.739649ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:31.067] [arise] [info] [44684] [ActionExecutor] Inference #80 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.633199ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:32.067] [arise] [info] [44684] [ActionExecutor] Inference #81 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.681991ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:33.067] [arise] [info] [44684] [ActionExecutor] Inference #82 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.487665ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:34.067] [arise] [info] [44684] [ActionExecutor] Inference #83 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.277910ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:35.069] [arise] [info] [44684] [ActionExecutor] Inference #84 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.536046ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:36.068] [arise] [info] [44684] [ActionExecutor] Inference #85 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.644931ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:37.068] [arise] [info] [44684] [ActionExecutor] Inference #86 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.587293ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:38.068] [arise] [info] [44684] [ActionExecutor] Inference #87 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.160622ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:39.068] [arise] [info] [44684] [ActionExecutor] Inference #88 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.765007ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:40.069] [arise] [info] [44684] [ActionExecutor] Inference #89 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.643539ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:41.068] [arise] [info] [44684] [ActionExecutor] Inference #90 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.567285ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:42.068] [arise] [info] [44684] [ActionExecutor] Inference #91 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.539293ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:43.068] [arise] [info] [44684] [ActionExecutor] Inference #92 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.415129ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:44.069] [arise] [info] [44684] [ActionExecutor] Inference #93 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.639240ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:45.069] [arise] [info] [44684] [ActionExecutor] Inference #94 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.809360ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:46.070] [arise] [info] [44684] [ActionExecutor] Inference #95 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.629051ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:47.069] [arise] [info] [44684] [ActionExecutor] Inference #96 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.538230ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:48.069] [arise] [info] [44684] [ActionExecutor] Inference #97 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.355777ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:49.070] [arise] [info] [44684] [ActionExecutor] Inference #98 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.703712ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:50.072] [arise] [info] [44684] [ActionExecutor] Inference #99 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.510058ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:51.071] [arise] [info] [44684] [ActionExecutor] Inference #100 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.772351ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:52.071] [arise] [info] [44684] [ActionExecutor] Inference #101 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.767772ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:53.071] [arise] [info] [44684] [ActionExecutor] Inference #102 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.409718ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:54.071] [arise] [info] [44684] [ActionExecutor] Inference #103 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.870675ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:55.072] [arise] [info] [44684] [ActionExecutor] Inference #104 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.615475ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:56.072] [arise] [info] [44684] [ActionExecutor] Inference #105 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.839336ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:57.072] [arise] [info] [44684] [ActionExecutor] Inference #106 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.704052ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:58.072] [arise] [info] [44684] [ActionExecutor] Inference #107 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.004848ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:20:59.073] [arise] [info] [44684] [ActionExecutor] Inference #108 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.596590ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:00.073] [arise] [info] [44684] [ActionExecutor] Inference #109 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.494619ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:01.073] [arise] [info] [44684] [ActionExecutor] Inference #110 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.591280ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:02.074] [arise] [info] [44684] [ActionExecutor] Inference #111 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.640743ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:03.074] [arise] [info] [44684] [ActionExecutor] Inference #112 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.483909ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:04.075] [arise] [info] [44684] [ActionExecutor] Inference #113 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.471665ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:05.074] [arise] [info] [44684] [ActionExecutor] Inference #114 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.571623ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:06.074] [arise] [info] [44684] [ActionExecutor] Inference #115 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.665560ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:07.074] [arise] [info] [44684] [ActionExecutor] Inference #116 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.497234ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:08.075] [arise] [info] [44684] [ActionExecutor] Inference #117 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.608804ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:09.074] [arise] [info] [44684] [ActionExecutor] Inference #118 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.055933ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:10.075] [arise] [info] [44684] [ActionExecutor] Inference #119 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.922544ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:11.077] [arise] [info] [44684] [ActionExecutor] Inference #120 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.583876ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:12.076] [arise] [info] [44684] [ActionExecutor] Inference #121 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.504347ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:13.076] [arise] [info] [44684] [ActionExecutor] Inference #122 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.603924ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:14.076] [arise] [info] [44684] [ActionExecutor] Inference #123 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.543410ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:15.077] [arise] [info] [44684] [ActionExecutor] Inference #124 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.729480ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:16.079] [arise] [info] [44684] [ActionExecutor] Inference #125 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.833906ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:17.077] [arise] [info] [44684] [ActionExecutor] Inference #126 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.316243ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:18.077] [arise] [info] [44684] [ActionExecutor] Inference #127 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.723348ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:19.077] [arise] [info] [44684] [ActionExecutor] Inference #128 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.694063ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:20.078] [arise] [info] [44684] [ActionExecutor] Inference #129 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.693943ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:21.078] [arise] [info] [44684] [ActionExecutor] Inference #130 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.653988ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:22.078] [arise] [info] [44684] [ActionExecutor] Inference #131 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.863301ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:23.078] [arise] [info] [44684] [ActionExecutor] Inference #132 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.791738ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:24.078] [arise] [info] [44684] [ActionExecutor] Inference #133 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.507753ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:25.079] [arise] [info] [44684] [ActionExecutor] Inference #134 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.452620ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:26.079] [arise] [info] [44684] [ActionExecutor] Inference #135 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.636195ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:27.080] [arise] [info] [44684] [ActionExecutor] Inference #136 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.690887ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:28.080] [arise] [info] [44684] [ActionExecutor] Inference #137 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.624653ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:29.080] [arise] [info] [44684] [ActionExecutor] Inference #138 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.567976ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:30.082] [arise] [info] [44684] [ActionExecutor] Inference #139 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.506010ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:31.081] [arise] [info] [44684] [ActionExecutor] Inference #140 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.875665ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:32.080] [arise] [info] [44684] [ActionExecutor] Inference #141 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.530035ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:33.080] [arise] [info] [44684] [ActionExecutor] Inference #142 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.512442ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:34.080] [arise] [info] [44684] [ActionExecutor] Inference #143 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.571683ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:35.083] [arise] [info] [44684] [ActionExecutor] Inference #144 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.996813ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:36.081] [arise] [info] [44684] [ActionExecutor] Inference #145 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.835660ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:37.081] [arise] [info] [44684] [ActionExecutor] Inference #146 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.670279ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:38.082] [arise] [info] [44684] [ActionExecutor] Inference #147 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.518884ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:39.082] [arise] [info] [44684] [ActionExecutor] Inference #148 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.455174ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:40.082] [arise] [info] [44684] [ActionExecutor] Inference #149 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.436449ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:41.082] [arise] [info] [44684] [ActionExecutor] Inference #150 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.792969ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:42.082] [arise] [info] [44684] [ActionExecutor] Inference #151 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.885473ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:43.083] [arise] [info] [44684] [ActionExecutor] Inference #152 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.623220ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:44.083] [arise] [info] [44684] [ActionExecutor] Inference #153 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.238105ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:45.083] [arise] [info] [44684] [ActionExecutor] Inference #154 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.881796ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:46.084] [arise] [info] [44684] [ActionExecutor] Inference #155 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.502553ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:47.084] [arise] [info] [44684] [ActionExecutor] Inference #156 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.582393ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:48.084] [arise] [info] [44684] [ActionExecutor] Inference #157 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.559420ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:49.085] [arise] [info] [44684] [ActionExecutor] Inference #158 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.995611ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:50.085] [arise] [info] [44684] [ActionExecutor] Inference #159 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.915259ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:51.085] [arise] [info] [44684] [ActionExecutor] Inference #160 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.761180ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:52.085] [arise] [info] [44684] [ActionExecutor] Inference #161 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.794333ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:53.085] [arise] [info] [44684] [ActionExecutor] Inference #162 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.832694ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:54.085] [arise] [info] [44684] [ActionExecutor] Inference #163 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.694033ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:55.085] [arise] [info] [44684] [ActionExecutor] Inference #164 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.284653ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:56.086] [arise] [info] [44684] [ActionExecutor] Inference #165 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.392056ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:57.088] [arise] [info] [44684] [ActionExecutor] Inference #166 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.813288ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:58.086] [arise] [info] [44684] [ActionExecutor] Inference #167 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.600246ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:21:59.086] [arise] [info] [44684] [ActionExecutor] Inference #168 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.457318ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:00.087] [arise] [info] [44684] [ActionExecutor] Inference #169 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.490421ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:01.087] [arise] [info] [44684] [ActionExecutor] Inference #170 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.521289ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:02.088] [arise] [info] [44684] [ActionExecutor] Inference #171 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.610076ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:03.087] [arise] [info] [44684] [ActionExecutor] Inference #172 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.792799ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:04.086] [arise] [info] [44684] [ActionExecutor] Inference #173 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 5.286075ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:05.087] [arise] [info] [44684] [ActionExecutor] Inference #174 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 5.386734ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:06.088] [arise] [info] [44684] [ActionExecutor] Inference #175 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.267632ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:07.090] [arise] [info] [44684] [ActionExecutor] Inference #176 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.664027ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:08.089] [arise] [info] [44684] [ActionExecutor] Inference #177 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.561815ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:09.088] [arise] [info] [44684] [ActionExecutor] Inference #178 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.328947ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:10.089] [arise] [info] [44684] [ActionExecutor] Inference #179 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.727827ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:11.089] [arise] [info] [44684] [ActionExecutor] Inference #180 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 6.665430ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:12.090] [arise] [info] [44684] [ActionExecutor] Inference #181 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 7.031349ms | Temp: 55.000000C | Power: n/a
+[2026-12-17 16:22:12.531] [arise] [info] [44674] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-17 16:22:12.532] [arise] [info] [44674] [ActionExecutor] Stopped execution loop
+[2026-12-17 16:22:12.703] [arise] [info] [44674] [TelemetryEngine] Stopped telemetry loop
+[2026-12-17 16:22:12.750] [arise] [info] [44674] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-17 16:22:12.750] [arise] [info] [44674] [main] ARISE edge daemon exiting gracefully

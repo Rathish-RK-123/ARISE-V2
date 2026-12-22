@@ -1,0 +1,6 @@
+PASS  configure
+PASS  build
+FAIL  unit-tests (see validation_logs/pi/20261218-132140/unit-tests.log)
+FAIL  delegated-cgroup-tests (see validation_logs/pi/20261218-132140/delegated-cgroup-tests.log)
+FAIL  lifecycle (see validation_logs/pi/20261218-132140/lifecycle.log)
+PASS  thermal

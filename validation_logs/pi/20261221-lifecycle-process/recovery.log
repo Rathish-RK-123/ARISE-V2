@@ -1,0 +1,71 @@
+[2026-12-21 11:25:54.865] [arise] [info] [29874] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/validation_logs/pi/20261221-lifecycle-process/contract.yaml
+[2026-12-21 11:25:54.866] [arise] [info] [29874] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-21 11:25:54.866] [arise] [warning] [29874] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-21 11:25:54.883] [arise] [info] [29874] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning, isolated)
+[2026-12-21 11:25:54.900] [arise] [info] [29874] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision, isolated)
+[2026-12-21 11:25:54.916] [arise] [info] [29874] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting, isolated)
+[2026-12-21 11:25:54.933] [arise] [info] [29874] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing, isolated)
+[2026-12-21 11:25:54.949] [arise] [info] [29874] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection, isolated)
+[2026-12-21 11:25:54.972] [arise] [info] [29874] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel, isolated)
+[2026-12-21 11:25:54.985] [arise] [info] [29874] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction, isolated)
+[2026-12-21 11:25:54.998] [arise] [info] [29874] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech, isolated)
+[2026-12-21 11:25:55.011] [arise] [info] [29874] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion, isolated)
+[2026-12-21 11:25:55.017] [arise] [info] [29874] [PluginIsolation] plugin worker restarted: arise_plugin_timeseries.so
+[2026-12-21 11:25:55.017] [arise] [info] [29874] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-21 11:25:55.018] [arise] [info] [29874] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-21 11:25:55.018] [arise] [info] [29874] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-21 11:25:55.118] [arise] [info] [29874] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-21 11:25:55.119] [arise] [info] [29874] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-21 11:25:55.119] [arise] [error] [29917] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-21 11:25:55.119] [arise] [info] [29874] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-21 11:25:55.120] [arise] [info] [29874] [InferenceManager] Preloading 1 models
+[2026-12-21 11:25:55.282] [arise] [info] [29874] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-21 11:25:55.282] [arise] [warning] [29874] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-21 11:25:55.282] [arise] [info] [29874] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-21 11:25:55.282] [arise] [info] [29936] [CalibrationModule] Calibrating model: patchtst
+[2026-12-21 11:25:56.242] [arise] [info] [29936] [CalibrationModule] patchtst: FPS=39.010057 P99=43.281678ms Power=0.000000W
+[2026-12-21 11:25:56.242] [arise] [warning] [29936] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-21 11:25:56.242] [arise] [info] [29936] [CalibrationModule] Calibration complete
+[2026-12-21 11:25:56.242] [arise] [warning] [29874] [main] Kernel resource enforcement is not configured; status will report it as unavailable
+[2026-12-21 11:25:56.244] [arise] [info] [29874] [ActionExecutor] Starting execution loop
+[2026-12-21 11:25:56.249] [arise] [warning] [29985] [MissionFSM] Transition: NOMINAL -> REDUCE_INFERENCE_FREQUENCY (Temp: 74.984000C)
+[2026-12-21 11:25:56.249] [arise] [info] [29985] [ActionExecutor] Adaptation: NOMINAL -> REDUCE_INFERENCE_FREQUENCY at 1.000000 Hz
+[2026-12-21 11:25:56.249] [arise] [warning] [29985] [Diagnostics] Fault #1 THERMAL_LIMIT category=THERMAL severity=WARNING workload=TimeSeriesForecasting evidence=state REDUCE_INFERENCE_FREQUENCY | probable cause: unknown: no correlated evidence (confidence none)
+[2026-12-21 11:25:56.280] [arise] [info] [29985] [ActionExecutor] Inference #1 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 27.256848ms | Temp: 74.984000C | Power: n/a
+[2026-12-21 11:25:57.276] [arise] [info] [29985] [ActionExecutor] Inference #2 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 24.910412ms | Temp: 72.549000C | Power: n/a
+[2026-12-21 11:25:58.277] [arise] [info] [29985] [ActionExecutor] Inference #3 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 25.704773ms | Temp: 72.549000C | Power: n/a
+[2026-12-21 11:25:59.280] [arise] [info] [29985] [ActionExecutor] Inference #4 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 28.390816ms | Temp: 70.601000C | Power: n/a
+[2026-12-21 11:26:00.277] [arise] [info] [29985] [ActionExecutor] Inference #5 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 25.793939ms | Temp: 70.114000C | Power: n/a
+[2026-12-21 11:26:01.249] [arise] [critical] [29985] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-21 11:26:01.249] [arise] [error] [29985] [Diagnostics] Fault #2 INPUT_UNAVAILABLE category=PLUGIN severity=RECOVERABLE workload=TimeSeriesForecasting evidence=plugin did not produce workload inputs for model 'patchtst' | probable cause: unknown: no correlated evidence (confidence none)
+[2026-12-21 11:26:02.249] [arise] [critical] [29985] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-21 11:26:03.250] [arise] [critical] [29985] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-21 11:26:03.250] [arise] [info] [29985] [Recovery] recovery_planned INPUT_UNAVAILABLE workload=TimeSeriesForecasting reduce_rate after 0 ms attempt=1
+[2026-12-21 11:26:04.250] [arise] [info] [29985] [Recovery] recovery_started INPUT_UNAVAILABLE workload=TimeSeriesForecasting reduce_rate attempt=0
+[2026-12-21 11:26:04.250] [arise] [info] [29985] [Recovery] recovery_action_completed INPUT_UNAVAILABLE workload=TimeSeriesForecasting reduce_rate: rate limited to 1 Hz attempt=0
+[2026-12-21 11:26:04.450] [arise] [critical] [29985] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-21 11:26:04.450] [arise] [info] [29985] [Recovery] verification_failed INPUT_UNAVAILABLE workload=TimeSeriesForecasting plugin did not produce workload inputs for model 'patchtst' attempt=0
+[2026-12-21 11:26:04.451] [arise] [info] [29985] [Recovery] recovery_planned INPUT_UNAVAILABLE workload=TimeSeriesForecasting restart_workload after 1000 ms attempt=1
+[2026-12-21 11:26:05.650] [arise] [info] [29985] [Recovery] recovery_started INPUT_UNAVAILABLE workload=TimeSeriesForecasting restart_workload attempt=1
+[2026-12-21 11:26:05.673] [arise] [info] [29985] [PluginIsolation] plugin worker restarted: arise_plugin_timeseries.so
+[2026-12-21 11:26:05.674] [arise] [info] [29985] [InferenceManager] Preloading 1 models
+[2026-12-21 11:26:05.836] [arise] [info] [29985] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-21 11:26:05.836] [arise] [info] [29985] [Recovery] recovery_action_completed INPUT_UNAVAILABLE workload=TimeSeriesForecasting restart_workload attempt=0
+[2026-12-21 11:26:05.850] [arise] [info] [29985] [ActionExecutor] Adaptation: NOMINAL -> REDUCE_INFERENCE_FREQUENCY at 1.000000 Hz
+[2026-12-21 11:26:05.850] [arise] [critical] [29985] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-21 11:26:05.850] [arise] [info] [29985] [Recovery] verification_failed INPUT_UNAVAILABLE workload=TimeSeriesForecasting plugin did not produce workload inputs for model 'patchtst' attempt=1
+[2026-12-21 11:26:05.850] [arise] [info] [29985] [Recovery] recovery_abandoned INPUT_UNAVAILABLE workload=TimeSeriesForecasting recovery options exhausted attempt=1
+[2026-12-21 11:26:06.850] [arise] [warning] [29985] [MissionFSM] Transition: REDUCE_INFERENCE_FREQUENCY -> NOMINAL (Temp: 67.679000C)
+[2026-12-21 11:26:06.850] [arise] [info] [29985] [ActionExecutor] Adaptation: REDUCE_INFERENCE_FREQUENCY -> NOMINAL
+[2026-12-21 11:26:06.853] [arise] [info] [29874] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-21 11:26:06.870] [arise] [info] [29874] [ActionExecutor] Stopped execution loop
+[2026-12-21 11:26:06.919] [arise] [info] [29874] [TelemetryEngine] Stopped telemetry loop
+[2026-12-21 11:26:06.957] [arise] [info] [29874] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-21 11:26:06.958] [arise] [critical] [29874] [main] Workload unavailable after failed recovery; SIGUSR1 is required to try again
+[2026-12-21 11:26:07.058] [arise] [info] [29874] [main] ARISE edge daemon exiting gracefully

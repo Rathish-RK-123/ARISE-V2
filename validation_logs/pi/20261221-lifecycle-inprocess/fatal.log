@@ -1,0 +1,48 @@
+[2026-12-21 11:40:47.653] [arise] [info] [50980] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/validation_logs/pi/20261221-lifecycle-inprocess/contract-fatal.yaml
+[2026-12-21 11:40:47.654] [arise] [info] [50980] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-21 11:40:47.654] [arise] [warning] [50980] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-21 11:40:47.655] [arise] [info] [50980] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-21 11:40:47.655] [arise] [info] [50980] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-21 11:40:47.655] [arise] [info] [50980] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-21 11:40:47.656] [arise] [info] [50980] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-21 11:40:47.656] [arise] [info] [50980] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-21 11:40:47.667] [arise] [info] [50980] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-21 11:40:47.668] [arise] [info] [50980] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-21 11:40:47.668] [arise] [info] [50980] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-21 11:40:47.668] [arise] [info] [50980] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-21 11:40:47.668] [arise] [info] [50980] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-21 11:40:47.669] [arise] [info] [50980] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-21 11:40:47.669] [arise] [info] [50980] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-21 11:40:47.769] [arise] [info] [50980] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-21 11:40:47.769] [arise] [info] [50980] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-21 11:40:47.770] [arise] [error] [50998] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-21 11:40:47.770] [arise] [info] [50980] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-21 11:40:47.770] [arise] [info] [50980] [InferenceManager] Preloading 1 models
+[2026-12-21 11:40:47.933] [arise] [info] [50980] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-21 11:40:47.933] [arise] [warning] [50980] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-21 11:40:47.933] [arise] [info] [50980] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-21 11:40:47.933] [arise] [info] [51017] [CalibrationModule] Calibrating model: patchtst
+[2026-12-21 11:40:48.880] [arise] [info] [51017] [CalibrationModule] patchtst: FPS=39.771308 P99=33.681240ms Power=0.000000W
+[2026-12-21 11:40:48.880] [arise] [warning] [51017] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-21 11:40:48.880] [arise] [info] [51017] [CalibrationModule] Calibration complete
+[2026-12-21 11:40:48.880] [arise] [warning] [50980] [main] Kernel resource enforcement is not configured; status will report it as unavailable
+[2026-12-21 11:40:48.880] [arise] [info] [50980] [ActionExecutor] Starting execution loop
+[2026-12-21 11:40:48.880] [arise] [warning] [51063] [MissionFSM] Transition: NOMINAL -> REDUCE_INFERENCE_FREQUENCY (Temp: 74.497000C)
+[2026-12-21 11:40:48.880] [arise] [info] [51063] [ActionExecutor] Adaptation: NOMINAL -> REDUCE_INFERENCE_FREQUENCY at 1.000000 Hz
+[2026-12-21 11:40:48.906] [arise] [info] [51063] [ActionExecutor] Inference #1 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 22.988315ms | Temp: 74.497000C | Power: n/a
+[2026-12-21 11:40:49.911] [arise] [info] [51063] [ActionExecutor] Inference #2 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 28.795310ms | Temp: 71.088000C | Power: n/a
+[2026-12-21 11:40:50.906] [arise] [info] [51063] [ActionExecutor] Inference #3 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 23.149721ms | Temp: 70.601000C | Power: n/a
+[2026-12-21 11:40:51.909] [arise] [info] [51063] [ActionExecutor] Inference #4 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 26.240873ms | Temp: 71.088000C | Power: n/a
+[2026-12-21 11:40:52.906] [arise] [info] [51063] [ActionExecutor] Inference #5 | State: REDUCE_INFERENCE_FREQUENCY | Model: patchtst | Backend: ONNX | Latency: 23.490495ms | Temp: 69.627000C | Power: n/a
+[2026-12-21 11:40:53.881] [arise] [critical] [51063] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-21 11:40:53.887] [arise] [info] [50980] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-21 11:40:53.887] [arise] [info] [50980] [ActionExecutor] Stopped execution loop
+[2026-12-21 11:40:53.970] [arise] [info] [50980] [TelemetryEngine] Stopped telemetry loop
+[2026-12-21 11:40:54.003] [arise] [info] [50980] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-21 11:40:54.003] [arise] [info] [50980] [main] ARISE edge daemon exiting gracefully

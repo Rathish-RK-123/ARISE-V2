@@ -1,0 +1,11 @@
+daemon exit status: 0
+inferences: 12
+{"metric": "cpu_pct", "current": 0.5013, "predicted": 0, "limit": 30, "risk": false, "method": "trend", "confidence": "low", "evaluated": 166, "mae": 40.86, "naive_mae": 40.76, "tp": 60, "fp": 23, "tn": 53, "fn": 30}
+{"metric": "mem_available_mb", "current": 7393, "predicted": 7394, "limit": 512, "risk": false, "method": "trend", "confidence": "low", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0}
+{"metric": "temp_c", "current": 74.98, "predicted": 77.83, "limit": 75, "risk": true, "method": "trend", "confidence": "low", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0}
+{"metric": "latency_ms", "current": 7612, "predicted": 7612, "limit": 9418, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 17, "mae": 7282, "naive_mae": 5131, "tp": 0, "fp": 0, "tn": 0, "fn": 17}
+proactive_slowdown: 2
+proactive_relax: 0
+prediction_outcome: 2
+pressure_not_observed: 1
+fault_detected: 1

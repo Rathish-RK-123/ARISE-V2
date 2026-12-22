@@ -1,0 +1,3 @@
+/home/pi/ARISE-V2/scripts/predictive_eval.sh: line 29: kill: (70586) - No such process
+daemon exited
+/home/pi/ARISE-V2/scripts/predictive_eval.sh: line 59: kill: (70586) - No such process

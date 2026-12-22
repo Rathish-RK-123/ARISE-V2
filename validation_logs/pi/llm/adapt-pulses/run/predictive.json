@@ -1,0 +1,17 @@
+{
+  "mode": "adapt",
+  "horizon_s": 10,
+  "level": 2,
+  "reason": "waiting_for_calm",
+  "rate_limit_hz": 0.05,
+  "mean_latency_ms": 7067,
+  "cpu_seconds_per_inference": 19.71,
+  "rss_mb": 678.6,
+  "under_voltage": false,
+  "predictions": [
+    {"metric": "cpu_pct", "current": 0.5025, "predicted": 0, "limit": 90, "risk": false, "method": "trend", "confidence": "low", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0},
+    {"metric": "mem_available_mb", "current": 7405, "predicted": 7405, "limit": 512, "risk": false, "method": "trend", "confidence": "low", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0},
+    {"metric": "temp_c", "current": 69.63, "predicted": 67.76, "limit": 75, "risk": false, "method": "trend", "confidence": "low", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0},
+    {"metric": "latency_ms", "current": 7067, "predicted": 7067, "limit": 9412, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 90, "mae": 3896, "naive_mae": 3639, "tp": 0, "fp": 0, "tn": 46, "fn": 44}
+  ]
+}

@@ -1,0 +1,45 @@
+== steady / disabled (200 s)
+   start temperature 57 C after 80 s of cooling
+== steady / observe (200 s)
+   start temperature 57 C after 160 s of cooling
+== steady / adapt (200 s)
+   start temperature 56 C after 190 s of cooling
+== pulses / disabled (200 s)
+   start temperature 57 C after 160 s of cooling
+== pulses / observe (200 s)
+   start temperature 56 C after 260 s of cooling
+== pulses / adapt (200 s)
+   start temperature 57 C after 240 s of cooling
+== ramp / disabled (200 s)
+   start temperature 57 C after 230 s of cooling
+== ramp / observe (200 s)
+   start temperature 57 C after 200 s of cooling
+== ramp / adapt (200 s)
+   start temperature 57 C after 60 s of cooling
+| load | mode | inferences | latency mean / p95 ms | daemon CPU % | slowdowns (load / no load) | s to first slowdown |
+|---|---|---|---|---|---|---|
+| steady | disabled | 14 | 5480.4 / 6360.0 | 0.6 | 0 / 0 | [] |
+| steady | observe | 13 | 5288.0 / 6311.9 | 0.7 | 0 / 0 | [] |
+| steady | adapt | 14 | 5808.9 / 6389.4 | 0.8 | 0 / 4 | [] |
+| pulses | disabled | 13 | 6765.5 / 10920.3 | 0.5 | 0 / 0 | [None, None, None] |
+| pulses | observe | 11 | 7006.0 / 12100.6 | 0.6 | 0 / 0 | [None, None, None] |
+| pulses | adapt | 12 | 7112.5 / 11717.0 | 0.6 | 0 / 2 | [None, None, None] |
+| ramp | disabled | 13 | 7882.3 / 14288.2 | 0.5 | 0 / 0 | [None, None] |
+| ramp | observe | 13 | 7816.0 / 13361.6 | 0.6 | 0 / 0 | [None, None] |
+| ramp | adapt | 12 | 8666.9 / 12818.4 | 0.6 | 0 / 2 | [None, None] |
+
+| load | metric | MAE forecast | MAE no change | TP | FP | TN | FN |
+|---|---|---|---|---|---|---|---|
+| steady | cpu_pct | 0.7723 | 0.7527 | 0 | 0 | 167 | 0 |
+| steady | mem_available_mb | 0.5169 | 0.4804 | 0 | 0 | 168 | 0 |
+| steady | temp_c | 2.133 | 2.018 | 29 | 20 | 108 | 11 |
+| steady | latency_ms | 138.6 | 461.7 | 0 | 0 | 30 | 0 |
+| pulses | cpu_pct | 40.13 | 39.57 | 61 | 25 | 50 | 30 |
+| pulses | mem_available_mb | 0.5332 | 0.4559 | 0 | 0 | 167 | 0 |
+| pulses | temp_c | 3.658 | 3.412 | 28 | 20 | 99 | 20 |
+| pulses | latency_ms | 0 | 0 | 0 | 0 | 0 | 0 |
+| ramp | cpu_pct | 16.17 | 16.8 | 75 | 20 | 62 | 8 |
+| ramp | mem_available_mb | 0.6299 | 0.5242 | 0 | 0 | 166 | 0 |
+| ramp | temp_c | 1.497 | 1.461 | 29 | 10 | 123 | 4 |
+| ramp | latency_ms | 5265 | 3236 | 0 | 0 | 29 | 25 |
+BENCH_DONE

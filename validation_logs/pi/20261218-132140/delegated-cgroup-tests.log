@@ -1,0 +1,136 @@
+Internal ctest changing into directory: /home/pi/ARISE-V2/build
+Test project /home/pi/ARISE-V2/build
+      Start 109: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+ 1/19 Test #109: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup ...***Failed   17.56 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IntegrationRuntimeLoopTest
+[ RUN      ] IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+[2026-12-18 13:24:34.493] [arise] [info] [12378] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-18 13:24:34.493] [arise] [info] [12378] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-18 13:24:34.494] [arise] [info] [12378] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-18 13:24:34.494] [arise] [info] [12378] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-18 13:24:34.495] [arise] [info] [12378] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-18 13:24:34.495] [arise] [info] [12378] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-18 13:24:34.512] [arise] [info] [12378] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-18 13:24:34.512] [arise] [info] [12378] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-18 13:24:34.513] [arise] [info] [12378] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-18 13:24:34.513] [arise] [info] [12378] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-18 13:24:34.513] [arise] [info] [12378] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-18 13:24:34.513] [arise] [info] [12378] [InferenceManager] Preloading 1 models
+[2026-12-18 13:24:34.681] [arise] [info] [12378] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-18 13:24:34.681] [arise] [info] [12378] [TelemetryEngine] Starting 200ms telemetry loop
+[2026-12-18 13:24:34.692] [arise] [critical] [12378] [ActionExecutor] Resource-control registration failed: controller 'memory' is unavailable in the delegated cgroup
+/home/pi/ARISE-V2/tests/integration_runtime_loop_test.cpp:155: Failure
+Expected: (std::chrono::steady_clock::now()) < (deadline), actual: 8-byte object <44-66 B0-2C E7-06 00-00> vs 8-byte object <76-F0 A8-2C E7-06 00-00>
+PatchTST inference did not complete
+
+[2026-12-18 13:24:49.881] [arise] [info] [12378] [TelemetryEngine] Stopped telemetry loop
+[  FAILED  ] IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup (15409 ms)
+[----------] 1 test from IntegrationRuntimeLoopTest (15409 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (15409 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+
+ 1 FAILED TEST
+
+      Start 156: CGroupManagerTest.DetectsActualCgroupV2Hierarchy
+ 2/19 Test #156: CGroupManagerTest.DetectsActualCgroupV2Hierarchy ..............................................   Passed    0.00 sec
+      Start 157: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot
+ 3/19 Test #157: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot .................................................   Passed    0.00 sec
+      Start 158: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation
+ 4/19 Test #158: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation ........................   Passed    0.00 sec
+      Start 159: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+ 5/19 Test #159: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback .........................***Skipped   0.00 sec
+      Start 160: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+ 6/19 Test #160: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess ...***Skipped   0.00 sec
+      Start 161: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+ 7/19 Test #161: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations .........................   Passed    0.01 sec
+      Start 162: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+ 8/19 Test #162: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads ........***Failed    0.01 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ResourceArbiterIntegrationTest
+[ RUN      ] ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+/home/pi/ARISE-V2/tests/arbiter_test.cpp:165: Failure
+Value of: arbiter.register_tenant(tenant_a)
+  Actual: false
+Expected: true
+
+[  FAILED  ] ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads (1 ms)
+[----------] 1 test from ResourceArbiterIntegrationTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+
+ 1 FAILED TEST
+
+      Start 197: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself
+ 9/19 Test #197: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself .............................   Passed    0.22 sec
+      Start 198: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate
+10/19 Test #198: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate ............................   Passed    4.22 sec
+      Start 199: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy
+11/19 Test #199: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy ....................   Passed    5.84 sec
+      Start 200: StabilityRegression.SensorMonitorClassifiesAndClears
+12/19 Test #200: StabilityRegression.SensorMonitorClassifiesAndClears ..........................................   Passed    0.02 sec
+      Start 201: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi
+13/19 Test #201: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi ......................   Passed    0.02 sec
+      Start 202: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements
+14/19 Test #202: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements ..............................   Passed    0.23 sec
+      Start 203: StabilityRegression.CalibrationCanBeCancelled
+15/19 Test #203: StabilityRegression.CalibrationCanBeCancelled .................................................   Passed    0.09 sec
+      Start 204: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever
+16/19 Test #204: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever ............................   Passed    0.34 sec
+      Start 205: StabilityRegression.EngineShutdownNeverHangs
+17/19 Test #205: StabilityRegression.EngineShutdownNeverHangs ..................................................   Passed    0.27 sec
+      Start 206: StabilityRegression.ThermalLimitOverrideCanOnlyMakeThrottlingEarlier
+18/19 Test #206: StabilityRegression.ThermalLimitOverrideCanOnlyMakeThrottlingEarlier ..........................   Passed    0.01 sec
+      Start 207: StabilityRegression.CgroupReleaseAllowsReactivation
+19/19 Test #207: StabilityRegression.CgroupReleaseAllowsReactivation ...........................................***Failed    0.01 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = StabilityRegression.CgroupReleaseAllowsReactivation
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from StabilityRegression
+[ RUN      ] StabilityRegression.CgroupReleaseAllowsReactivation
+/home/pi/ARISE-V2/tests/stability_regression_test.cpp:356: Failure
+Value of: registered
+  Actual: false
+Expected: true
+cycle 0: controller 'memory' is unavailable in the delegated cgroup
+
+[  FAILED  ] StabilityRegression.CgroupReleaseAllowsReactivation (1 ms)
+[----------] 1 test from StabilityRegression (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] StabilityRegression.CgroupReleaseAllowsReactivation
+
+ 1 FAILED TEST
+
+
+84% tests passed, 3 tests failed out of 19
+
+Total Test time (real) =  28.91 sec
+
+The following tests did not run:
+	159 - CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback (Skipped)
+	160 - CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess (Skipped)
+
+The following tests FAILED:
+	109 - IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup (Failed)
+	162 - ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads (Failed)
+	207 - StabilityRegression.CgroupReleaseAllowsReactivation (Failed)
+Errors while running CTest

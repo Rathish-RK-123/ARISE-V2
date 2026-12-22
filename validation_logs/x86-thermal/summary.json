@@ -1,0 +1,61 @@
+{
+  "platform": "no device-tree model",
+  "is_raspberry_pi": false,
+  "idle_c": 57.0,
+  "rise_in_a_c": 0.0,
+  "throttle_c": 57.0,
+  "recover_c": 55.0,
+  "b_start_c": 57.0,
+  "A": {
+    "seconds": 120.2,
+    "temp_c_avg": 57.06,
+    "temp_c_peak": 58.0,
+    "daemon_cpu_pct_avg": 69.6,
+    "system_cpu_pct_avg": 5.4,
+    "rss_kb_avg": 50794,
+    "rss_kb_peak": 51148,
+    "firmware_throttle_values": [
+      "unavailable"
+    ]
+  },
+  "B": {
+    "seconds": 240.5,
+    "temp_c_avg": 54.95,
+    "temp_c_peak": 57.0,
+    "daemon_cpu_pct_avg": 87.4,
+    "system_cpu_pct_avg": 6.9,
+    "rss_kb_avg": 50455,
+    "rss_kb_peak": 50588,
+    "firmware_throttle_values": [
+      "unavailable"
+    ]
+  },
+  "rate_hz_A": {
+    "NOMINAL": 4.99
+  },
+  "rate_hz_B": {
+    "REDUCE_INFERENCE_FREQUENCY": 1.0,
+    "NOMINAL": 4.99
+  },
+  "detection_latency_s": null,
+  "adaptation_latency_s": 1.009,
+  "transitions_B": [
+    [
+      "NOMINAL",
+      "REDUCE_INFERENCE_FREQUENCY"
+    ],
+    [
+      "REDUCE_INFERENCE_FREQUENCY",
+      "NOMINAL"
+    ]
+  ],
+  "verdict": {
+    "baseline_free_of_adaptation": "PASS",
+    "adaptation_triggered": "PASS",
+    "inference_rate_reduced": "PASS",
+    "rate_restored_after_cooling": "PASS",
+    "temperature_comparison": "INCONCLUSIVE (workload heats the board by under 3 C)",
+    "current_and_power": "NOT MEASURED",
+    "clean_exit": "PASS"
+  }
+}

@@ -1,0 +1,5 @@
+t_s,daemon_cpu_ticks,rss_kb,threads,temp_c,level,inferences,load
+0,1,12732,2,77.9,,0,0
+2,2,12940,5,83.3,,0,0
+4,3,12940,5,84.7,,0,0
+6,5,12940,5,83.3,,0,0

@@ -1,0 +1,20 @@
+{
+  "health_state": "RESOURCE_CONSTRAINED",
+  "state": "REDUCE_TOKENS",
+  "active_model_id": "tinyllama",
+  "cpu_arch": "aarch64",
+  "cpu_cores": 4,
+  "gpu_detected": true,
+  "npu_detected": false,
+  "total_ram_mb": 7819,
+  "cgroup_v2_mounted": true,
+  "temp_c": 80.341,
+  "power_w": null,
+  "throttled": false,
+  "resource_control_enforced": false,
+  "total_inferences": 6,
+  "total_errors": 0,
+  "total_adaptations": 1,
+  "total_recoveries": 0,
+  "avg_latency_ms": 7583.65
+}

@@ -1,0 +1,6 @@
+{"time_ms":1797623099760,"event":"proactive_slowdown","workload":"LanguageModel","detail":"level=1 reason=forecast_pressure cpu_pct=99 predicted=99.17 limit=90 confidence=low"}
+{"time_ms":1797623109791,"event":"prediction_outcome","workload":"LanguageModel","detail":"cpu_pct actual=0.7538 limit=90 pressure_not_observed"}
+{"time_ms":1797623109791,"event":"proactive_slowdown","workload":"LanguageModel","detail":"level=2 reason=forecast_pressure temp_c=76.93 predicted=78.45 limit=75 confidence=low"}
+{"time_ms":1797623119820,"event":"prediction_outcome","workload":"LanguageModel","detail":"temp_c actual=68.65 limit=75 pressure_not_observed"}
+{"time_ms":1797623133643,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797623346832,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"UNRESOLVED","occurrences":1}

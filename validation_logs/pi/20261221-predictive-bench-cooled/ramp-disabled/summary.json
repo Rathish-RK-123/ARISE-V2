@@ -1,0 +1,21 @@
+{
+  "mode": "disabled",
+  "load": "ramp",
+  "inferences": 13,
+  "latency_ms": {
+    "mean": 7882.3,
+    "p50": 6332.2,
+    "p95": 14288.2
+  },
+  "daemon_cpu_pct_of_one_core": 0.5,
+  "max_rss_mb": 12.9,
+  "load_windows": 2,
+  "slowdowns": 0,
+  "relaxations": 0,
+  "slowdowns_during_load": 0,
+  "slowdowns_without_load": 0,
+  "seconds_from_load_start_to_slowdown": [
+    null,
+    null
+  ]
+}

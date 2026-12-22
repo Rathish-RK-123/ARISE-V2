@@ -1,0 +1,14 @@
+{"time_ms":1797873493308,"event":"proactive_slowdown","workload":"LanguageModel","detail":"level=1 reason=forecast_pressure temp_c=76.93 predicted=77.4 limit=75 confidence=low"}
+{"time_ms":1797873503341,"event":"prediction_outcome","workload":"LanguageModel","detail":"temp_c actual=76.44 limit=75 pressure_observed"}
+{"time_ms":1797873503341,"event":"proactive_slowdown","workload":"LanguageModel","detail":"level=2 reason=forecast_pressure temp_c=76.44 predicted=79.07 limit=75 confidence=low"}
+{"time_ms":1797873513373,"event":"prediction_outcome","workload":"LanguageModel","detail":"temp_c actual=71.09 limit=75 pressure_not_observed"}
+{"time_ms":1797873542454,"event":"proactive_relax","workload":"LanguageModel","detail":"level=1 reason=calm"}
+{"time_ms":1797873572537,"event":"proactive_relax","workload":"LanguageModel","detail":"level=0 reason=calm"}
+{"time_ms":1797873582841,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797873585579,"event":"proactive_slowdown","workload":"LanguageModel","detail":"level=1 reason=forecast_pressure temp_c=78.39 predicted=81.78 limit=75 confidence=low"}
+{"time_ms":1797873595608,"event":"prediction_outcome","workload":"LanguageModel","detail":"temp_c actual=78.39 limit=75 pressure_observed"}
+{"time_ms":1797873595608,"event":"proactive_slowdown","workload":"LanguageModel","detail":"level=2 reason=forecast_pressure temp_c=78.39 predicted=83.3 limit=75 confidence=low"}
+{"time_ms":1797873605635,"event":"prediction_outcome","workload":"LanguageModel","detail":"temp_c actual=68.65 limit=75 pressure_not_observed"}
+{"time_ms":1797873633706,"event":"proactive_relax","workload":"LanguageModel","detail":"level=1 reason=calm"}
+{"time_ms":1797873663789,"event":"proactive_relax","workload":"LanguageModel","detail":"level=0 reason=calm"}
+{"time_ms":1797873669064,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"UNRESOLVED","occurrences":1}

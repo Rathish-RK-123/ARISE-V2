@@ -1,0 +1,58 @@
+{
+  "mode": "adapt",
+  "load": "steady",
+  "inferences": 319,
+  "latency_ms": {
+    "mean": 730.6,
+    "p50": 649.5,
+    "p95": 961.5
+  },
+  "daemon_cpu_pct_of_one_core": 0.7,
+  "max_rss_mb": 13.3,
+  "load_windows": 0,
+  "slowdowns": 3,
+  "relaxations": 3,
+  "slowdowns_during_load": 0,
+  "slowdowns_without_load": 3,
+  "seconds_from_load_start_to_slowdown": [],
+  "forecast": {
+    "cpu_pct": {
+      "evaluated": 244,
+      "mae": 1.397,
+      "naive_mae": 1.159,
+      "tp": 0,
+      "fp": 0,
+      "tn": 244,
+      "fn": 0
+    },
+    "mem_available_mb": {
+      "evaluated": 117,
+      "mae": 12.26,
+      "naive_mae": 11.79,
+      "tp": 0,
+      "fp": 0,
+      "tn": 117,
+      "fn": 0
+    },
+    "temp_c": {
+      "evaluated": 117,
+      "mae": 1.473,
+      "naive_mae": 1.453,
+      "tp": 0,
+      "fp": 0,
+      "tn": 117,
+      "fn": 0
+    },
+    "latency_ms": {
+      "evaluated": 181,
+      "mae": 69.55,
+      "naive_mae": 66.59,
+      "tp": 0,
+      "fp": 0,
+      "tn": 181,
+      "fn": 0
+    }
+  },
+  "cpu_signal": "external",
+  "final_level": 0
+}

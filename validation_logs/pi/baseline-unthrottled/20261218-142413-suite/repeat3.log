@@ -1,0 +1,24 @@
+0.00.002.437 I llama_completion: llama backend init
+0.00.005.410 I llama_completion: load the model and apply lora adapter, if any
+0.00.322.004 I cmn          init: llama threadpool init, n_threads = 4
+0.00.526.778 I 
+0.00.526.951 I system_info: n_threads = 4 (n_threads_batch = 4) / 4 | CPU : NEON = 1 | ARM_FMA = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.00.526.955 I 
+0.00.527.285 I sampler seed: 4294967295
+0.00.527.322 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 40, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.00.527.337 I sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.00.527.339 I generate: n_ctx = 512, n_batch = 2048, n_predict = 64, n_keep = 1
+0.00.527.339 I 
+0.16.190.994 I common_perf_print:    sampling time =      19.60 ms
+0.16.191.001 I common_perf_print:    samplers time =       8.92 ms /   108 tokens
+0.16.191.009 I common_perf_print:        load time =     349.40 ms
+0.16.191.012 I common_perf_print: prompt eval time =    3651.85 ms /    44 tokens (   83.00 ms per token,    12.05 tokens per second)
+0.16.191.015 I common_perf_print:        eval time =   11985.54 ms /    63 runs   (  190.25 ms per token,     5.26 tokens per second)
+0.16.191.017 I common_perf_print:       total time =   15664.24 ms /   107 tokens
+0.16.191.020 I common_perf_print: unaccounted time =       7.25 ms /   0.0 %      (total - sampling - prompt eval - eval) / (total)
+0.16.191.021 I common_perf_print:    graphs reused =         62
+0.16.191.022 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)

@@ -1,0 +1,2 @@
+{"time_ms":1797875229981,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797875395125,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"UNRESOLVED","occurrences":1}

@@ -1,0 +1,27 @@
+0::/user.slice/user-1000.slice/user@1000.service/app.slice/run-p51379-i51380.scope
+cpu pids
+16/20 Test #212: StabilityRegression.CalibrationCanBeCancelled .................................................   Passed    0.07 sec
+      Start 213: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever
+17/20 Test #213: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever ............................   Passed    0.30 sec
+      Start 214: StabilityRegression.EngineShutdownNeverHangs
+18/20 Test #214: StabilityRegression.EngineShutdownNeverHangs ..................................................   Passed    0.26 sec
+      Start 215: StabilityRegression.ThermalLimitOverrideCanOnlyMakeThrottlingEarlier
+19/20 Test #215: StabilityRegression.ThermalLimitOverrideCanOnlyMakeThrottlingEarlier ..........................   Passed    0.01 sec
+      Start 216: StabilityRegression.CgroupReleaseAllowsReactivation
+20/20 Test #216: StabilityRegression.CgroupReleaseAllowsReactivation ...........................................***Skipped   0.01 sec
+
+90% tests passed, 2 tests failed out of 20
+
+Total Test time (real) =  11.28 sec
+
+The following tests did not run:
+	168 - CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback (Skipped)
+	169 - CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess (Skipped)
+	216 - StabilityRegression.CgroupReleaseAllowsReactivation (Skipped)
+
+The following tests FAILED:
+	170 - CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations (Failed)
+	171 - ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads (Failed)
+Errors while running CTest
+Output from these tests are in: /home/pi/ARISE-V2/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

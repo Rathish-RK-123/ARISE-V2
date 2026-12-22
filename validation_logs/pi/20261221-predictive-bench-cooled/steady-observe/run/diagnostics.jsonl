@@ -1,0 +1,4 @@
+{"time_ms":1797873100596,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797873180597,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"RESOLVED","occurrences":1}
+{"time_ms":1797873186957,"event":"fault_detected","id":2,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797873271933,"event":"fault_closed","id":2,"fault":"THERMAL_LIMIT","resolution":"UNRESOLVED","occurrences":1}

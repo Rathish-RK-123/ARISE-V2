@@ -1,0 +1,21 @@
+{
+  "mode": "observe",
+  "horizon_s": 10,
+  "level": 0,
+  "reason": "risk_observed_only",
+  "rate_limit_hz": null,
+  "mean_latency_ms": 7621,
+  "cpu_seconds_per_inference": 20.08,
+  "rss_mb": 681.8,
+  "cpu_signal": "external",
+  "self_cpu_pct": 0,
+  "workload_cpu_pct": 0,
+  "overhead_cpu_pct": 0,
+  "under_voltage": false,
+  "predictions": [
+    {"metric": "cpu_pct", "current": 0.25, "predicted": 0, "limit": 30, "risk": false, "method": "trend", "confidence": "low", "evaluated": 166, "mae": 40.13, "naive_mae": 39.57, "tp": 61, "fp": 25, "tn": 50, "fn": 30},
+    {"metric": "mem_available_mb", "current": 7393, "predicted": 7393, "limit": 512, "risk": false, "method": "no_change", "confidence": "low", "evaluated": 167, "mae": 0.5332, "naive_mae": 0.4559, "tp": 0, "fp": 0, "tn": 167, "fn": 0},
+    {"metric": "temp_c", "current": 79.85, "predicted": 79.85, "limit": 75, "risk": true, "method": "no_change", "confidence": "low", "evaluated": 167, "mae": 3.658, "naive_mae": 3.412, "tp": 28, "fp": 20, "tn": 99, "fn": 20},
+    {"metric": "latency_ms", "current": 7621, "predicted": 1.459e+04, "limit": 7359, "risk": true, "method": "trend", "confidence": "low", "evaluated": 0, "mae": 0, "naive_mae": 0, "tp": 0, "fp": 0, "tn": 0, "fn": 0}
+  ]
+}

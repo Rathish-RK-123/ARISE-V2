@@ -1,0 +1,10 @@
+INFO  midpoint: A=5 B=8 inferences; killing A's worker 102480
+INFO  end: A=8 B=16 inferences; temp 67 C
+PASS  daemon A survived its worker's death
+PASS  daemon B unaffected
+PASS  B kept inferring during and after A's fault (8 inferences)
+PASS  A recovered on its own (3 inferences after the kill)
+RESULT: 0 failed
+scripts/concurrent_workload_check.sh: line 1: 102466 Killed                  ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl; exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 )
+scripts/concurrent_workload_check.sh: line 1: 102471 Killed                  ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl; exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 )
+CONC_DONE

@@ -1,0 +1,19 @@
+{"time_ms":1797876178248,"event":"fault_detected","id":1,"fault":"BACKEND_FAILURE","category":"BACKEND","severity":"RECOVERABLE","recoverable":true,"workload":"LanguageModel","subsystem":"inference backend","evidence":"request completed with non-success status 3: plugin worker crashed during inference","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797876178448,"event":"recovery_planned","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"reduce_rate after 0 ms","attempt":1,"elapsed_ms":0}
+{"time_ms":1797876178648,"event":"recovery_started","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"reduce_rate","attempt":0,"elapsed_ms":199}
+{"time_ms":1797876178648,"event":"recovery_action_completed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"reduce_rate: rate limited to 1 Hz","attempt":0,"elapsed_ms":199}
+{"time_ms":1797876178849,"event":"verification_failed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"request completed with non-success status 3: plugin worker was restarted; the model must be reloaded","attempt":0,"elapsed_ms":400}
+{"time_ms":1797876178849,"event":"recovery_planned","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend after 1000 ms","attempt":1,"elapsed_ms":400}
+{"time_ms":1797876180048,"event":"recovery_started","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend","attempt":1,"elapsed_ms":1600}
+{"time_ms":1797876180245,"event":"recovery_action_completed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend","attempt":0,"elapsed_ms":1796}
+{"time_ms":1797876252722,"event":"fault_detected","id":2,"fault":"EXECUTION_STALLED","category":"CPU","severity":"CRITICAL","recoverable":false,"workload":"LanguageModel","subsystem":"inference backend","evidence":"no result after 60000 ms","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797876252822,"event":"fault_detected","id":3,"fault":"INFERENCE_TIMEOUT","category":"INFERENCE","severity":"RECOVERABLE","recoverable":true,"workload":"LanguageModel","subsystem":"inference backend","evidence":"request completed with non-success status 3: plugin worker timed out and was killed","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1797876252822,"event":"verification_failed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"request completed with non-success status 3: plugin worker timed out and was killed","attempt":1,"elapsed_ms":74373}
+{"time_ms":1797876252822,"event":"fault_closed","id":1,"fault":"BACKEND_FAILURE","resolution":"UNRESOLVED","occurrences":4}
+{"time_ms":1797876252822,"event":"recovery_planned","fault":"INFERENCE_TIMEOUT","workload":"LanguageModel","detail":"restart_backend after 2000 ms","attempt":2,"elapsed_ms":74373}
+{"time_ms":1797876254823,"event":"recovery_started","fault":"INFERENCE_TIMEOUT","workload":"LanguageModel","detail":"restart_backend","attempt":2,"elapsed_ms":76374}
+{"time_ms":1797876255031,"event":"recovery_action_completed","fault":"INFERENCE_TIMEOUT","workload":"LanguageModel","detail":"restart_backend","attempt":0,"elapsed_ms":76582}
+{"time_ms":1797876271663,"event":"verification_failed","fault":"INFERENCE_TIMEOUT","workload":"LanguageModel","detail":"request completed with non-success status 3: plugin worker timed out and was killed","attempt":2,"elapsed_ms":93214}
+{"time_ms":1797876271663,"event":"recovery_planned","fault":"INFERENCE_TIMEOUT","workload":"LanguageModel","detail":"restart_workload after 4000 ms","attempt":3,"elapsed_ms":93214}
+{"time_ms":1797876271779,"event":"fault_closed","id":3,"fault":"INFERENCE_TIMEOUT","resolution":"UNRESOLVED","occurrences":2}
+{"time_ms":1797876271779,"event":"fault_closed","id":2,"fault":"EXECUTION_STALLED","resolution":"UNRESOLVED","occurrences":1}
