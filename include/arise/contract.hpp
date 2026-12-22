@@ -107,18 +107,32 @@ struct QoSContract {
     InfeasiblePolicy infeasible_policy;
     RecoverySpec recovery;
     predictive::PredictiveSpec predictive;
+    // Filled by ModelFileCheck::deferred parsing: "<id>: <path>" per absent file.
+    std::vector<std::string> missing_models;
 };
+
+// How ContractParser treats a model file that is not on disk.
+//  strict: parse throws (the long-standing behaviour; used by tools and tests).
+//  deferred: parse succeeds and the missing models are listed in
+//  QoSContract::missing_models, so a daemon can ARM and warn. Activating a
+//  workload that needs a missing model must still fail; use
+//  ContractParser::require_models_present() before acquiring anything.
+enum class ModelFileCheck { strict, deferred };
 
 class ContractParser {
 public:
     // Parse and validate arise.yaml from the given path.
     // Returns a fully validated QoSContract or throws arise::Error
     // naming the exact field that failed validation.
-    static QoSContract parse(const std::string& yaml_path);
+    static QoSContract parse(const std::string& yaml_path, ModelFileCheck model_files = ModelFileCheck::strict);
+
+    // Throws arise::Error naming every model whose file is missing. This is the
+    // explicit-activation check; it never substitutes or fabricates a model.
+    static void require_models_present(const QoSContract& contract);
 
     // Validate an already-parsed contract for semantic correctness.
     // Checks: model files exist, thresholds are physically sane, etc.
-    static void validate(const QoSContract& contract);
+    static void validate(const QoSContract& contract, ModelFileCheck model_files = ModelFileCheck::strict);
 };
 
 } // namespace arise

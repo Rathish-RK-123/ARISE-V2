@@ -66,6 +66,8 @@ std::string field(const std::vector<std::pair<std::string, std::string>>& fields
 // daemon, so nothing from it is shown unless an arised process exists.
 int show_banner(const std::string& run_dir) {
     auto rows = arise::branding::build_info();
+    const auto hardware = arise::branding::detect_hardware();
+    rows.insert(rows.end(), hardware.rows.begin(), hardware.rows.end());
     const std::string status_path = run_dir + "/status.json";
     std::ifstream file(status_path);
     if (!daemon_running()) {
@@ -93,7 +95,9 @@ int show_banner(const std::string& run_dir) {
             add("Reported", std::to_string(age) + " s ago");
         }
     }
-    std::cout << arise::branding::render(arise::branding::terminal_options(STDOUT_FILENO), rows);
+    auto options = arise::branding::terminal_options(STDOUT_FILENO);
+    options.accelerator = hardware.accelerator;
+    std::cout << arise::branding::render(options, rows);
     return 0;
 }
 

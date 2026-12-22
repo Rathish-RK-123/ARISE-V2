@@ -226,6 +226,42 @@ arise_contract:
     }
 }
 
+TEST_F(ContractParserTest, DeferredCheckArmsWithMissingModelButActivationStillFails) {
+    std::string yaml = R"(
+arise_contract:
+  mission: test
+  version: '2.0'
+  constraints:
+    min_rate: 25
+    max_latency_p99_ms: 80
+    min_quality_score: 0.18
+    max_power_w: 8.0
+    max_temp_c: 78
+  priority_order: [latency]
+  models:
+    - id: m1
+      path: test_models/not_installed.onnx
+      quality_score: 0.23
+      input_shape: [300, 300, 3]
+  degradation_steps:
+    - action: switch_model
+)";
+    auto path = write_temp_yaml(yaml, "deferred_model_path");
+    QoSContract contract;
+    ASSERT_NO_THROW(contract = ContractParser::parse(path, ModelFileCheck::deferred));
+    ASSERT_EQ(contract.missing_models.size(), 1U);
+    EXPECT_NE(contract.missing_models[0].find("m1"), std::string::npos);
+    EXPECT_NE(contract.missing_models[0].find("not_installed.onnx"), std::string::npos);
+    // Strict parsing and the activation-time check are unchanged: both fail.
+    EXPECT_THROW(ContractParser::parse(path), Error);
+    try {
+        ContractParser::require_models_present(contract);
+        FAIL() << "activation check must reject a missing model";
+    } catch (const Error& e) {
+        EXPECT_NE(std::string(e.what()).find("not_installed.onnx"), std::string::npos);
+    }
+}
+
 TEST_F(ContractParserTest, RejectsInvertedThresholds) {
     std::string yaml = R"(
 arise_contract:

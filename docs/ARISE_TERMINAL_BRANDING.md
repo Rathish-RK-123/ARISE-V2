@@ -6,7 +6,8 @@ General ARISE identity, not tied to any board.
 
 - ARISE wordmark, with a small processor beside it.
 - Tux as the largest illustration (17 lines), an original ASCII drawing. Tux was created by Larry Ewing.
-- A small soldering bench beside the penguin.
+- Beside the penguin, a panel of the workloads ARISE manages (vision, LLM, ASR/TTS, NLP, time-series forecasting, anomaly detection, robotics/sensor fusion, reinforcement learning) above a CPU / GPU-accelerator / memory diagram. The CPU is drawn as the scheduler and is linked to the accelerator box and to memory.
+- The accelerator box is honest: it reads `detected` or `not found` from what `detect_hardware()` actually finds (DRM devices under `/sys/class/drm`, `/dev/nvidia0`, `/dev/kfd`, `/dev/hailo0`, `/dev/apex_0`, `/dev/accel/accel0`), and `optional` only when no probe was run. A device node means hardware exists; the shipped inference backends run on the CPU, and the `Accelerator` row says so. A Raspberry Pi 4 normally shows a VideoCore (v3d/vc4) DRM device, which is not a CUDA GPU and is not used for inference.
 - Restrained ANSI colour: cyan wordmark, white penguin, yellow beak and feet, dimmed supporting art.
 - Plain ASCII, 72 columns wide. Narrower terminals get a one-line wordmark.
 

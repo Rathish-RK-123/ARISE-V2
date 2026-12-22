@@ -164,9 +164,12 @@ int main(int argc, char** argv) {
 
     // Interactive terminals only, so service logs and pipes are unchanged.
     if (arise::branding::startup_banner_enabled(STDOUT_FILENO)) {
-        std::cout << arise::branding::render(arise::branding::terminal_options(STDOUT_FILENO),
-                                             arise::branding::build_info())
-                  << std::flush;
+        auto hardware = arise::branding::detect_hardware();
+        auto options = arise::branding::terminal_options(STDOUT_FILENO);
+        options.accelerator = hardware.accelerator;
+        auto rows = arise::branding::build_info();
+        rows.insert(rows.end(), hardware.rows.begin(), hardware.rows.end());
+        std::cout << arise::branding::render(options, rows) << std::flush;
     }
 
     auto daemon = std::make_unique<arise::Daemon>();
@@ -190,7 +193,14 @@ int main(int argc, char** argv) {
     logger->log(arise::LogLevel::info, "main", "ARISE edge daemon starting with configuration: " + config_path);
 
     try {
-        auto contract = arise::ContractParser::parse(config_path);
+        // A model that is not installed must not stop the daemon from arming:
+        // nothing loads it until a workload is activated. Missing files are
+        // reported here, and activation re-checks them and fails explicitly.
+        auto contract = arise::ContractParser::parse(config_path, arise::ModelFileCheck::deferred);
+        for (const auto& missing : contract.missing_models) {
+            logger->log(arise::LogLevel::warning, "main",
+                        "Model not installed (workload cannot be activated until it is): " + missing);
+        }
         
         auto sub = daemon_bus->subscribe([&](arise::DaemonEvent const& event) {
             if (event.type == arise::DaemonEvent::Type::Shutdown) {
@@ -276,6 +286,7 @@ int main(int argc, char** argv) {
             // plugins expose an explicit, independently verifiable boundary.
             bool plugin_acquired = false;
             try {
+                arise::ContractParser::require_models_present(contract);
                 if (!plugin->acquire()) {
                     throw std::runtime_error("Selected plugin failed to acquire its ACTIVE workload resources");
                 }

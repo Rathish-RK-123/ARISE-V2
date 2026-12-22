@@ -62,7 +62,7 @@ InfeasiblePolicy parse_infeasible_policy(const std::string& policy_str) {
 
 } // anonymous namespace
 
-QoSContract ContractParser::parse(const std::string& yaml_path) {
+QoSContract ContractParser::parse(const std::string& yaml_path, const ModelFileCheck model_files) {
     if (!std::filesystem::exists(yaml_path)) {
         throw Error(ErrorCode::io_failure,
                     "Contract file not found: " + yaml_path);
@@ -276,12 +276,17 @@ QoSContract ContractParser::parse(const std::string& yaml_path) {
     }
 
     // Run semantic validation
-    validate(contract);
+    validate(contract, model_files);
+    if (model_files == ModelFileCheck::deferred) {
+        for (const auto& model : contract.models) {
+            if (!std::filesystem::exists(model.path)) contract.missing_models.push_back(model.id + ": " + model.path);
+        }
+    }
 
     return contract;
 }
 
-void ContractParser::validate(const QoSContract& contract) {
+void ContractParser::validate(const QoSContract& contract, const ModelFileCheck model_files) {
     // Validate thermal threshold ordering: T_safe < T_warn < T_action < T_crit < T_hard < T_shutdown
     const auto& t = contract.thermal_thresholds;
     if (!(t.t_safe < t.t_warn)) {
@@ -367,7 +372,7 @@ void ContractParser::validate(const QoSContract& contract) {
             throw Error(ErrorCode::parse_failure,
                         "models[]: model id must not be empty");
         }
-        if (!std::filesystem::exists(model.path)) {
+        if (model_files == ModelFileCheck::strict && !std::filesystem::exists(model.path)) {
             throw Error(ErrorCode::parse_failure,
                         "models[" + model.id + "].path: file not found: " + model.path);
         }
@@ -403,4 +408,16 @@ void ContractParser::validate(const QoSContract& contract) {
     }
 }
 
+} // namespace arise
+
+namespace arise {
+void ContractParser::require_models_present(const QoSContract& contract) {
+    std::string missing;
+    for (const auto& model : contract.models) {
+        if (!std::filesystem::exists(model.path)) {
+            missing += (missing.empty() ? "" : "; ") + ("models[" + model.id + "].path: file not found: " + model.path);
+        }
+    }
+    if (!missing.empty()) throw Error(ErrorCode::not_found, "Cannot activate workload, model file missing: " + missing);
+}
 } // namespace arise
