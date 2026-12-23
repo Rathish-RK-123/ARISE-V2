@@ -1,0 +1,14 @@
+delegated scope: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p33592-i33593.scope
+controllers available: cpu memory pids
+PASS  model loaded and two inferences ran
+INFO  model load to first inferences: see /home/pi/ARISE-V2/validation_logs/pi/20261223-0110-sudo-validation/10-isolation/arised.log; temp 74 C
+INFO  killed worker 33614 after inference 2
+PASS  recovered after worker kill: 14.8 s to two further inferences (includes model reload)
+PASS  daemon survived the worker kill
+INFO  froze worker 34204 (simulated hang), timeout 20000 ms
+PASS  recovered after hang: 34.8 s to two further inferences
+PASS  hang was detected (inference timeout or unanswered health probe)
+PASS  daemon survived the hang
+PASS  SIGTERM with a frozen worker: daemon exited in 3.5 s
+PASS  no worker left behind
+RESULT: 0 failed

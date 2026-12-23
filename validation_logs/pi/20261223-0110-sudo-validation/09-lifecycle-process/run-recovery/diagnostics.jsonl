@@ -1,0 +1,11 @@
+{"time_ms":1798016855208,"event":"fault_detected","id":1,"fault":"INPUT_UNAVAILABLE","category":"PLUGIN","severity":"RECOVERABLE","recoverable":true,"workload":"TimeSeriesForecasting","subsystem":"workload input","evidence":"plugin did not produce workload inputs for model 'patchtst'","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1798016857208,"event":"recovery_planned","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"reduce_rate after 0 ms","attempt":1,"elapsed_ms":0}
+{"time_ms":1798016858208,"event":"recovery_started","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"reduce_rate","attempt":0,"elapsed_ms":999}
+{"time_ms":1798016858208,"event":"recovery_action_completed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"reduce_rate: rate limited to 1 Hz","attempt":0,"elapsed_ms":1000}
+{"time_ms":1798016858409,"event":"verification_failed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"plugin did not produce workload inputs for model 'patchtst'","attempt":0,"elapsed_ms":1200}
+{"time_ms":1798016858409,"event":"recovery_planned","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"restart_workload after 1000 ms","attempt":1,"elapsed_ms":1200}
+{"time_ms":1798016859609,"event":"recovery_started","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"restart_workload","attempt":1,"elapsed_ms":2400}
+{"time_ms":1798016859808,"event":"recovery_action_completed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"restart_workload","attempt":0,"elapsed_ms":2599}
+{"time_ms":1798016859809,"event":"verification_failed","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"plugin did not produce workload inputs for model 'patchtst'","attempt":1,"elapsed_ms":2600}
+{"time_ms":1798016859809,"event":"recovery_abandoned","fault":"INPUT_UNAVAILABLE","workload":"TimeSeriesForecasting","detail":"recovery options exhausted","attempt":1,"elapsed_ms":2600}
+{"time_ms":1798016859809,"event":"fault_closed","id":1,"fault":"INPUT_UNAVAILABLE","resolution":"UNRESOLVED","occurrences":5}

@@ -1,0 +1,8 @@
+{
+  "lifecycle_state": "ARMED",
+  "workload_type": "LanguageModel",
+  "autostart": false,
+  "active": false,
+  "health_state": "DEGRADED",
+  "degraded_reason": "activation failed: Resource control could not be established: create workload cgroup 'arised': File exists"
+}

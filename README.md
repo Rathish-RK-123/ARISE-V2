@@ -24,7 +24,7 @@ Optionally ARISE forecasts CPU, memory, temperature and inference latency, check
 
 ARISE detects inference, input, plugin, activation, resource and sensor faults, records them with evidence and a probable cause, and tries bounded recovery: slow down, reload the backend, restart the plugin. A recovery counts only after successful inferences verify it. If it fails, the workload is released and left ARMED and `DEGRADED`; the daemon keeps running. See [diagnosis](docs/PHASE5_FAULT_DIAGNOSIS.md), [recovery](docs/PHASE5_AUTONOMOUS_RECOVERY.md) and [testing](docs/PHASE5_TESTING.md).
 
-**Validation status:** tested on x86_64 Linux and, partly, on a Raspberry Pi 4. Kernel resource limits and the installed service are not validated on the Pi; see [the status report](ARISE_STATUS_REPORT.md), the single authoritative record of what is implemented, tested and validated.
+**Validation status:** tested on x86_64 Linux and on a Raspberry Pi 4 (8 GB, Debian 13, 23 Dec 2026): kernel CPU quota, worker-only cgroup placement, process isolation under enforcement, the installed systemd service, real TinyLlama inference and fault recovery all ran on the board. Not yet validated on the Pi: kernel memory limits under pressure, a multi-hour cooled soak, power draw, ARM sanitizer builds, and plugin signatures (only a SHA-256 list exists). The thermal margin is thin (about 83 to 84 C peak against an 85 C trip), and forecasting gives no measured benefit, so it stays off. See [the status report](ARISE_STATUS_REPORT.md), the single authoritative record of what is implemented, tested and validated.
 
 ## Plugin isolation and integrity
 
@@ -40,7 +40,7 @@ Run `arised` in a terminal, or `arise-status --banner`, to see the ARISE banner.
 
 ## Raspberry Pi validation
 
-Commands for the checks that need `sudo` on a Raspberry Pi 4 (memory cgroup, installed service, TTS packages), with results saved on the Pi, are in [scripts/pi/SUDO_VALIDATION_COMMANDS.md](scripts/pi/SUDO_VALIDATION_COMMANDS.md). Until they have been run, kernel resource limits and the installed service are not validated on the Pi.
+Commands for the checks that need `sudo` on a Raspberry Pi 4 (memory cgroup, installed service, TTS packages), with results saved on the Pi, are in [scripts/pi/SUDO_VALIDATION_COMMANDS.md](scripts/pi/SUDO_VALIDATION_COMMANDS.md) (also as a PDF). They were run on 23 Dec 2026; the results are in `validation_logs/pi/20261223-0110-sudo-validation/` and summarised in the [status report](ARISE_STATUS_REPORT.md). To create the ONNX test fixtures that are not in the repository, run `python3 scripts/make_test_fixtures.py`.
 
 ## Prerequisites
 

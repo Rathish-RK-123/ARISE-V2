@@ -1,0 +1,41 @@
+Failed to reset failed state of unit arised.service: Unit arised.service not loaded.
+● arised.service - ARISE edge inference continuity daemon
+     Loaded: loaded (/usr/lib/systemd/system/arised.service; disabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-23 05:34:53 EST; 8s ago
+ Invocation: b5022062a85e4f6386a7ad63b07fb090
+       Docs: https://github.com/arise-edge/arise
+   Main PID: 78249 (arised)
+      Tasks: 2 (limit: 8796)
+     Memory: 5.6M (peak: 5.6M)
+        CPU: 102ms
+     CGroup: /arise.slice/arised.service
+             └─main
+               └─78249 /usr/sbin/arised
+
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.854] [arise] [info] [78249] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+--- journal
+Dec 23 05:34:38 pi systemd[1]: arised.service: Main process exited, code=exited, status=1/FAILURE
+Dec 23 05:34:38 pi systemd[1]: arised.service: Failed with result 'exit-code'.
+Dec 23 05:34:43 pi systemd[1]: arised.service: Scheduled restart job, restart counter is at 112.
+Dec 23 05:34:43 pi systemd[1]: Started arised.service - ARISE edge inference continuity daemon.
+Dec 23 05:34:43 pi arised[77520]: Fatal exception: [2026-12-23 05:34:43.302] [arise] [info] [77520] [main] ARISE edge daemon starting with configuration: /etc/arise/arise.yaml
+Dec 23 05:34:43 pi arised[77520]: Contract file not found: /etc/arise/arise.yaml
+Dec 23 05:34:43 pi arised[77520]: [2026-12-23 05:34:43.302] [arise] [critical] [77520] [main] Fatal exception: Contract file not found: /etc/arise/arise.yaml
+Dec 23 05:34:43 pi systemd[1]: arised.service: Main process exited, code=exited, status=1/FAILURE
+Dec 23 05:34:43 pi systemd[1]: arised.service: Failed with result 'exit-code'.
+Dec 23 05:34:48 pi systemd[1]: Stopped arised.service - ARISE edge inference continuity daemon.
+Dec 23 05:34:53 pi systemd[1]: Started arised.service - ARISE edge inference continuity daemon.
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.838] [arise] [info] [78249] [main] ARISE edge daemon starting with configuration: /etc/arise/arise.yaml
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.839] [arise] [info] [78249] [PluginManager] Discovering plugins in directory: /usr/lib/aarch64-linux-gnu/arise/plugins
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.845] [arise] [info] [78249] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.849] [arise] [info] [78249] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.854] [arise] [info] [78249] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.860] [arise] [info] [78249] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.865] [arise] [info] [78249] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.879] [arise] [info] [78249] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.881] [arise] [info] [78249] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.885] [arise] [info] [78249] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.887] [arise] [info] [78249] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.887] [arise] [info] [78249] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.887] [arise] [info] [78249] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+Dec 23 05:34:53 pi arised[78249]: [2026-12-23 05:34:53.887] [arise] [info] [78249] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)

@@ -1,0 +1,82 @@
+[  4%] Building CXX object CMakeFiles/arise_branding.dir/src/branding/banner.cpp.o
+[  9%] Built target arise-plugin-host
+[ 19%] Built target spdlog
+[ 61%] Built target yaml-cpp
+[ 61%] Linking CXX static library libarise_branding.a
+[ 61%] Built target arise_branding
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/action_executor.cpp.o
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/calibration.cpp.o
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/contract.cpp.o
+/home/pi/ARISE-V2/src/action_executor.cpp:18:13: warning: ‘std::string arise::{anonymous}::json_escape(const std::string&)’ defined but not used [-Wunused-function]
+   18 | std::string json_escape(const std::string& value) {
+      |             ^~~~~~~~~~~
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/diagnostics/recovery_manager.cpp.o
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/inference_manager.cpp.o
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/main.cpp.o
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/policy_engine.cpp.o
+[ 61%] Building CXX object CMakeFiles/arised.dir/src/predictive/predictive_manager.cpp.o
+/home/pi/ARISE-V2/src/predictive/predictive_manager.cpp: In member function ‘void arise::predictive::PredictiveManager::tick(arise::predictive::SystemSample)’:
+/home/pi/ARISE-V2/src/predictive/predictive_manager.cpp:229:68: warning: converting to ‘arise::predictive::Forecaster’ from initializer list would use explicit constructor ‘arise::predictive::Forecaster::Forecaster(double, double)’
+  229 |             forecasters_[static_cast<std::size_t>(Metric::Cpu)] = {};
+      |                                                                    ^
+In file included from /home/pi/ARISE-V2/include/arise/predictive/predictive_manager.hpp:3,
+                 from /home/pi/ARISE-V2/src/predictive/predictive_manager.cpp:1:
+/home/pi/ARISE-V2/include/arise/predictive/forecast.hpp:16:14: note: ‘arise::predictive::Forecaster::Forecaster(double, double)’ declared here
+   16 |     explicit Forecaster(double level_alpha = 0.3, double trend_beta = 0.1)
+      |              ^~~~~~~~~~
+/home/pi/ARISE-V2/src/predictive/predictive_manager.cpp:229:68: note: in C++11 and above a default constructor can be explicit
+  229 |             forecasters_[static_cast<std::size_t>(Metric::Cpu)] = {};
+      |                                                                    ^
+[ 66%] Building CXX object CMakeFiles/arised.dir/src/runtime.cpp.o
+[ 66%] Building CXX object CMakeFiles/arised.dir/src/wal/isolated_plugin.cpp.o
+In file included from /home/pi/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_api.h:3817,
+                 from /home/pi/ARISE-V2/include/arise/backend/onnx_engine.hpp:5,
+                 from /home/pi/ARISE-V2/src/runtime.cpp:3:
+/home/pi/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h: In constructor ‘Ort::MemoryInfo::MemoryInfo(const char*, OrtMemoryInfoDeviceType, uint32_t, uint32_t, OrtDeviceMemoryType, size_t, OrtAllocatorType)’:
+/home/pi/ARISE-V2/build/_deps/onnxruntime_sdk-src/include/onnxruntime_cxx_inline.h:354:75: warning: conversion to ‘int32_t’ {aka ‘int’} from ‘uint32_t’ {aka ‘unsigned int’} may change the sign of the result [-Wsign-conversion]
+  354 |   ThrowOnError(GetApi().CreateMemoryInfo_V2(name, device_type, vendor_id, device_id, mem_type, alignment,
+      |                                                                           ^~~~~~~~~
+[ 71%] Building CXX object CMakeFiles/arised.dir/src/wal/plugin_manager.cpp.o
+In file included from /home/pi/ARISE-V2/src/wal/plugin_manager.cpp:2:
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp: In member function ‘void arise::wal::Sha256::compress()’:
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp:59:44: warning: conversion to ‘std::array<unsigned char, 64>::size_type’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   59 |             w[i] = (std::uint32_t{block_[4 * i]} << 24) | (std::uint32_t{block_[4 * i + 1]} << 16) |
+      |                                          ~~^~~
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp:59:87: warning: conversion to ‘std::array<unsigned char, 64>::size_type’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   59 |             w[i] = (std::uint32_t{block_[4 * i]} << 24) | (std::uint32_t{block_[4 * i + 1]} << 16) |
+      |                                                                                 ~~~~~~^~~
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp:60:48: warning: conversion to ‘std::array<unsigned char, 64>::size_type’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   60 |                    (std::uint32_t{block_[4 * i + 2]} << 8) | std::uint32_t{block_[4 * i + 3]};
+      |                                          ~~~~~~^~~
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp:60:89: warning: conversion to ‘std::array<unsigned char, 64>::size_type’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   60 |                    (std::uint32_t{block_[4 * i + 2]} << 8) | std::uint32_t{block_[4 * i + 3]};
+      |                                                                                   ~~~~~~^~~
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp:74:44: warning: conversion to ‘std::array<unsigned int, 8>::size_type’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   74 |         for (int i = 0; i < 8; ++i) state_[i] += add[i];
+      |                                            ^
+/home/pi/ARISE-V2/include/arise/wal/sha256.hpp:74:54: warning: conversion to ‘std::array<unsigned int, 8>::size_type’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]
+   74 |         for (int i = 0; i < 8; ++i) state_[i] += add[i];
+      |                                                      ^
+[ 71%] Linking CXX executable arised
+[100%] Built target arised
+[100%] Built target arise_branding
+[100%] Building CXX object CMakeFiles/arise-status.dir/src/cli_status.cpp.o
+[100%] Linking CXX executable arise-status
+[100%] Built target arise-status
+[ 50%] Built target arise_branding
+[100%] Built target gtest
+[100%] Built target gtest_main
+[100%] Building CXX object tests/CMakeFiles/arise_banner_test.dir/banner_test.cpp.o
+[100%] Linking CXX executable arise_banner_test
+[100%] Built target arise_banner_test
+[  7%] Built target sqlite3_lib
+[ 14%] Built target gtest
+[ 28%] Built target spdlog
+[ 28%] Built target gtest_main
+[ 92%] Built target yaml-cpp
+[ 92%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/__/src/calibration.cpp.o
+[100%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/__/src/contract.cpp.o
+[100%] Building CXX object tests/CMakeFiles/arise_contract_cal_test.dir/contract_calibration_test.cpp.o
+[100%] Linking CXX executable arise_contract_cal_test
+[100%] Built target arise_contract_cal_test
+EXIT=0

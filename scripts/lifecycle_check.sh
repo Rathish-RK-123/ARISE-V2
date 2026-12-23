@@ -155,10 +155,11 @@ fi
 # 3. memory and CPU while ACTIVE
 if alive; then
     n=$(count 'Inference #'); kill -USR1 "$PID"; wait_for 'Inference #' $((n + 25)) 60
-    r0=$(($(rss) + $(workers_rss))); n0=$(count 'Inference #')
+    d0=$(rss); w0=$(workers_rss); r0=$((d0 + w0)); n0=$(count 'Inference #')
     cpu=$(cpu_percent "$SOAK")
-    r1=$(($(rss) + $(workers_rss))); n1=$(count 'Inference #')
+    d1=$(rss); w1=$(workers_rss); r1=$((d1 + w1)); n1=$(count 'Inference #')
     info "ACTIVE soak ${SOAK}s: inferences=$((n1 - n0)) rss_start=${r0}kB rss_end=${r1}kB growth=$((r1 - r0))kB cpu=${cpu}%"
+    info "  split: daemon ${d0} -> ${d1} kB ($((d1 - d0))), workers ${w0} -> ${w1} kB ($((w1 - w0)))"
     info "readings: $(grep -E '"(temp_c|power_w|throttled)"' "$RUN/status.json" | tr -d ' \n')"
     [ $((r1 - r0)) -lt 4096 ] && pass "memory growth below 4 MB during soak" || fail "memory grew $((r1 - r0)) kB"
     kill -TERM "$PID"

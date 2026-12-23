@@ -1,0 +1,6 @@
+daemon pid 78249 state active
+78249: /arise.slice/arised.service/arise-workloads/arised
+/sys/fs/cgroup/arise.slice/arised.service cpu.max=max 100000 memory.max=max controllers=cpuset cpu io memory pids
+/sys/fs/cgroup/arise.slice/arised.service/arise-workloads/ cpu.max=max 100000 memory.max=max controllers=cpu memory
+/sys/fs/cgroup/arise.slice/arised.service/main/ cpu.max=max 100000 memory.max=max controllers=cpu memory
+after deactivate: active

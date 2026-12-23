@@ -1,0 +1,18 @@
+-rwxr-xr-x 1 root root 3544880 Dec 23 05:19 /usr/sbin/arised
+
+/usr/lib/aarch64-linux-gnu/arise/plugins:
+total 1444
+-rw-r--r-- 1 root root 228984 Dec 23 05:08 arise_plugin_anomaly.so
+-rw-r--r-- 1 root root 156568 Dec 23 05:07 arise_plugin_cv.so
+-rw-r--r-- 1 root root  74096 Dec 23 05:06 arise_plugin_llm.so
+-rw-r--r-- 1 root root 228000 Dec 23 05:07 arise_plugin_nlp.so
+-rw-r--r-- 1 root root 228152 Dec 23 05:08 arise_plugin_rl.so
+-rw-r--r-- 1 root root  76560 Dec 23 05:08 arise_plugin_robotics.so
+-rw-r--r-- 1 root root  83848 Dec 23 05:08 arise_plugin_sensor_fusion.so
+-rw-r--r-- 1 root root 229064 Dec 23 05:07 arise_plugin_timeseries.so
+-rw-r--r-- 1 root root 154464 Dec 23 05:06 arise_plugin_tts.so
+-rw-r--r-- 1 root root    798 Dec 23 05:34 trusted.sha256
+aefec96a9adc4616afce6c1da66d3f536b913b20450be4b8c8bc5a83e795af65  arise_plugin_anomaly.so
+7176493d7325b8210c5daadb6b9cbf9395d255effefd28d705f6c203f1ba360d  arise_plugin_cv.so
+41114b7b6af08dc7ba539262f7d8f338a22a7d067caf9cda8611a1c6cb010193  arise_plugin_llm.so
+/home/pi/ARISE-V2/validation_logs/pi/20261223-0110-sudo-validation/service-sequence2.sh: line 42: /usr/bin/arise-status: No such file or directory

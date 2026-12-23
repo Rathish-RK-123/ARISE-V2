@@ -1,0 +1,9 @@
+● arised.service - ARISE edge inference continuity daemon
+     Loaded: loaded (/usr/lib/systemd/system/arised.service; disabled; preset: enabled)
+     Active: activating (auto-restart) (Result: exit-code) since Wed 2026-12-23 05:25:00 EST; 647ms ago
+ Invocation: fbc9a01677a4494db2adba3a271d86c3
+       Docs: https://github.com/arise-edge/arise
+    Process: 76547 ExecStart=/usr/sbin/arised (code=exited, status=1/FAILURE)
+   Main PID: 76547 (code=exited, status=1/FAILURE)
+   Mem peak: 4.7M
+        CPU: 102ms

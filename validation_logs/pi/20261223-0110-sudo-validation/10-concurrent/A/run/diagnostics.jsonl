@@ -1,0 +1,15 @@
+{"time_ms":1798017753378,"event":"fault_detected","id":1,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1798017853411,"event":"fault_detected","id":2,"fault":"BACKEND_FAILURE","category":"BACKEND","severity":"RECOVERABLE","recoverable":true,"workload":"LanguageModel","subsystem":"inference backend","evidence":"request completed with non-success status 3: plugin worker was restarted; the model must be reloaded","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1798017873378,"event":"fault_closed","id":1,"fault":"THERMAL_LIMIT","resolution":"RESOLVED","occurrences":1}
+{"time_ms":1798017873578,"event":"recovery_planned","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"reduce_rate after 0 ms","attempt":1,"elapsed_ms":0}
+{"time_ms":1798017873778,"event":"recovery_started","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"reduce_rate","attempt":0,"elapsed_ms":199}
+{"time_ms":1798017873778,"event":"recovery_action_completed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"reduce_rate: rate limited to 1 Hz","attempt":0,"elapsed_ms":199}
+{"time_ms":1798017873979,"event":"verification_failed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"request completed with non-success status 3: plugin worker was restarted; the model must be reloaded","attempt":0,"elapsed_ms":400}
+{"time_ms":1798017873979,"event":"recovery_planned","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend after 1000 ms","attempt":1,"elapsed_ms":400}
+{"time_ms":1798017875178,"event":"recovery_started","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend","attempt":1,"elapsed_ms":1600}
+{"time_ms":1798017875449,"event":"recovery_action_completed","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend","attempt":0,"elapsed_ms":1870}
+{"time_ms":1798017894055,"event":"fault_detected","id":3,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}
+{"time_ms":1798017918837,"event":"recovery_verified","fault":"BACKEND_FAILURE","workload":"LanguageModel","detail":"restart_backend","attempt":1,"elapsed_ms":45258}
+{"time_ms":1798017918837,"event":"fault_closed","id":2,"fault":"BACKEND_FAILURE","resolution":"RESOLVED","occurrences":4}
+{"time_ms":1798017934056,"event":"fault_closed","id":3,"fault":"THERMAL_LIMIT","resolution":"RESOLVED","occurrences":1}
+{"time_ms":1798017946533,"event":"fault_detected","id":4,"fault":"THERMAL_LIMIT","category":"THERMAL","severity":"WARNING","recoverable":false,"workload":"LanguageModel","subsystem":"policy engine","evidence":"state REDUCE_TOKENS","probable_cause":"unknown: no correlated evidence","supporting":[],"confidence":"none"}

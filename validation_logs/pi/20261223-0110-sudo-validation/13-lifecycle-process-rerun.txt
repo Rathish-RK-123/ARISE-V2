@@ -1,0 +1,66 @@
+INFO  host: Linux 6.18.65+rpt-rpi-v8 aarch64; Raspberry Pi 4 Model B Rev 1.5
+INFO  systemd 257; NO_SUBGROUP=0
+PASS  daemon reaches ARMED
+PASS  ARMED holds no device node or model file
+INFO  ARMED rss=12840kB threads=2 fds=6 cpu=0.0%
+PASS  worker is limited; the daemon is not (worker /user.slice/user-1000.slice/user@1000.service/app.slice/run-p79897-i79898.scope/arise-workloads/arised, daemon /user.slice/user-1000.slice/user@1000.service/app.slice/run-p79897-i79898.scope/main)
+PASS  NOMINAL CPU quota is the whole machine (cpu.max=400000)
+INFO  daemon cgroup /user.slice/user-1000.slice/user@1000.service/app.slice/run-p79897-i79898.scope/main cpu.max=max
+INFO  cycle 1: ACTIVE rss=13552kB threads=6 workers_rss=40620kB | ARMED rss=13500kB threads=2 fds=4 workers_rss=0kB
+PASS  worker is limited; the daemon is not (worker /user.slice/user-1000.slice/user@1000.service/app.slice/run-p79897-i79898.scope/arise-workloads/arised, daemon /user.slice/user-1000.slice/user@1000.service/app.slice/run-p79897-i79898.scope/main)
+PASS  NOMINAL CPU quota is the whole machine (cpu.max=400000)
+INFO  daemon cgroup /user.slice/user-1000.slice/user@1000.service/app.slice/run-p79897-i79898.scope/main cpu.max=max
+INFO  cycle 2: ACTIVE rss=13560kB threads=6 workers_rss=40608kB | ARMED rss=13512kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 3: ACTIVE rss=13564kB threads=6 workers_rss=40608kB | ARMED rss=13512kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 4: ACTIVE rss=13560kB threads=6 workers_rss=40408kB | ARMED rss=13512kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 5: ACTIVE rss=13564kB threads=6 workers_rss=40656kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 6: ACTIVE rss=13564kB threads=6 workers_rss=40608kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 7: ACTIVE rss=13564kB threads=6 workers_rss=40620kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 8: ACTIVE rss=13564kB threads=6 workers_rss=40608kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 9: ACTIVE rss=13564kB threads=6 workers_rss=40608kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 10: ACTIVE rss=13564kB threads=6 workers_rss=40652kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 11: ACTIVE rss=13564kB threads=6 workers_rss=40692kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 12: ACTIVE rss=13564kB threads=6 workers_rss=40692kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 13: ACTIVE rss=13564kB threads=6 workers_rss=40576kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 14: ACTIVE rss=13564kB threads=6 workers_rss=40600kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 15: ACTIVE rss=13564kB threads=6 workers_rss=40616kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 16: ACTIVE rss=13564kB threads=6 workers_rss=40608kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 17: ACTIVE rss=13564kB threads=6 workers_rss=40416kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 18: ACTIVE rss=13564kB threads=6 workers_rss=40688kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 19: ACTIVE rss=13564kB threads=6 workers_rss=40628kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 20: ACTIVE rss=13564kB threads=6 workers_rss=40684kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 21: ACTIVE rss=13564kB threads=6 workers_rss=40688kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 22: ACTIVE rss=13564kB threads=6 workers_rss=40596kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 23: ACTIVE rss=13564kB threads=6 workers_rss=40624kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 24: ACTIVE rss=13564kB threads=6 workers_rss=40620kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 25: ACTIVE rss=13564kB threads=6 workers_rss=40500kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 26: ACTIVE rss=13564kB threads=6 workers_rss=40652kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 27: ACTIVE rss=13564kB threads=6 workers_rss=40612kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 28: ACTIVE rss=13564kB threads=6 workers_rss=40428kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 29: ACTIVE rss=13564kB threads=6 workers_rss=40624kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 30: ACTIVE rss=13564kB threads=6 workers_rss=40604kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 31: ACTIVE rss=13564kB threads=6 workers_rss=40652kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 32: ACTIVE rss=13564kB threads=6 workers_rss=40608kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 33: ACTIVE rss=13564kB threads=6 workers_rss=40584kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 34: ACTIVE rss=13564kB threads=6 workers_rss=40616kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 35: ACTIVE rss=13564kB threads=6 workers_rss=40636kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 36: ACTIVE rss=13564kB threads=6 workers_rss=40668kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 37: ACTIVE rss=13564kB threads=6 workers_rss=40688kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 38: ACTIVE rss=13564kB threads=6 workers_rss=40628kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 39: ACTIVE rss=13564kB threads=6 workers_rss=40600kB | ARMED rss=13520kB threads=2 fds=4 workers_rss=0kB
+INFO  cycle 40: ACTIVE rss=13564kB threads=6 workers_rss=40636kB | ARMED rss=13516kB threads=2 fds=4 workers_rss=0kB
+PASS  40 activate/release cycles, daemon still running
+PASS  no cgroup errors
+PASS  ACTIVE threads are released
+INFO  ACTIVE soak 600s: inferences=2999 rss_start=54172kB rss_end=61072kB growth=6900kB cpu=1.0%
+INFO  readings: "temp_c":63.783,"power_w":null,"throttled":false,
+FAIL  memory grew 6900 kB
+PASS  SIGTERM while ACTIVE: exit 0
+PASS  SIGTERM during calibration: exit 0
+PASS  input lost: recovery gave up, daemon stays ARMED
+PASS  SIGTERM while degraded: exit 0
+PASS  fatal error: exit status 1
+PASS  no self-join deadlock
+PASS  systemd restarted the daemon (1 restart, active)
+
+RESULT: 1 check(s) failed

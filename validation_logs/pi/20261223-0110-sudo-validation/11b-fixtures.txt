@@ -1,0 +1,4 @@
+wrote /home/pi/ARISE-V2/scripts/../tests/fixtures/tiny_add.onnx 99 bytes
+wrote /home/pi/ARISE-V2/scripts/../tests/fixtures/heavy.onnx 97 bytes
+wrote /home/pi/ARISE-V2/scripts/../tests/fixtures/medium.onnx 97 bytes
+wrote /home/pi/ARISE-V2/scripts/../tests/fixtures/light.onnx 97 bytes

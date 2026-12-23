@@ -1,0 +1,13 @@
+INFO  midpoint: A=4 B=5 inferences; killing A's worker 142770
+INFO  end: A=11 B=11 inferences; temp 71 C
+PASS  daemon A survived its worker's death
+PASS  daemon B unaffected
+PASS  B kept inferring during and after A's fault (6 inferences)
+PASS  A recovered on its own (7 inferences after the kill)
+RESULT: 0 failed
+scripts/concurrent_workload_check.sh: line 1: 142751 Killed                  ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl; if [ -n "${ENFORCED:-}" ]; then
+    export ARISE_RESOURCE_ENFORCEMENT=required; exec systemd-run --user --scope -q -p Delegate=yes sh -c 'cg=/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup); mkdir "$cg/main" && echo $$ > "$cg/main/cgroup.procs" && exec "$@"' sh "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1;
+fi; exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 )
+scripts/concurrent_workload_check.sh: line 1: 142756 Killed                  ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl; if [ -n "${ENFORCED:-}" ]; then
+    export ARISE_RESOURCE_ENFORCEMENT=required; exec systemd-run --user --scope -q -p Delegate=yes sh -c 'cg=/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup); mkdir "$cg/main" && echo $$ > "$cg/main/cgroup.procs" && exec "$@"' sh "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1;
+fi; exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 )

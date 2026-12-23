@@ -1,0 +1,92 @@
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 19 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 13 tests from ContractParserTest
+[ RUN      ] ContractParserTest.ParsesValidContract
+[       OK ] ContractParserTest.ParsesValidContract (5 ms)
+[ RUN      ] ContractParserTest.ParsesExplicitAutostart
+[       OK ] ContractParserTest.ParsesExplicitAutostart (3 ms)
+[ RUN      ] ContractParserTest.RejectsMissingFile
+[       OK ] ContractParserTest.RejectsMissingFile (1 ms)
+[ RUN      ] ContractParserTest.RejectsMissingMission
+[       OK ] ContractParserTest.RejectsMissingMission (2 ms)
+[ RUN      ] ContractParserTest.RejectsEmptyModels
+[       OK ] ContractParserTest.RejectsEmptyModels (2 ms)
+[ RUN      ] ContractParserTest.RejectsMissingModelPath
+[       OK ] ContractParserTest.RejectsMissingModelPath (2 ms)
+[ RUN      ] ContractParserTest.DeferredCheckArmsWithMissingModelButActivationStillFails
+[       OK ] ContractParserTest.DeferredCheckArmsWithMissingModelButActivationStillFails (3 ms)
+[ RUN      ] ContractParserTest.RejectsInvertedThresholds
+[       OK ] ContractParserTest.RejectsInvertedThresholds (2 ms)
+[ RUN      ] ContractParserTest.RejectsMaxTempAboveTHard
+[       OK ] ContractParserTest.RejectsMaxTempAboveTHard (2 ms)
+[ RUN      ] ContractParserTest.Accepts1DInputShape
+[       OK ] ContractParserTest.Accepts1DInputShape (2 ms)
+[ RUN      ] ContractParserTest.Accepts4DInputShape
+[       OK ] ContractParserTest.Accepts4DInputShape (1 ms)
+[ RUN      ] ContractParserTest.RejectsEmptyInputShape
+[       OK ] ContractParserTest.RejectsEmptyInputShape (1 ms)
+[ RUN      ] ContractParserTest.RejectsNonPositiveDimension
+[       OK ] ContractParserTest.RejectsNonPositiveDimension (1 ms)
+[----------] 13 tests from ContractParserTest (32 ms total)
+
+[----------] 1 test from WorkloadLifecycleTest
+[ RUN      ] WorkloadLifecycleTest.RequiresArmingBeforeActivation
+[       OK ] WorkloadLifecycleTest.RequiresArmingBeforeActivation (0 ms)
+[----------] 1 test from WorkloadLifecycleTest (0 ms total)
+
+[----------] 5 tests from CalibrationTest
+[ RUN      ] CalibrationTest.CalibratesModelsAndProducesProfiles
+[2026-12-22 03:39:01.054] [arise] [info] [123653] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-22 03:39:01.054] [arise] [info] [123655] [CalibrationModule] Calibrating model: heavy
+[2026-12-22 03:39:01.054] [arise] [info] [123655] [CalibrationModule] heavy: FPS=33.333333 P99=30.000000ms Power=5.500000W
+[2026-12-22 03:39:01.054] [arise] [info] [123655] [CalibrationModule] Calibrating model: light
+[2026-12-22 03:39:01.054] [arise] [info] [123655] [CalibrationModule] light: FPS=66.666667 P99=15.000000ms Power=5.500000W
+[2026-12-22 03:39:01.054] [arise] [warning] [123655] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-22 03:39:01.054] [arise] [info] [123655] [CalibrationModule] Calibration complete
+[       OK ] CalibrationTest.CalibratesModelsAndProducesProfiles (9 ms)
+[ RUN      ] CalibrationTest.ValidatesAgainstContract
+[2026-12-22 03:39:01.066] [arise] [info] [123653] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-22 03:39:01.066] [arise] [info] [123657] [CalibrationModule] Calibrating model: heavy
+[2026-12-22 03:39:01.066] [arise] [info] [123657] [CalibrationModule] heavy: FPS=10.000000 P99=100.000000ms Power=5.500000W
+[2026-12-22 03:39:01.066] [arise] [info] [123657] [CalibrationModule] Calibrating model: light
+[2026-12-22 03:39:01.066] [arise] [info] [123657] [CalibrationModule] light: FPS=66.666667 P99=15.000000ms Power=5.500000W
+[2026-12-22 03:39:01.066] [arise] [warning] [123657] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-22 03:39:01.066] [arise] [warning] [123657] [CalibrationModule] Model heavy: FPS 10.000000 < min_rate 25.000000
+[2026-12-22 03:39:01.066] [arise] [warning] [123657] [CalibrationModule] Model heavy: P99 latency 100.000000ms > max 80.000000ms
+[2026-12-22 03:39:01.066] [arise] [info] [123657] [CalibrationModule] Calibration complete
+[       OK ] CalibrationTest.ValidatesAgainstContract (11 ms)
+[ RUN      ] CalibrationTest.PersistsToSQLite
+[2026-12-22 03:39:01.077] [arise] [info] [123653] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-22 03:39:01.077] [arise] [info] [123659] [CalibrationModule] Calibrating model: heavy
+[2026-12-22 03:39:01.077] [arise] [info] [123659] [CalibrationModule] heavy: FPS=33.333333 P99=30.000000ms Power=5.500000W
+[2026-12-22 03:39:01.077] [arise] [info] [123659] [CalibrationModule] Calibrating model: light
+[2026-12-22 03:39:01.077] [arise] [info] [123659] [CalibrationModule] light: FPS=66.666667 P99=15.000000ms Power=5.500000W
+[2026-12-22 03:39:01.077] [arise] [warning] [123659] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-22 03:39:01.077] [arise] [info] [123659] [CalibrationModule] Calibration complete
+[2026-12-22 03:39:01.172] [arise] [info] [123653] [CalibrationModule] Calibration data persisted to: test_calibration_persist.db
+[       OK ] CalibrationTest.PersistsToSQLite (106 ms)
+[ RUN      ] CalibrationTest.RefuseStartPolicyPublishesFatalError
+[2026-12-22 03:39:01.184] [arise] [info] [123653] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-22 03:39:01.184] [arise] [info] [123661] [CalibrationModule] Calibrating model: heavy
+[2026-12-22 03:39:01.184] [arise] [info] [123661] [CalibrationModule] heavy: FPS=10.000000 P99=100.000000ms Power=5.500000W
+[2026-12-22 03:39:01.184] [arise] [info] [123661] [CalibrationModule] Calibrating model: light
+[2026-12-22 03:39:01.184] [arise] [info] [123661] [CalibrationModule] light: FPS=10.000000 P99=100.000000ms Power=5.500000W
+[2026-12-22 03:39:01.184] [arise] [warning] [123661] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-22 03:39:01.184] [arise] [critical] [123661] [CalibrationModule] Calibration fatal error: Contract infeasible: all models violate constraints. Policy: refuse_start.
+[       OK ] CalibrationTest.RefuseStartPolicyPublishesFatalError (11 ms)
+[ RUN      ] CalibrationTest.RCFitProducesReasonableParams
+[2026-12-22 03:39:01.195] [arise] [info] [123653] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-22 03:39:01.196] [arise] [info] [123663] [CalibrationModule] Calibrating model: heavy
+[2026-12-22 03:39:01.196] [arise] [info] [123663] [CalibrationModule] heavy: FPS=33.333333 P99=30.000000ms Power=6.000000W
+[2026-12-22 03:39:01.196] [arise] [info] [123663] [CalibrationModule] Calibrating model: light
+[2026-12-22 03:39:01.196] [arise] [info] [123663] [CalibrationModule] light: FPS=66.666667 P99=15.000000ms Power=6.000000W
+[2026-12-22 03:39:01.196] [arise] [warning] [123663] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-22 03:39:01.196] [arise] [info] [123663] [CalibrationModule] Calibration complete
+[2026-12-22 03:39:01.290] [arise] [info] [123653] [CalibrationModule] Calibration data persisted to: test_calibration.db
+[       OK ] CalibrationTest.RCFitProducesReasonableParams (105 ms)
+[----------] 5 tests from CalibrationTest (244 ms total)
+
+[----------] Global test environment tear-down
+[==========] 19 tests from 3 test suites ran. (278 ms total)
+[  PASSED  ] 19 tests.

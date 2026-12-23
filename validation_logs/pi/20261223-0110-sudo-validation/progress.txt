@@ -1,0 +1,46 @@
+2026-12-23T03:55:18-05:00 09a lifecycle process start
+2026-12-23T04:07:56-05:00 09a exit 1
+2026-12-23T04:07:56-05:00 09b lifecycle inprocess start
+2026-12-23T04:20:29-05:00 09b exit 0
+2026-12-23T04:20:29-05:00 10a isolation start
+2026-12-23T04:22:04-05:00 10a exit 0
+2026-12-23T04:22:04-05:00 10b concurrent start
+2026-12-23T04:26:04-05:00 10b exit 1
+2026-12-23T04:26:04-05:00 10c soak start
+2026-12-23T04:57:06-05:00 10c exit 0
+2026-12-23T04:57:06-05:00 11 full ctest start
+2026-12-23T04:59:01-05:00 11 exit 8
+2026-12-23T04:59:02-05:00 11 tts exit 8
+2026-12-23T04:59:02-05:00 ALL DONE
+2026-12-23T05:03:13-05:00 12 reconfigure+build start
+2026-12-23T05:04:34-05:00 12 configure exit 0
+2026-12-23T05:24:52-05:00 12 build exit 0
+2026-12-23T05:24:53-05:00 12 install exit 0
+2026-12-23T05:24:55-05:00 12 setup exit 0
+2026-12-23T05:25:32-05:00 12 service run done
+2026-12-23T05:34:48-05:00 12r cleanup of wrong install (/usr/etc, /usr/var) start
+2026-12-23T05:34:50-05:00 12r configure exit 0
+2026-12-23T05:34:51-05:00 12r build exit 0
+2026-12-23T05:34:52-05:00 12r install exit 0
+2026-12-23T05:34:53-05:00 12r setup exit 2
+2026-12-23T05:35:01-05:00 12r service started: active
+2026-12-23T05:35:40-05:00 12r service run done
+2026-12-23T05:35:54-05:00 12r crash restart done
+2026-12-23T05:37:07-05:00 12r isolated service done
+2026-12-23T05:37:22-05:00 12r installed ctest exit 8
+2026-12-23T05:37:22-05:00 SERVICE PART 2 DONE
+2026-12-23T05:39:58-05:00 13 installed layout ctest exit 8
+2026-12-23T05:40:35-05:00 13 leaf limits done
+2026-12-23T05:53:17-05:00 13 lifecycle rerun exit 1
+2026-12-23T05:53:17-05:00 FINAL SEQUENCE DONE
+2026-12-23T05:57:00-05:00 14 growth required start
+2026-12-23T06:17:53-05:00 14 growth required done
+2026-12-23T06:17:53-05:00 14 growth off start
+2026-12-23T06:38:46-05:00 14 growth off done
+2026-12-23T06:38:46-05:00 GROWTH DONE
+2026-12-23T06:38:56-05:00 15 lifecycle split rerun start
+2026-12-23T06:51:49-05:00 15 lifecycle split exit 0
+2026-12-23T07:02:34-05:00 15 lifecycle 2-cycle exit 0
+2026-12-23T07:02:34-05:00 15 concurrent enforced start
+2026-12-23T07:06:35-05:00 15 concurrent enforced exit 0
+2026-12-23T07:06:35-05:00 FINAL2 DONE

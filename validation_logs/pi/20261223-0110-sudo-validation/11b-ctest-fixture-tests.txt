@@ -1,0 +1,59 @@
+Internal ctest changing into directory: /home/pi/ARISE-V2/build
+Test project /home/pi/ARISE-V2/build
+    Start  73: ONNXEngineTest.LoadsRealModelAndExecutesInference
+1/5 Test  #73: ONNXEngineTest.LoadsRealModelAndExecutesInference .............................................   Passed    0.14 sec
+    Start 112: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+2/5 Test #112: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput .....................................***Failed    0.03 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from PluginOutputBridgeTest
+[ RUN      ] PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+[2026-12-23 05:02:41.700] [arise] [info] [73948] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-23 05:02:41.700] [arise] [warning] [73948] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-23 05:02:41.704] [arise] [info] [73948] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-23 05:02:41.705] [arise] [info] [73948] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-23 05:02:41.705] [arise] [info] [73948] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-23 05:02:41.705] [arise] [info] [73948] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-23 05:02:41.706] [arise] [info] [73948] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-23 05:02:41.716] [arise] [info] [73948] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-23 05:02:41.717] [arise] [info] [73948] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-23 05:02:41.717] [arise] [info] [73948] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-23 05:02:41.717] [arise] [info] [73948] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-23 05:02:41.717] [arise] [info] [73948] [PluginManager] Activated plugin for workload: AnomalyDetection
+/home/pi/ARISE-V2/tests/plugin_input_contract_test.cpp:106: Failure
+Value of: model
+  Actual: false
+Expected: true
+Google Test trace:
+/home/pi/ARISE-V2/tests/plugin_input_contract_test.cpp:99: AnomalyDetection
+
+[  FAILED  ] PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput (23 ms)
+[----------] 1 test from PluginOutputBridgeTest (23 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (24 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+
+ 1 FAILED TEST
+
+    Start 117: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+3/5 Test #117: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup ...***Skipped   0.02 sec
+    Start 118: IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+4/5 Test #118: IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider ............   Passed    0.37 sec
+    Start 119: IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+5/5 Test #119: IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference ................   Passed    0.54 sec
+
+80% tests passed, 1 tests failed out of 5
+
+Total Test time (real) =   1.12 sec
+
+The following tests did not run:
+	117 - IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup (Skipped)
+
+The following tests FAILED:
+	112 - PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput (Failed)
+Errors while running CTest

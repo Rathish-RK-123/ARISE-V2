@@ -1,0 +1,20 @@
+delegated scope: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p38169-i38170.scope
+controllers available: cpu memory pids
+== steady / disabled (600 s)
+   start temperature 59 C after 20 s of cooling
+== steady / observe (600 s)
+   start temperature 59 C after 10 s of cooling
+== steady / adapt (600 s)
+   start temperature 59 C after 10 s of cooling
+| load | mode | inferences | latency mean / p95 ms | daemon CPU % | slowdowns (load / no load) | s to first slowdown |
+|---|---|---|---|---|---|---|
+| steady | disabled | 46 | 5572.2 / 6310.2 | 0.7 | 0 / 0 | [] |
+| steady | observe | 48 | 5643.3 / 6340.9 | 0.8 | 0 / 0 | [] |
+| steady | adapt | 45 | 6091.0 / 6333.9 | 0.8 | 0 / 14 | [] |
+
+| load | metric | MAE forecast | MAE no change | TP | FP | TN | FN |
+|---|---|---|---|---|---|---|---|
+| steady | cpu_pct | 0.8017 | 0.7875 | 0 | 0 | 563 | 0 |
+| steady | mem_available_mb | 0.5311 | 0.5012 | 0 | 0 | 564 | 0 |
+| steady | temp_c | 4.478 | 4.466 | 32 | 10 | 521 | 0 |
+| steady | latency_ms | 842.8 | 813.5 | 0 | 0 | 461 | 0 |

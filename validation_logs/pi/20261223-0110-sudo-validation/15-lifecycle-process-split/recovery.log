@@ -1,0 +1,64 @@
+[2026-12-23 06:51:25.739] [arise] [info] [134172] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/validation_logs/pi/20261223-0110-sudo-validation/15-lifecycle-process-split/contract.yaml
+[2026-12-23 06:51:25.740] [arise] [info] [134172] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-23 06:51:25.740] [arise] [warning] [134172] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-23 06:51:25.757] [arise] [info] [134172] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning, isolated)
+[2026-12-23 06:51:25.774] [arise] [info] [134172] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision, isolated)
+[2026-12-23 06:51:25.791] [arise] [info] [134172] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting, isolated)
+[2026-12-23 06:51:25.808] [arise] [info] [134172] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing, isolated)
+[2026-12-23 06:51:25.824] [arise] [info] [134172] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection, isolated)
+[2026-12-23 06:51:25.847] [arise] [info] [134172] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel, isolated)
+[2026-12-23 06:51:25.860] [arise] [info] [134172] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction, isolated)
+[2026-12-23 06:51:25.873] [arise] [info] [134172] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech, isolated)
+[2026-12-23 06:51:25.887] [arise] [info] [134172] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion, isolated)
+[2026-12-23 06:51:25.894] [arise] [info] [134172] [PluginIsolation] plugin worker restarted: arise_plugin_timeseries.so
+[2026-12-23 06:51:25.894] [arise] [info] [134172] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-23 06:51:25.894] [arise] [info] [134172] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-23 06:51:25.894] [arise] [info] [134172] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-23 06:51:26.095] [arise] [info] [134172] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-23 06:51:26.095] [arise] [info] [134172] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-23 06:51:26.096] [arise] [error] [134220] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-23 06:51:26.096] [arise] [info] [134172] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-23 06:51:26.096] [arise] [info] [134172] [InferenceManager] Preloading 1 models
+[2026-12-23 06:51:26.271] [arise] [info] [134172] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-23 06:51:26.271] [arise] [warning] [134172] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-23 06:51:26.271] [arise] [info] [134172] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-23 06:51:26.271] [arise] [info] [134239] [CalibrationModule] Calibrating model: patchtst
+[2026-12-23 06:51:27.215] [arise] [info] [134239] [CalibrationModule] patchtst: FPS=40.230014 P99=30.740355ms Power=0.000000W
+[2026-12-23 06:51:27.215] [arise] [warning] [134239] [CalibrationModule] Skipping thermal model calibration: no temp_reader or stress_load_fn
+[2026-12-23 06:51:27.215] [arise] [info] [134239] [CalibrationModule] Calibration complete
+[2026-12-23 06:51:27.224] [arise] [info] [134172] [ActionExecutor] Starting execution loop
+[2026-12-23 06:51:27.254] [arise] [info] [134286] [ActionExecutor] Inference #1 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 24.615265ms | Temp: 70.114000C | Power: n/a
+[2026-12-23 06:51:27.452] [arise] [info] [134286] [ActionExecutor] Inference #2 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 23.171075ms | Temp: 70.114000C | Power: n/a
+[2026-12-23 06:51:27.652] [arise] [info] [134286] [ActionExecutor] Inference #3 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 22.945225ms | Temp: 68.653000C | Power: n/a
+[2026-12-23 06:51:27.856] [arise] [info] [134286] [ActionExecutor] Inference #4 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 26.827725ms | Temp: 70.601000C | Power: n/a
+[2026-12-23 06:51:28.068] [arise] [info] [134286] [ActionExecutor] Inference #5 | State: NOMINAL | Model: patchtst | Backend: ONNX | Latency: 38.791019ms | Temp: 68.166000C | Power: n/a
+[2026-12-23 06:51:28.227] [arise] [critical] [134286] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-23 06:51:28.227] [arise] [error] [134286] [Diagnostics] Fault #1 INPUT_UNAVAILABLE category=PLUGIN severity=RECOVERABLE workload=TimeSeriesForecasting evidence=plugin did not produce workload inputs for model 'patchtst' | probable cause: unknown: no correlated evidence (confidence none)
+[2026-12-23 06:51:29.227] [arise] [critical] [134286] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-23 06:51:30.227] [arise] [critical] [134286] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-23 06:51:30.227] [arise] [info] [134286] [Recovery] recovery_planned INPUT_UNAVAILABLE workload=TimeSeriesForecasting reduce_rate after 0 ms attempt=1
+[2026-12-23 06:51:31.227] [arise] [info] [134286] [Recovery] recovery_started INPUT_UNAVAILABLE workload=TimeSeriesForecasting reduce_rate attempt=0
+[2026-12-23 06:51:31.227] [arise] [info] [134286] [Recovery] recovery_action_completed INPUT_UNAVAILABLE workload=TimeSeriesForecasting reduce_rate: rate limited to 1 Hz attempt=0
+[2026-12-23 06:51:31.427] [arise] [critical] [134286] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-23 06:51:31.427] [arise] [info] [134286] [Recovery] verification_failed INPUT_UNAVAILABLE workload=TimeSeriesForecasting plugin did not produce workload inputs for model 'patchtst' attempt=0
+[2026-12-23 06:51:31.427] [arise] [info] [134286] [Recovery] recovery_planned INPUT_UNAVAILABLE workload=TimeSeriesForecasting restart_workload after 1000 ms attempt=1
+[2026-12-23 06:51:32.627] [arise] [info] [134286] [Recovery] recovery_started INPUT_UNAVAILABLE workload=TimeSeriesForecasting restart_workload attempt=1
+[2026-12-23 06:51:32.663] [arise] [info] [134286] [PluginIsolation] plugin worker restarted: arise_plugin_timeseries.so
+[2026-12-23 06:51:32.664] [arise] [info] [134286] [InferenceManager] Preloading 1 models
+[2026-12-23 06:51:32.833] [arise] [info] [134286] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-23 06:51:32.833] [arise] [info] [134286] [Recovery] recovery_action_completed INPUT_UNAVAILABLE workload=TimeSeriesForecasting restart_workload attempt=0
+[2026-12-23 06:51:32.834] [arise] [critical] [134286] [ActionExecutor] Workload input acquisition failed: plugin did not produce workload inputs for model 'patchtst'
+[2026-12-23 06:51:32.834] [arise] [info] [134286] [Recovery] verification_failed INPUT_UNAVAILABLE workload=TimeSeriesForecasting plugin did not produce workload inputs for model 'patchtst' attempt=1
+[2026-12-23 06:51:32.834] [arise] [info] [134286] [Recovery] recovery_abandoned INPUT_UNAVAILABLE workload=TimeSeriesForecasting recovery options exhausted attempt=1
+[2026-12-23 06:51:33.930] [arise] [info] [134172] [main] Explicit deactivation accepted; releasing ACTIVE workload resources
+[2026-12-23 06:51:33.959] [arise] [info] [134172] [ActionExecutor] Stopped execution loop
+[2026-12-23 06:51:34.096] [arise] [info] [134172] [TelemetryEngine] Stopped telemetry loop
+[2026-12-23 06:51:34.125] [arise] [info] [134172] [main] Workload ARMED: ACTIVE resources have been released; explicit activation is required to resume
+[2026-12-23 06:51:34.127] [arise] [critical] [134172] [main] Workload unavailable after failed recovery; SIGUSR1 is required to try again
+[2026-12-23 06:51:34.227] [arise] [info] [134172] [main] ARISE edge daemon exiting gracefully

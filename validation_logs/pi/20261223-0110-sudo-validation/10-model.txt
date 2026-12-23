@@ -1,0 +1,2 @@
+MODEL=/home/pi/edge-ai-baseline/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
+-rw-rw-r-- 1 pi pi 668788096 Dec 17 12:11 /home/pi/edge-ai-baseline/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf

@@ -1,0 +1,37 @@
+echo "== startup"; script -qc "bash -c 'ARISE_RUN_DIR=$R ./build/arised > $R/out.txt 2>&1 & echo \$! > $R/pid; sleep 6; kill -USR1 \$(cat $R/pid); sleep 6; kill -0 \$(cat $R/pid) && echo alive-after-activation; kill -TERM \$(cat $R/pid); sleep 3'" /dev/null >/dev/null
+sed 's/\x1b\[[0-9;]*m//g' $R/out.txt | tr -d '\r' > $L-startup-default-config.log
+head -45 $L-startup-default-config.log | cut -c1-200
+git checkout -q arise.log; git status --short; pgrep -x arised || echo no-arised-left
+  [2m   | | | |   [0m    
+  [2m .-+-+-+-+-. [0m    [1;36m    _    ____  ___ ____  _____[0m
+  [2m-|  .---.  |-[0m    [1;36m   / \  |  _ \|_ _/ ___|| ____|[0m
+  [2m-|  |CPU|  |-[0m    [1;36m  / _ \ | |_) || |\___ \|  _|[0m
+  [2m-|  '---'  |-[0m    [1;36m / ___ \|  _ < | | ___) | |___[0m
+  [2m '-+-+-+-+-' [0m    [1;36m/_/   \_\_| \_\___|____/|_____|[0m
+  [2m   | | | |   [0m    
+                     Adaptive Runtime for Inference Service Continuity
+
+[1;37m           .:########:.[0m              [2m  workloads managed by ARISE[0m
+[1;37m         .##############.[0m            [2m (o) Vision       [>_] LLM[0m
+[1;37m        ###'  '####'  '###[0m           [2m ((o)) ASR/TTS    Aa NLP[0m
+[1;37m        ##  ()  ##  ()  ##[0m           [2m /\/\ Forecast    _/\_ Anomaly[0m
+[1;37m        ###.  .'  '.  .###[0m           [2m <o_o> Robotics   @-> RL[0m
+[33m        ###<   \/\/   >###[0m           [2m    \       |       |       /[0m
+[1;37m        ####'.      .'####[0m           [2m     v      v       v      v[0m
+[1;37m       ####    '--'    ####[0m          [2m .----------.       .-------------.[0m
+[1;37m     .####'            '####.[0m        [2m |   CPU    |<=====>| GPU/accel   |[0m
+[1;37m    .####                ####.[0m       [2m | scheduler|       | detected    |[0m
+[1;37m   .####                  ####.[0m      [2m '-----+----'       '------+------'[0m
+[1;37m  ####/|                  |\####[0m     [2m       |                   |[0m
+[1;37m  ##'  |                  |  '##[0m     [2m       '---------+---------'[0m
+[1;37m       \                  /[0m          [2m                 v[0m
+[33m   ____/'.              .'\____[0m      [2m          .---------------.[0m
+[33m  /       '.__________.'       \[0m     [2m          | MEMORY (RAM) |[0m
+[33m  '-------'            '-------'[0m     [2m          '---------------'[0m
+[2m------------------------------------------------------------------------[0m
+  [2mVersion     [0m 0.1.0 (aarch64, 14.2.0)
+  [2mBoard       [0m Raspberry Pi 4 Model B Rev 1.5
+  [2mCPU         [0m 4 cores
+  [2mMemory      [0m 8 GB RAM
+  [2mAccelerator [0m DRM v3d, DRM vc4-drm (present; ARISE backends use the CPU)
+  [2mRuntime     [0m not running

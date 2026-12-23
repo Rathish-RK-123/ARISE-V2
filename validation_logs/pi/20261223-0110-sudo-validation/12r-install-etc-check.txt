@@ -1,0 +1,4 @@
+4
+-- Installing: /etc/arise/arise.yaml
+-- Installing: /var/lib/arise/models/timeseries
+-- Installing: /var/lib/arise/models/timeseries/granite-patchtst-int8.onnx

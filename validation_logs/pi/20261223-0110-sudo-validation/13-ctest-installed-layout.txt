@@ -1,0 +1,19 @@
+Internal ctest changing into directory: /home/pi/ARISE-V2/build
+Test project /home/pi/ARISE-V2/build
+    Start 112: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+1/2 Test #112: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput ...   Passed   13.32 sec
+    Start 291: InstalledLayout.IsSelfContained
+2/2 Test #291: InstalledLayout.IsSelfContained .............................***Failed    0.53 sec
+CMake Error at /home/pi/ARISE-V2/tests/installed_layout_check.cmake:20 (message):
+  no plugins were installed
+
+
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =  13.91 sec
+
+The following tests FAILED:
+	291 - InstalledLayout.IsSelfContained (Failed)
+Errors while running CTest

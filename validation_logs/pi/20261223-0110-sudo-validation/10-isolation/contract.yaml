@@ -1,0 +1,22 @@
+# TinyLlama (or any GGUF chat model using the same template) as an ARISE
+# workload. Put the model next to this file or give an absolute path.
+# Needs the plugin built with -DARISE_LLAMA_CPP_DIR=<llama.cpp checkout>.
+arise_contract:
+  mission: language_model_service
+  version: '1'
+  workload_type: LanguageModel
+  autostart: false
+  # Run the model in its own process: a crash or hang cannot take the daemon
+  # down, and releasing the workload returns all of its memory.
+  plugin_isolation: process
+  constraints: {min_rate: 0.05, max_latency_p99_ms: 120000, min_quality_score: 0.1, max_power_w: 15, max_temp_c: 78}
+  priority_order: [latency]
+  model_degradation_order: [tinyllama]
+  models:
+    - {id: tinyllama, path: /home/pi/edge-ai-baseline/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf, backend: LlamaCpp, quality_score: 0.5, input_shape: [1]}
+  degradation_steps: [{action: reduce_fps}]
+  calibration: {n_warmup: 0, n_measure: 2}
+  policy: {control_interval_ms: 200, prediction_horizon_steps: 0}
+  safety: {hardware_trip_c: 85, register_kernel_trip: false}
+  recovery: {inference_timeout_ms: 20000}
+  predictive: {enabled: true, adapt: false, horizon_s: 10}

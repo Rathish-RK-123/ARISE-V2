@@ -1,0 +1,111 @@
+delegated scope: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p2278-i2279.scope
+controllers available: cpu memory pids
+Internal ctest changing into directory: /home/pi/ARISE-V2/build
+Test project /home/pi/ARISE-V2/build
+      Start 117: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup
+ 1/23 Test #117: IntegrationRuntimeLoopTest.ActionExecutorUsesPluginOwnedPatchTSTInputAndRealDelegatedCgroup ...   Passed    1.16 sec
+      Start 118: IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+ 2/23 Test #118: IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider ............***Failed    0.02 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IntegrationRuntimeLoopTest
+[ RUN      ] IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+unknown file: Failure
+C++ exception with description "models[heavy].path: file not found: tests/fixtures/heavy.onnx" thrown in the test body.
+
+[  FAILED  ] IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider (8 ms)
+[----------] 1 test from IntegrationRuntimeLoopTest (8 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (8 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider
+
+ 1 FAILED TEST
+
+      Start 119: IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+ 3/23 Test #119: IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference ................***Failed    0.42 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from IntegrationRuntimeLoopTest
+[ RUN      ] IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-23 03:54:29.116] [arise] [info] [2295] [TelemetryEngine] Starting 200ms telemetry loop
+[2026-12-23 03:54:29.116] [arise] [error] [2297] [TelemetryEngine] Failed to read power
+[2026-12-23 03:54:29.516] [arise] [info] [2295] [TelemetryEngine] Stopped telemetry loop
+/home/pi/ARISE-V2/tests/integration_runtime_loop_test.cpp:278: Failure
+Value of: fs::exists(model_path)
+  Actual: false
+Expected: true
+tiny_add.onnx must exist for zero-mock test
+
+[  FAILED  ] IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference (407 ms)
+[----------] 1 test from IntegrationRuntimeLoopTest (407 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (407 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference
+
+ 1 FAILED TEST
+
+      Start 164: ResourceArbiterPolicyTest.QuotaScalesWithTheTenantsFullQuota
+ 4/23 Test #164: ResourceArbiterPolicyTest.QuotaScalesWithTheTenantsFullQuota ..................................   Passed    0.02 sec
+      Start 165: ResourceArbiterPolicyTest.LowPriorityIsThrottledFirstAndCriticalLast
+ 5/23 Test #165: ResourceArbiterPolicyTest.LowPriorityIsThrottledFirstAndCriticalLast ..........................   Passed    0.00 sec
+      Start 166: CGroupManagerTest.DetectsActualCgroupV2Hierarchy
+ 6/23 Test #166: CGroupManagerTest.DetectsActualCgroupV2Hierarchy ..............................................   Passed    0.00 sec
+      Start 167: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot
+ 7/23 Test #167: CGroupManagerTest.NeverTreatsTmpAsACgroupRoot .................................................   Passed    0.00 sec
+      Start 168: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation
+ 8/23 Test #168: CGroupManagerTest.RejectsTraversalAndInvalidLimitsBeforeKernelMutation ........................   Passed    0.00 sec
+      Start 169: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback
+ 9/23 Test #169: CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback .........................***Skipped   0.01 sec
+      Start 170: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess
+10/23 Test #170: CGroupManagerIntegrationTest.CreatesKernelCgroupsWritesAndReadsBackLimitsAndAttachesProcess ...   Passed    0.02 sec
+      Start 171: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations
+11/23 Test #171: CGroupManagerIntegrationTest.SerializesConcurrentRealCgroupOperations .........................   Passed    0.01 sec
+      Start 172: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads
+12/23 Test #172: ResourceArbiterIntegrationTest.RebalanceChangesKernelVisibleAllocationsForTwoWorkloads ........   Passed    0.51 sec
+      Start 207: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself
+13/23 Test #207: StabilityRegression.FatalErrorInsideExecutorLoopDoesNotJoinItself .............................   Passed    0.26 sec
+      Start 208: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate
+14/23 Test #208: StabilityRegression.PluginDegradedStateNotifiesPluginAndLowersRate ............................   Passed    4.22 sec
+      Start 209: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy
+15/23 Test #209: StabilityRegression.MissingTemperatureRaisesDiagnosticRecordAndHoldsPolicy ....................   Passed    5.84 sec
+      Start 210: StabilityRegression.SensorMonitorClassifiesAndClears
+16/23 Test #210: StabilityRegression.SensorMonitorClassifiesAndClears ..........................................   Passed    0.02 sec
+      Start 211: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi
+17/23 Test #211: StabilityRegression.ThermalZoneSelectionSkipsJetsonPlaceholderAndKeepsPi ......................   Passed    0.02 sec
+      Start 212: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements
+18/23 Test #212: StabilityRegression.MissingReadingsAreFlaggedNotZeroMeasurements ..............................   Passed    0.23 sec
+      Start 213: StabilityRegression.CalibrationCanBeCancelled
+19/23 Test #213: StabilityRegression.CalibrationCanBeCancelled .................................................   Passed    0.07 sec
+      Start 214: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever
+20/23 Test #214: StabilityRegression.FinishedInferenceRequestsAreNotRetainedForever ............................   Passed    0.34 sec
+      Start 215: StabilityRegression.EngineShutdownNeverHangs
+21/23 Test #215: StabilityRegression.EngineShutdownNeverHangs ..................................................   Passed    0.28 sec
+      Start 216: StabilityRegression.ThermalLimitOverrideCanOnlyMakeThrottlingEarlier
+22/23 Test #216: StabilityRegression.ThermalLimitOverrideCanOnlyMakeThrottlingEarlier ..........................   Passed    0.01 sec
+      Start 217: StabilityRegression.CgroupReleaseAllowsReactivation
+23/23 Test #217: StabilityRegression.CgroupReleaseAllowsReactivation ...........................................   Passed    0.03 sec
+
+91% tests passed, 2 tests failed out of 23
+
+Total Test time (real) =  13.61 sec
+
+The following tests did not run:
+	169 - CGroupManagerTest.ReportsUndelegatedKernelPermissionInsteadOfFallback (Skipped)
+
+The following tests FAILED:
+	118 - IntegrationRuntimeLoopTest.RefusesToFabricateInputsWhenSelectedPluginHasNoProvider (Failed)
+	119 - IntegrationRuntimeLoopTest.ZeroMockEndToEndRealHardwareSensorsAndONNXInference (Failed)
+Errors while running CTest

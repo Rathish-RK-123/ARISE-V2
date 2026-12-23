@@ -1,0 +1,29 @@
+INFO  host: Linux 6.18.65+rpt-rpi-v8 aarch64; Raspberry Pi 4 Model B Rev 1.5
+INFO  systemd 257; NO_SUBGROUP=0
+PASS  daemon reaches ARMED
+PASS  ARMED holds no device node or model file
+INFO  ARMED rss=12840kB threads=2 fds=6 cpu=0.0%
+PASS  worker is limited; the daemon is not (worker /user.slice/user-1000.slice/user@1000.service/app.slice/run-p135011-i135012.scope/arise-workloads/arised, daemon /user.slice/user-1000.slice/user@1000.service/app.slice/run-p135011-i135012.scope/main)
+PASS  NOMINAL CPU quota is the whole machine (cpu.max=400000)
+INFO  daemon cgroup /user.slice/user-1000.slice/user@1000.service/app.slice/run-p135011-i135012.scope/main cpu.max=max
+INFO  cycle 1: ACTIVE rss=13552kB threads=6 workers_rss=40604kB | ARMED rss=13496kB threads=2 fds=4 workers_rss=0kB
+PASS  worker is limited; the daemon is not (worker /user.slice/user-1000.slice/user@1000.service/app.slice/run-p135011-i135012.scope/arise-workloads/arised, daemon /user.slice/user-1000.slice/user@1000.service/app.slice/run-p135011-i135012.scope/main)
+PASS  NOMINAL CPU quota is the whole machine (cpu.max=400000)
+INFO  daemon cgroup /user.slice/user-1000.slice/user@1000.service/app.slice/run-p135011-i135012.scope/main cpu.max=max
+INFO  cycle 2: ACTIVE rss=13560kB threads=6 workers_rss=40620kB | ARMED rss=13508kB threads=2 fds=4 workers_rss=0kB
+PASS  2 activate/release cycles, daemon still running
+PASS  no cgroup errors
+PASS  ACTIVE threads are released
+INFO  ACTIVE soak 600s: inferences=2999 rss_start=54260kB rss_end=56644kB growth=2384kB cpu=1.0%
+INFO    split: daemon 13568 -> 13568 kB (0), workers 40692 -> 43076 kB (2384)
+INFO  readings: "temp_c":65.731,"power_w":null,"throttled":false,
+PASS  memory growth below 4 MB during soak
+PASS  SIGTERM while ACTIVE: exit 0
+PASS  SIGTERM during calibration: exit 0
+PASS  input lost: recovery gave up, daemon stays ARMED
+PASS  SIGTERM while degraded: exit 0
+PASS  fatal error: exit status 1
+PASS  no self-join deadlock
+PASS  systemd restarted the daemon (1 restart, active)
+
+RESULT: all checks passed

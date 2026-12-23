@@ -1,0 +1,8 @@
+{
+  "lifecycle_state": "ARMED",
+  "workload_type": "TimeSeriesForecasting",
+  "autostart": false,
+  "active": false,
+  "health_state": "DEGRADED",
+  "degraded_reason": "recovery failed; see /home/pi/ARISE-V2/validation_logs/pi/20261223-0110-sudo-validation/15-lifecycle-process-split/run-recovery/diagnostics.jsonl"
+}

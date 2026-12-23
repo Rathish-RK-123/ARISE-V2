@@ -3,6 +3,7 @@
 # real model, run at the same time. At the midpoint the worker of daemon A is
 # killed (SIMULATED fault). Daemon B must keep inferring and A must recover.
 # Usage: concurrent_workload_check.sh BUILD_DIR MODEL.gguf OUT_DIR [SECONDS]
+# Env: ENFORCED=1  run both daemons with kernel resource enforcement, each in its own delegated scope
 set -uo pipefail
 BUILD=$(realpath "$1"); MODEL=$(realpath "$2"); OUT=$3; SECS=${4:-240}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -13,6 +14,14 @@ for w in A B; do
     ln -sf "$BUILD/arise_plugin_llm.so" "$d/plugins/"
     sed "s#path: [^,]*\.gguf#path: $MODEL#" "$REPO/configs/llm_workload.yaml" > "$d/contract.yaml"
     ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl
+      if [ -n "${ENFORCED:-}" ]; then
+          # Kernel limits on: each daemon needs its own delegated cgroup scope, as it has
+          # as a systemd service. Two daemons in one scope collide on the cgroup name.
+          export ARISE_RESOURCE_ENFORCEMENT=required
+          exec systemd-run --user --scope -q -p Delegate=yes sh -c \
+              'cg=/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup); mkdir "$cg/main" && echo $$ > "$cg/main/cgroup.procs" && exec "$@"' \
+              sh "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1
+      fi
       exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 ) & PID[$w]=$!
 done
 trap 'kill -9 ${PID[A]} ${PID[B]} 2>/dev/null; pkill -9 -P ${PID[A]} 2>/dev/null; pkill -9 -P ${PID[B]} 2>/dev/null' EXIT

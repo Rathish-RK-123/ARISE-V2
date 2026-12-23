@@ -1,0 +1,2 @@
+stopped: inactive; leftover: none
+grep: /etc/arise/arise.env: Permission denied

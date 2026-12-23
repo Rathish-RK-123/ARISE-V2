@@ -1,0 +1,49 @@
+     | | | |       
+   .-+-+-+-+-.         _    ____  ___ ____  _____
+  -|  .---.  |-       / \  |  _ \|_ _/ ___|| ____|
+  -|  |CPU|  |-      / _ \ | |_) || |\___ \|  _|
+  -|  '---'  |-     / ___ \|  _ < | | ___) | |___
+   '-+-+-+-+-'     /_/   \_\_| \_\___|____/|_____|
+     | | | |       
+                     Adaptive Runtime for Inference Service Continuity
+
+           .:########:.                workloads managed by ARISE
+         .##############.             (o) Vision       [>_] LLM
+        ###'  '####'  '###            ((o)) ASR/TTS    Aa NLP
+        ##  ()  ##  ()  ##            /\/\ Forecast    _/\_ Anomaly
+        ###.  .'  '.  .###            <o_o> Robotics   @-> RL
+        ###<   \/\/   >###               \       |       |       /
+        ####'.      .'####                v      v       v      v
+       ####    '--'    ####           .----------.       .-------------.
+     .####'            '####.         |   CPU    |<=====>| GPU/accel   |
+    .####                ####.        | scheduler|       | detected    |
+   .####                  ####.       '-----+----'       '------+------'
+  ####/|                  |\####            |                   |
+  ##'  |                  |  '##            '---------+---------'
+       \                  /                           v
+   ____/'.              .'\____                .---------------.
+  /       '.__________.'       \               | MEMORY (RAM) |
+  '-------'            '-------'               '---------------'
+------------------------------------------------------------------------
+  Version      0.1.0 (aarch64, 14.2.0)
+  Board        Raspberry Pi 4 Model B Rev 1.5
+  CPU          4 cores
+  Memory       8 GB RAM
+  Accelerator  DRM v3d, DRM vc4-drm (present; ARISE backends use the CPU)
+[2026-12-22 03:39:43.616] [arise] [info] [123702] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/configs/arise.yaml
+[2026-12-22 03:39:43.619] [arise] [warning] [123702] [main] Model not installed (workload cannot be activated until it is): patchtst: /var/lib/arise/models/timeseries/granite-patchtst-int8.onnx
+[2026-12-22 03:39:43.619] [arise] [info] [123702] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-22 03:39:43.619] [arise] [warning] [123702] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-22 03:39:43.620] [arise] [info] [123702] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-22 03:39:43.621] [arise] [info] [123702] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-22 03:39:43.622] [arise] [info] [123702] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-22 03:39:43.623] [arise] [info] [123702] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-22 03:39:43.623] [arise] [info] [123702] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-22 03:39:43.643] [arise] [info] [123702] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-22 03:39:43.644] [arise] [info] [123702] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-22 03:39:43.644] [arise] [info] [123702] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-22 03:39:43.644] [arise] [info] [123702] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-22 03:39:43.644] [arise] [info] [123702] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-22 03:39:43.645] [arise] [info] [123702] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-22 03:39:43.645] [arise] [info] [123702] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-22 03:39:46.646] [arise] [info] [123702] [main] ARISE edge daemon exiting gracefully

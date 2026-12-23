@@ -1,0 +1,11 @@
+delegated scope: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/run-p35015-i35016.scope
+controllers available: cpu memory pids
+INFO  midpoint: A=5 B=0 inferences; killing A's worker 35046
+INFO  end: A=13 B=0 inferences; temp 64 C
+PASS  daemon A survived its worker's death
+PASS  daemon B unaffected
+FAIL  B stalled (0)
+PASS  A recovered on its own (8 inferences after the kill)
+RESULT: 1 failed
+/home/pi/ARISE-V2/scripts/concurrent_workload_check.sh: line 1: 35031 Killed                  ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl; exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 )
+/home/pi/ARISE-V2/scripts/concurrent_workload_check.sh: line 1: 35037 Killed                  ( export ARISE_PLUGIN_DIR=$d/plugins ARISE_RUN_DIR=$d/run ARISE_DIAGNOSTICS_PATH=$d/run/diagnostics.jsonl; exec "$BUILD/arised" "$d/contract.yaml" > "$d/arised.log" 2>&1 )

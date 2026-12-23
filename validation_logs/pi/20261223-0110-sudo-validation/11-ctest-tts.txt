@@ -1,0 +1,46 @@
+Internal ctest changing into directory: /home/pi/ARISE-V2/build
+Test project /home/pi/ARISE-V2/build
+    Start 121: TTSEngineTest.SynthesizesAudioFromTextFixture
+1/7 Test #121: TTSEngineTest.SynthesizesAudioFromTextFixture .........................   Passed    0.04 sec
+    Start 122: TTSEngineTest.AsyncSynthesisKeepsControlTicksBelow200msAndRssStable
+2/7 Test #122: TTSEngineTest.AsyncSynthesisKeepsControlTicksBelow200msAndRssStable ...   Passed    0.79 sec
+    Start 123: TTSPluginTest.ManifestAndMetrics
+3/7 Test #123: TTSPluginTest.ManifestAndMetrics ......................................   Passed    0.03 sec
+    Start 124: TTSPluginTest.CAbiSynthesizesAndTransfersOwnedPcm
+4/7 Test #124: TTSPluginTest.CAbiSynthesizesAndTransfersOwnedPcm .....................   Passed    0.04 sec
+    Start 125: TTSPluginTest.DegradationAndRecoveryChangeActualPcmDuration
+5/7 Test #125: TTSPluginTest.DegradationAndRecoveryChangeActualPcmDuration ...........   Passed    0.09 sec
+    Start 126: TTSPluginTest.DynamicLibraryCAbiSynthesizesAndFreesOwnedPcm
+6/7 Test #126: TTSPluginTest.DynamicLibraryCAbiSynthesizesAndFreesOwnedPcm ...........   Passed    0.05 sec
+    Start 183: RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+7/7 Test #183: RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd ...........***Failed    0.01 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from RuntimePhase3Test
+[ RUN      ] RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+/home/pi/ARISE-V2/tests/phase3_runtime_test.cpp:779: Failure
+Value of: fs::is_regular_file(tts_model)
+  Actual: false
+Expected: true
+
+[  FAILED  ] RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd (1 ms)
+[----------] 1 test from RuntimePhase3Test (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd
+
+ 1 FAILED TEST
+
+
+86% tests passed, 1 tests failed out of 7
+
+Total Test time (real) =   1.09 sec
+
+The following tests FAILED:
+	183 - RuntimePhase3Test.OrchestratesRealESpeakTTSWorkloadEndToEnd (Failed)
+Errors while running CTest

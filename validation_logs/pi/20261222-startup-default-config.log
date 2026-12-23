@@ -1,0 +1,29 @@
+[2026-12-22 03:39:15.556] [arise] [info] [123676] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/configs/arise.yaml
+[2026-12-22 03:39:15.559] [arise] [warning] [123676] [main] Model not installed (workload cannot be activated until it is): patchtst: /var/lib/arise/models/timeseries/granite-patchtst-int8.onnx
+[2026-12-22 03:39:15.560] [arise] [info] [123676] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-22 03:39:15.560] [arise] [warning] [123676] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-22 03:39:15.561] [arise] [info] [123676] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning)
+[2026-12-22 03:39:15.562] [arise] [info] [123676] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision)
+[2026-12-22 03:39:15.563] [arise] [info] [123676] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting)
+[2026-12-22 03:39:15.563] [arise] [info] [123676] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing)
+[2026-12-22 03:39:15.564] [arise] [info] [123676] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection)
+[2026-12-22 03:39:15.585] [arise] [info] [123676] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel)
+[2026-12-22 03:39:15.585] [arise] [info] [123676] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction)
+[2026-12-22 03:39:15.586] [arise] [info] [123676] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech)
+[2026-12-22 03:39:15.586] [arise] [info] [123676] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion)
+[2026-12-22 03:39:15.586] [arise] [info] [123676] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-22 03:39:15.586] [arise] [info] [123676] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-22 03:39:15.586] [arise] [info] [123676] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-22 03:39:21.592] [arise] [info] [123676] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[2026-12-22 03:39:21.593] [arise] [error] [123676] [Diagnostics] Fault #1 ACTIVATION_FAILURE category=LIFECYCLE severity=RECOVERABLE workload=TimeSeriesForecasting evidence=Cannot activate workload, model file missing: models[patchtst].path: file not found: /var/lib/arise/models/timeseries/granite-patchtst-int8.onnx | probable cause: unknown: no correlated evidence (confidence none)
+[2026-12-22 03:39:21.593] [arise] [error] [123676] [Diagnostics] Cannot write /var/lib/arise/diagnostics.jsonl
+[2026-12-22 03:39:21.593] [arise] [info] [123676] [Recovery] activation_retry_planned ACTIVATION_FAILURE workload=TimeSeriesForecasting 1000 ms attempt=1
+[2026-12-22 03:39:21.593] [arise] [error] [123676] [Diagnostics] Cannot write /var/lib/arise/diagnostics.jsonl
+[2026-12-22 03:39:22.594] [arise] [info] [123676] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[2026-12-22 03:39:22.595] [arise] [info] [123676] [Recovery] activation_retry_planned ACTIVATION_FAILURE workload=TimeSeriesForecasting 2000 ms attempt=2
+[2026-12-22 03:39:22.595] [arise] [error] [123676] [Diagnostics] Cannot write /var/lib/arise/diagnostics.jsonl
+[2026-12-22 03:39:24.597] [arise] [info] [123676] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[2026-12-22 03:39:24.597] [arise] [info] [123676] [Recovery] recovery_abandoned ACTIVATION_FAILURE workload=TimeSeriesForecasting activation retries exhausted attempt=2
+[2026-12-22 03:39:24.597] [arise] [error] [123676] [Diagnostics] Cannot write /var/lib/arise/diagnostics.jsonl
+[2026-12-22 03:39:24.597] [arise] [error] [123676] [Diagnostics] Cannot write /var/lib/arise/diagnostics.jsonl
+[2026-12-22 03:39:27.600] [arise] [info] [123676] [main] ARISE edge daemon exiting gracefully

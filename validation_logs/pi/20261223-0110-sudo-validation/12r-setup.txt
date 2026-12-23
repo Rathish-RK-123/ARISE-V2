@@ -1,0 +1,8 @@
+ls: cannot open directory '/etc/arise': Permission denied
+/var/lib/arise/models:
+total 20
+drwxr-xr-x 2 arise arise 4096 Dec 23 05:34 anomaly
+drwxr-xr-x 2 arise arise 4096 Dec 23 05:34 nlp
+drwxr-xr-x 2 arise arise 4096 Dec 23 05:34 rl
+drwxr-xr-x 2 arise arise 4096 Dec 23 05:34 sensor_fusion
+drwxr-xr-x 2 arise arise 4096 Dec 23 05:34 timeseries

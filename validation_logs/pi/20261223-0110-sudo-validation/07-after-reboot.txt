@@ -1,0 +1,4 @@
+cgroup_disable=memory
+cgroup_enable=memory
+cpuset cpu io memory pids
+cpu memory pids

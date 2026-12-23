@@ -1,0 +1,18 @@
+{
+  "mode": "disabled",
+  "load": "steady",
+  "inferences": 46,
+  "latency_ms": {
+    "mean": 5572.2,
+    "p50": 6232.7,
+    "p95": 6310.2
+  },
+  "daemon_cpu_pct_of_one_core": 0.7,
+  "max_rss_mb": 12.9,
+  "load_windows": 0,
+  "slowdowns": 0,
+  "relaxations": 0,
+  "slowdowns_during_load": 0,
+  "slowdowns_without_load": 0,
+  "seconds_from_load_start_to_slowdown": []
+}

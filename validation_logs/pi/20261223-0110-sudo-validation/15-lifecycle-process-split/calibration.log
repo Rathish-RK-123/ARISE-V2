@@ -1,0 +1,35 @@
+[2026-12-23 06:51:22.679] [arise] [info] [134066] [main] ARISE edge daemon starting with configuration: /home/pi/ARISE-V2/validation_logs/pi/20261223-0110-sudo-validation/15-lifecycle-process-split/contract-slow.yaml
+[2026-12-23 06:51:22.681] [arise] [info] [134066] [PluginManager] Discovering plugins in directory: /home/pi/ARISE-V2/build
+[2026-12-23 06:51:22.681] [arise] [warning] [134066] [PluginManager] No plugin trust list: plugin files are not verified
+[2026-12-23 06:51:22.698] [arise] [info] [134066] [PluginManager] Discovered plugin: Reinforcement Learning Policy Plugin v1.0.0 (Workload: ReinforcementLearning, isolated)
+[2026-12-23 06:51:22.715] [arise] [info] [134066] [PluginManager] Discovered plugin: ComputerVision Reference Plugin v1.0.0 (Workload: ComputerVision, isolated)
+[2026-12-23 06:51:22.732] [arise] [info] [134066] [PluginManager] Discovered plugin: Time-Series PatchTST Plugin v1.0.0 (Workload: TimeSeriesForecasting, isolated)
+[2026-12-23 06:51:22.749] [arise] [info] [134066] [PluginManager] Discovered plugin: NaturalLanguageProcessing Reference Plugin v1.0.0 (Workload: NaturalLanguageProcessing, isolated)
+[2026-12-23 06:51:22.765] [arise] [info] [134066] [PluginManager] Discovered plugin: Anomaly Detection Isolation Forest Plugin v1.0.0 (Workload: AnomalyDetection, isolated)
+[2026-12-23 06:51:22.788] [arise] [info] [134066] [PluginManager] Discovered plugin: llama.cpp Language Model Plugin v1.0.0 (Workload: LanguageModel, isolated)
+[2026-12-23 06:51:22.802] [arise] [info] [134066] [PluginManager] Discovered plugin: Robotics Workload Abstraction Plugin v1.0.0 (Workload: RoboticsWorkloadAbstraction, isolated)
+[2026-12-23 06:51:22.815] [arise] [info] [134066] [PluginManager] Discovered plugin: TextToSpeech Reference Plugin v1.0.0 (Workload: TextToSpeech, isolated)
+[2026-12-23 06:51:22.828] [arise] [info] [134066] [PluginManager] Discovered plugin: Weighted Sensor Fusion Plugin v1.0.0 (Workload: SensorFusion, isolated)
+[2026-12-23 06:51:22.835] [arise] [info] [134066] [PluginIsolation] plugin worker restarted: arise_plugin_timeseries.so
+[2026-12-23 06:51:22.835] [arise] [info] [134066] [PluginManager] Activated plugin for workload: TimeSeriesForecasting
+[2026-12-23 06:51:22.836] [arise] [info] [134066] [main] Workload ARMED: contract and plugin are validated; no device, model, calibration, or inference resource has been acquired
+[2026-12-23 06:51:22.836] [arise] [info] [134066] [main] Contract autostart=false; workload remains ARMED until SIGUSR1 (systemctl kill -s USR1 arised)
+[2026-12-23 06:51:23.036] [arise] [info] [134066] [main] Explicit activation accepted; entering ACTIVE workload lifecycle state
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-23 06:51:23.037] [arise] [info] [134066] [TelemetryEngine] Starting 200ms telemetry loop
+[ARISE Discovery] Selected Sysfs thermal zone: cpu-thermal at /sys/class/thermal/thermal_zone0/temp
+[2026-12-23 06:51:23.037] [arise] [error] [134114] [TelemetryEngine] Failed to read power
+[ARISE Discovery] Selected Hwmon temp sensor: cpu_thermal at /sys/class/hwmon/hwmon0/temp1_input
+[ARISE Discovery] Selected CPU freq sensor: /sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq
+[2026-12-23 06:51:23.037] [arise] [info] [134066] [SafetyLayer] Independent thermal safety monitor started
+[2026-12-23 06:51:23.038] [arise] [info] [134066] [InferenceManager] Preloading 1 models
+[2026-12-23 06:51:23.219] [arise] [info] [134066] [InferenceManager] Successfully preloaded model: patchtst
+[2026-12-23 06:51:23.219] [arise] [warning] [134066] [main] No power sensor: power is not measured and max_power_w is not checked
+[2026-12-23 06:51:23.219] [arise] [info] [134066] [CalibrationModule] Starting calibration phase asynchronously
+[2026-12-23 06:51:23.219] [arise] [info] [134133] [CalibrationModule] Calibrating model: patchtst
+[2026-12-23 06:51:25.329] [arise] [info] [134133] [CalibrationModule] Calibration cancelled
+[2026-12-23 06:51:25.437] [arise] [info] [134066] [TelemetryEngine] Stopped telemetry loop
+[2026-12-23 06:51:25.458] [arise] [info] [134066] [main] Activation cancelled during calibration; workload remains ARMED
+[2026-12-23 06:51:25.558] [arise] [info] [134066] [main] ARISE edge daemon exiting gracefully

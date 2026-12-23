@@ -1,0 +1,6 @@
+daemon pid 0
+sed: can't read /proc/0/cgroup: No such file or directory
+0: 
+1: /init.scope
+2: /
+after deactivate: activating

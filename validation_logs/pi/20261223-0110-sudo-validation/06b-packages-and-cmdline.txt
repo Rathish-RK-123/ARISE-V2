@@ -1,0 +1,13 @@
+== apt install
+Setting up espeak-ng (1.52.0+dfsg-5) ...
+Processing triggers for man-db (2.13.1-1) ...
+Processing triggers for debianutils (5.23.2) ...
+Processing triggers for libc-bin (2.41-12+rpt2+deb13u6) ...
+eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/aarch64-linux-gnu/espeak-ng-data
+tmux 3.5a
+== cmdline before
+console=serial0,115200 console=tty1 root=PARTUUID=a694286e-02 rootfstype=ext4 fsck.repair=yes rootwait quiet splash plymouth.ignore-serial-consoles ds=nocloud;i=rpi-imager-1797519963831 cfg80211.ieee80211_regdom=US
+0 /boot/firmware/cmdline.txt
+== cmdline after
+console=serial0,115200 console=tty1 root=PARTUUID=a694286e-02 rootfstype=ext4 fsck.repair=yes rootwait quiet splash plymouth.ignore-serial-consoles ds=nocloud;i=rpi-imager-1797519963831 cfg80211.ieee80211_regdom=US cgroup_enable=memory
+0 /boot/firmware/cmdline.txt

@@ -1,0 +1,5 @@
+daemon 79510 in /arise.slice/arised.service/arise-workloads/arised
+/sys/fs/cgroup/arise.slice/arised.service/arise-workloads/ cpu.max=max 100000 memory.max=max procs=
+/sys/fs/cgroup/arise.slice/arised.service/main/ cpu.max=max 100000 memory.max=max procs=
+/sys/fs/cgroup/arise.slice/arised.service/arise-workloads/arised/ cpu.max=400000 100000 memory.max=max procs=79510 
+stopped: inactive

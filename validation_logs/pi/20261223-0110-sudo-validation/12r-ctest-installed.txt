@@ -1,0 +1,78 @@
+Internal ctest changing into directory: /home/pi/ARISE-V2/build
+Test project /home/pi/ARISE-V2/build
+    Start  73: ONNXEngineTest.LoadsRealModelAndExecutesInference
+1/8 Test  #73: ONNXEngineTest.LoadsRealModelAndExecutesInference ...........................................   Passed    0.14 sec
+    Start 112: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput
+2/8 Test #112: PluginOutputBridgeTest.TransfersEveryDeclaredPluginOutput ...................................   Passed   13.75 sec
+    Start 202: ProductionPackagingTest.VerifiedPackageArtifactsExist
+3/8 Test #202: ProductionPackagingTest.VerifiedPackageArtifactsExist .......................................***Failed    0.00 sec
+Running main() from /home/pi/ARISE-V2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = ProductionPackagingTest.VerifiedPackageArtifactsExist
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from ProductionPackagingTest
+[ RUN      ] ProductionPackagingTest.VerifiedPackageArtifactsExist
+/home/pi/ARISE-V2/tests/production_packaging_test.cpp:10: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-x86_64.deb")
+  Actual: false
+Expected: true
+
+/home/pi/ARISE-V2/tests/production_packaging_test.cpp:11: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-x86_64.tar.gz")
+  Actual: false
+Expected: true
+
+/home/pi/ARISE-V2/tests/production_packaging_test.cpp:12: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-aarch64.deb")
+  Actual: false
+Expected: true
+
+/home/pi/ARISE-V2/tests/production_packaging_test.cpp:13: Failure
+Value of: fs::exists(root_dir / "arise-0.1.0-aarch64.tar.gz")
+  Actual: false
+Expected: true
+
+[  FAILED  ] ProductionPackagingTest.VerifiedPackageArtifactsExist (0 ms)
+[----------] 1 test from ProductionPackagingTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] ProductionPackagingTest.VerifiedPackageArtifactsExist
+
+ 1 FAILED TEST
+
+    Start 203: ProductionPackagingTest.SystemdServiceConfiguresSecurityAndDelegation
+4/8 Test #203: ProductionPackagingTest.SystemdServiceConfiguresSecurityAndDelegation .......................   Passed    0.00 sec
+    Start 204: ProductionPackagingTest.InstallerScriptIsExecutableAndValid
+5/8 Test #204: ProductionPackagingTest.InstallerScriptIsExecutableAndValid .................................   Passed    0.00 sec
+    Start 205: ProductionPackagingTest.SourceInstallerUsesGeneratedDelegatedUnitAndCreatesServiceAccount
+6/8 Test #205: ProductionPackagingTest.SourceInstallerUsesGeneratedDelegatedUnitAndCreatesServiceAccount ...   Passed    0.00 sec
+    Start 206: ProductionPackagingTest.DebianAssetsUseSystemdStandardPathsAndPreserveConfig
+7/8 Test #206: ProductionPackagingTest.DebianAssetsUseSystemdStandardPathsAndPreserveConfig ................   Passed    0.00 sec
+    Start 291: InstalledLayout.IsSelfContained
+8/8 Test #291: InstalledLayout.IsSelfContained .............................................................***Failed    0.07 sec
+CMake Error at /home/pi/ARISE-V2/tests/installed_layout_check.cmake:10 (message):
+  install failed: CMake Error at
+  /home/pi/ARISE-V2/build/cmake_install.cmake:341 (file):
+
+    file INSTALL cannot copy file "/home/pi/ARISE-V2/configs/llm_workload.yaml"
+    to "/etc/arise/llm_workload.yaml": Permission denied.
+
+  
+
+
+
+
+
+
+
+75% tests passed, 2 tests failed out of 8
+
+Total Test time (real) =  14.01 sec
+
+The following tests FAILED:
+	202 - ProductionPackagingTest.VerifiedPackageArtifactsExist (Failed)
+	291 - InstalledLayout.IsSelfContained (Failed)
+Errors while running CTest
