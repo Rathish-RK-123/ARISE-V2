@@ -34,6 +34,10 @@ Set `plugin_isolation: process` in the contract (or `ARISE_PLUGIN_ISOLATION=proc
 
 Run `arised` in a terminal, or `arise-status --banner`, to see the ARISE banner. Set `ARISE_BANNER=0` to turn off the start-up banner and `NO_COLOR=1` for plain text. See [docs/ARISE_TERMINAL_BRANDING.md](docs/ARISE_TERMINAL_BRANDING.md).
 
+![ARISE start-up banner on a Raspberry Pi 4: workloads, CPU / GPU-accelerator / memory diagram, detected hardware and the first daemon log lines](docs/assets/arise-terminal-pi4.png)
+
+*Screenshot of `ARISE_BANNER=1 ./build/arised` on a Raspberry Pi 4 Model B (8 GB, aarch64). The `Accelerator` row shows the VideoCore DRM devices that were found; ARISE's backends run on the CPU. The warning below the banner is expected here: the default model is not installed, so the daemon arms but would refuse activation.*
+
 ## Raspberry Pi validation
 
 Commands for the checks that need `sudo` on a Raspberry Pi 4 (memory cgroup, installed service, TTS packages), with results saved on the Pi, are in [scripts/pi/SUDO_VALIDATION_COMMANDS.md](scripts/pi/SUDO_VALIDATION_COMMANDS.md). Until they have been run, kernel resource limits and the installed service are not validated on the Pi.
