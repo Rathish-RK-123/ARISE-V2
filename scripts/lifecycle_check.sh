@@ -5,6 +5,7 @@
 # usage: scripts/lifecycle_check.sh [BUILD_DIR] [OUT_DIR]
 #   CYCLES=5 SOAK=60           number of activate cycles, soak seconds
 #   NO_SUBGROUP=1              emulate systemd < 254 (no DelegateSubgroup=)
+#   ISOLATION=process          run the plugin in a worker process (default: contract value)
 #   ENFORCEMENT=off            functional checks on a host without the needed
 #                              cgroup controllers; validates NO resource limits
 set -u
@@ -33,6 +34,9 @@ trap cleanup EXIT
 SAMPLE=$REPO/tests/fixtures/timeseries_jena_climate_512x7.csv
 # thermal_test_duration_s only matters to older builds, which ran a 300 s step test.
 sed -e "s#/var/lib/arise/models/#$REPO/models/#" -e "s/n_measure: 30/n_measure: 30\n    thermal_test_duration_s: 1/" "$REPO/configs/arise.yaml" > "$OUT/contract.yaml"
+if [ -n "${ISOLATION:-}" ]; then
+    sed -i "s/^  workload_type:.*/&\n  plugin_isolation: $ISOLATION/" "$OUT/contract.yaml"
+fi
 sed "s/n_measure: 30/n_measure: 1000000/" "$OUT/contract.yaml" > "$OUT/contract-slow.yaml"
 
 cat > "$OUT/launch.sh" <<'EOF'

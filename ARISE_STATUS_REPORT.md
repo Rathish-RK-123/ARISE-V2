@@ -605,3 +605,15 @@ Lifecycle script before/after (x86, `c8d457e`): repeated activate/release **fail
 * Do not weaken or delete tests, and never overwrite validation logs.
 * Label simulated faults and loads; never claim Pi results from x86 runs; do not mark incomplete work as complete.
 * Keep the owner's personal email out of repository files and outside services.
+
+---
+
+## Update log
+
+### 2026-12-23: privileged Pi validation prepared (nothing run yet)
+
+- Added `scripts/pi/SUDO_VALIDATION_COMMANDS.md`: ordered, copy-paste commands for the checks that need `sudo` (install `espeak-ng` and `tmux`; change `/boot/firmware/cmdline.txt` from `cgroup_disable=memory` to `cgroup_enable=memory` and reboot; optional user-manager delegation drop-in; `/usr` install and the real `arised.service`; undo steps). Results go to `~/ARISE-V2/validation_logs/pi/<date>-sudo-validation/` on the Pi, with checksums.
+- Added `scripts/pi/run_delegated.sh` (runs a command in a delegated cgroup scope with a `main` subgroup, refusing to run if cpu and memory controllers are missing) and an `ISOLATION=process` option in `scripts/lifecycle_check.sh`.
+- **Status:** none of these commands has been run. Items they would validate (kernel CPU quota, worker-only cgroup, enforcement-required lifecycle, installed service, TTS tests, TinyLlama under enforcement) remain **not validated on the Pi** until the results exist.
+- History note: on 2026-12-22 commit history was rewritten to remove a co-author trailer, so commit hashes quoted earlier in this report (`ae4fa5d`, `b71cb9d`, `88b8d2e`, `2d7da54`) differ from the current ones on GitHub; the file contents are unchanged.
+- 2026-12-22 on the Pi (commit `88b8d2e`, same tree as GitHub's `33f60d7`): incremental build exit 0; `arise_banner_test` 8/8 and `arise_contract_cal_test` 19/19 passed; with the default config (model absent) the daemon armed with a warning and refused activation with a clear error; the banner printed on a terminal, was suppressed with `ARISE_BANNER=0`, and showed `Accelerator DRM v3d, DRM vc4-drm (present; ARISE backends use the CPU)`. Logs: `validation_logs/pi/20261222-*` (on the Pi only until copied back).
