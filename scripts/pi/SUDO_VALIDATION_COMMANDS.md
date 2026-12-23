@@ -1,379 +1,406 @@
-# ARISE on Raspberry Pi 4: validation that needs `sudo`
+# ARISE on Raspberry Pi 4: step-by-step test commands
 
-Copy and paste these blocks **on the Raspberry Pi**, in order, one block at a time.
-Every block writes its output to one results folder on the Pi:
+Run these on the **Raspberry Pi terminal**, in order, one step at a time.
+Every result is saved on the Pi in one folder: `~/ARISE-V2/validation_logs/pi/` (a new sub-folder per run).
+Nothing here pushes to GitHub or deletes old logs.
 
-    ~/ARISE-V2/validation_logs/pi/<date>-sudo-validation/
-
-Nothing here pushes to GitHub or deletes existing logs. Each run gets its own folder.
-
-What needs `sudo` and why (everything else runs as the normal user):
-
-| Part | `sudo` action | Why | Risk |
-|---|---|---|---|
-| 1 | `apt install espeak-ng tmux` | 6 TTS tests need eSpeak NG; tmux keeps long runs alive over SSH | Adds two packages |
-| 2 | Edit `/boot/firmware/cmdline.txt`, then reboot | The memory cgroup controller is disabled (`cgroup_disable=memory`); CPU/memory limits cannot be validated without it | A malformed `cmdline.txt` can stop the Pi booting. A backup is made first; restore it by mounting the SD card on another computer |
-| 3b | A systemd drop-in under `/etc/systemd/system/user@.service.d/` (only if needed) | Lets your user session delegate the memory controller | Small, reversible (part 9) |
-| 8 | `cmake --install --prefix /usr`, create the `arise` user, install and start `arised.service` | Validates the real installed service | Writes under `/usr`, `/etc/arise`, `/var/lib/arise`; reversible (part 9) |
-
-Stop and report back if any block prints `BLOCKED` or a command fails. Do not keep going past a failure:
-later parts assume earlier ones passed.
+Steps marked **(sudo)** change the system. They are safe to run, but they are the ones that need your approval.
+If any step does not match its "Expected" line, **stop and send me that step's output**. Do not continue.
 
 ---
 
-## Part 0. Environment, results folder, baseline (no sudo)
+## 1. Prepare the terminal and the results folder
 
-Paste this **first in every new shell** (it also works after the reboot):
+Run this at the start of every new terminal (and again after the reboot in step 7):
 
 ```bash
-export PATH=/home/pi/edge-ai-baseline/tools/cmake-3.31.6-linux-aarch64/bin:$PATH
+export PATH="/home/pi/edge-ai-baseline/tools/cmake-3.31.6-linux-aarch64/bin:$PATH"
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
-cd ~/ARISE-V2 || exit 1
+cd ~/ARISE-V2
 mkdir -p validation_logs/pi
-if [ ! -f validation_logs/pi/.current-sudo-run ]; then
-  echo "$HOME/ARISE-V2/validation_logs/pi/$(date +%Y%m%d-%H%M)-sudo-validation" > validation_logs/pi/.current-sudo-run
-fi
-export OUT=$(cat validation_logs/pi/.current-sudo-run)
-mkdir -p "$OUT"
-echo "Results folder: $OUT"
 ```
 
-Baseline snapshot (before any change):
+Create the results folder for this run (do this **once**, not again after the reboot):
 
 ```bash
-{
-  echo "== date";            date -Is
-  echo "== model";           tr -d '\0' < /proc/device-tree/model; echo
-  echo "== kernel/os";       uname -a; grep PRETTY_NAME /etc/os-release
-  echo "== cmdline";         cat /proc/cmdline
-  echo "== cgroup controllers (root)"; cat /sys/fs/cgroup/cgroup.controllers
-  echo "== user manager delegated controllers"; cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
-  echo "== memory/disk/swap"; free -h; df -h /; cat /proc/swaps
-  echo "== temperature/throttle"; echo "$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C"; vcgencmd get_throttled
-  echo "== toolchain";        g++ --version | head -1; cmake --version | head -1; systemctl --version | head -1
-  echo "== git";              git rev-parse HEAD; git status --short | head
-} 2>&1 | tee "$OUT/part0-baseline.txt"
+export OUT=~/ARISE-V2/validation_logs/pi/$(date +%Y%m%d-%H%M)-sudo-validation
+mkdir -p $OUT
+echo $OUT > ~/ARISE-V2/validation_logs/pi/.current-run
+echo "Results will be saved in: $OUT"
 ```
 
-### 0b. Bring the Pi source up to the latest GitHub commit (optional but recommended)
-
-The Pi still has the pre-rewrite history; the files are the same except for a one-line banner fix and the
-validation logs. This keeps a backup branch and refuses to run if you have uncommitted work.
+After the reboot, or in any new terminal, load the same folder again with:
 
 ```bash
-{
-  git checkout -q arise.log 2>/dev/null
-  if [ -n "$(git status --short --untracked-files=no)" ]; then echo "BLOCKED: uncommitted changes, not touching the tree"; git status --short; else
-    git branch -f backup/pi-before-sync "$(git rev-parse HEAD)"
-    git fetch https://github.com/Rathish-RK-123/ARISE-V2.git main && git reset --hard FETCH_HEAD
-    git log --oneline -3
-  fi
-} 2>&1 | tee "$OUT/part0b-sync-source.txt"
+export OUT=$(cat ~/ARISE-V2/validation_logs/pi/.current-run)
+echo $OUT
 ```
 
-### 0c. Rebuild what changed (about 5 to 20 minutes; do it inside tmux if you can, see part 1)
-
-```bash
-cmake --build build -j3 2>&1 | tee "$OUT/part0c-build.log" | tail -5
-echo "BUILD EXIT: ${PIPESTATUS[0]}" | tee -a "$OUT/part0c-build.log"
-```
-
-Expect `BUILD EXIT: 0`. A full `-j3` rebuild of every target can take much longer than the earlier targeted build.
+Expected: a path ending in `-sudo-validation`.
 
 ---
 
-## Part 1. Install packages (sudo)
+## 2. Check the hardware (saved)
 
 ```bash
-{
-  sudo apt update
-  sudo apt install -y espeak-ng tmux
-  espeak-ng --version
-  tmux -V
-} 2>&1 | tee "$OUT/part1-packages.txt"
+uname -m
+cat /etc/os-release
+free -h
+df -h /
+cat /proc/cmdline
+cat /sys/fs/cgroup/cgroup.controllers
+vcgencmd get_throttled
+echo "$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C"
 ```
 
-Run the long parts (5, 6, 8) inside tmux so an SSH drop does not kill them:
+Save the same information:
 
 ```bash
-tmux new -s arise     # reattach later with:  tmux attach -t arise
+( uname -a; cat /etc/os-release; free -h; df -h /; cat /proc/cmdline; \
+  cat /sys/fs/cgroup/cgroup.controllers; vcgencmd get_throttled; \
+  echo "$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C" ) 2>&1 | tee $OUT/02-hardware-before.txt
 ```
 
-(After starting tmux, run the Part 0 environment block again inside it.)
+Expected: architecture `aarch64`. The controllers line shows `cpuset cpu io pids` (no `memory` yet).
 
 ---
 
-## Part 2. Enable the memory cgroup controller (sudo, then reboot)
+## 3. Get the latest code
 
-Check the current line, make a backup, change one option, verify, then reboot.
+The Pi's history is older than GitHub's (the history was cleaned), so a plain `git pull` will refuse.
+This keeps a safety branch first, then moves to GitHub's version:
 
 ```bash
-{
-  echo "== before"; cat /boot/firmware/cmdline.txt; wc -l /boot/firmware/cmdline.txt
-  grep -q 'cgroup_disable=memory' /boot/firmware/cmdline.txt || echo "NOTE: cgroup_disable=memory not present; stop and report"
-  sudo cp -a /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.bak-before-memcg
-  sudo sed -i 's/\bcgroup_disable=memory\b/cgroup_enable=memory/' /boot/firmware/cmdline.txt
-  echo "== after";  cat /boot/firmware/cmdline.txt; wc -l /boot/firmware/cmdline.txt
-  echo "== backup"; ls -l /boot/firmware/cmdline.txt.bak-before-memcg
-} 2>&1 | tee "$OUT/part2-cmdline-change.txt"
+cd ~/ARISE-V2
+git checkout -q arise.log
+git status --short
 ```
 
-Check: the `after` text must be **one line** (`wc -l` prints 1), identical to `before` except
-`cgroup_disable=memory` became `cgroup_enable=memory`. If it is wrong, restore it before rebooting:
+Expected: nothing printed (a clean tree). If files are listed, stop and send them to me.
 
 ```bash
-# ONLY if the change above looks wrong:
+git branch -f backup/pi-before-sync
+git fetch https://github.com/Rathish-RK-123/ARISE-V2.git main
+git reset --hard FETCH_HEAD
+git log -1 --oneline
+```
+
+Expected: the last commit is the newest one you pushed from the laptop (`Add step-by-step sudo validation commands...` or newer). **Push from the laptop first** (`git push origin main`); otherwise the Pi will not get `scripts/pi/run_delegated.sh` and steps 8 to 12 will fail.
+
+---
+
+## 4. Rebuild ARISE
+
+CMake is already configured. Use three parallel jobs, and do not interrupt the build:
+
+```bash
+cd ~/ARISE-V2
+cmake --build build -j3 2>&1 | tee $OUT/04-build.log | tail -5
+```
+
+Expected: the last lines say `Built target ...` and there are no `error` lines. Check:
+
+```bash
+grep -c " error " $OUT/04-build.log
+```
+
+Expected: `0`.
+
+---
+
+## 5. Install the extra packages (sudo)
+
+`espeak-ng` is needed by 6 text-to-speech tests. `tmux` keeps long tests running if your connection drops.
+
+```bash
+sudo apt update
+sudo apt install -y espeak-ng tmux
+espeak-ng --version
+tmux -V
+```
+
+Tip: for the long steps (9, 10, 12), start tmux first:
+
+```bash
+tmux new -s arise
+```
+
+After it opens, run the step 1 commands again inside it, plus `export OUT=$(cat ~/ARISE-V2/validation_logs/pi/.current-run)`.
+To come back later: `tmux attach -t arise`.
+
+---
+
+## 6. Turn on the memory cgroup (sudo, then reboot)
+
+**What this does:** the Pi currently disables the memory controller at boot, so memory and CPU limits cannot be tested.
+This changes one word in the boot file. **Risk:** a bad edit can stop the Pi from booting, so a backup is made first.
+
+Look at the file and make the backup:
+
+```bash
+cat /boot/firmware/cmdline.txt
+wc -l /boot/firmware/cmdline.txt
+sudo cp -a /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.bak-before-memcg
+ls -l /boot/firmware/cmdline.txt.bak-before-memcg
+```
+
+Expected: the file is one line, it contains `cgroup_disable=memory`, and the backup file exists.
+
+Change the one word:
+
+```bash
+sudo sed -i 's/\bcgroup_disable=memory\b/cgroup_enable=memory/' /boot/firmware/cmdline.txt
+cat /boot/firmware/cmdline.txt
+wc -l /boot/firmware/cmdline.txt
+```
+
+Expected: still one line, and `cgroup_disable=memory` is now `cgroup_enable=memory`. Everything else is unchanged.
+
+Save a record, then reboot:
+
+```bash
+( echo "--- backup:"; cat /boot/firmware/cmdline.txt.bak-before-memcg; echo "--- new:"; cat /boot/firmware/cmdline.txt ) | tee $OUT/06-cmdline-change.txt
+sudo reboot
+```
+
+If the new line looks wrong, **do not reboot**. Restore the backup instead:
+
+```bash
 sudo cp -a /boot/firmware/cmdline.txt.bak-before-memcg /boot/firmware/cmdline.txt
 ```
 
-Reboot (your SSH session will drop; reconnect after about a minute):
+---
+
+## 7. After the reboot: check the memory controller
+
+Wait about a minute, reconnect to the Pi, then run the step 1 environment commands (without creating a new results folder) and:
 
 ```bash
+export OUT=$(cat ~/ARISE-V2/validation_logs/pi/.current-run)
+cat /proc/cmdline
+cat /sys/fs/cgroup/cgroup.controllers
+cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
+```
+
+Save it:
+
+```bash
+( cat /proc/cmdline; cat /sys/fs/cgroup/cgroup.controllers; \
+  cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers ) 2>&1 | tee $OUT/07-after-reboot.txt
+```
+
+Expected: `memory` appears in **both** controller lines (the second line is your login session's).
+
+If `memory` is in the first line but **not** the second, run this once (sudo), then reboot again and repeat step 7:
+
+```bash
+sudo mkdir -p /etc/systemd/system/user@.service.d
+printf '[Service]\nDelegate=cpu cpuset io memory pids\n' | sudo tee /etc/systemd/system/user@.service.d/arise-delegate.conf
+sudo systemctl daemon-reload
 sudo reboot
 ```
 
----
-
-## Part 3. After the reboot: confirm the memory controller exists (no sudo)
-
-Paste the Part 0 environment block again, then:
-
-```bash
-{
-  echo "== cmdline";  cat /proc/cmdline
-  echo "== root controllers"; cat /sys/fs/cgroup/cgroup.controllers
-  echo "== user manager delegated controllers"; cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers
-  echo "== uptime/throttle"; uptime; vcgencmd get_throttled
-} 2>&1 | tee "$OUT/part3-after-reboot.txt"
-```
-
-Required: `memory` appears in the root controllers. If it does not, stop and report this file.
-
-If `memory` is in the root list but **not** in the user-manager list, do part 3b. Otherwise skip to part 4.
-
-### 3b. Delegate the memory controller to your user session (sudo; only if needed)
-
-```bash
-{
-  sudo mkdir -p /etc/systemd/system/user@.service.d
-  printf '[Service]\nDelegate=cpu cpuset io memory pids\n' | sudo tee /etc/systemd/system/user@.service.d/arise-delegate.conf
-  sudo systemctl daemon-reload
-  echo "Now reboot or log out all sessions, log in again, then repeat part 3."
-} 2>&1 | tee "$OUT/part3b-delegate-dropin.txt"
-sudo reboot
-```
+If `memory` is missing from the **first** line, stop and send me `07-after-reboot.txt`.
 
 ---
 
-## Part 4. Kernel-enforcement tests (no sudo)
-
-Real cgroup limits: the delegated cgroup test subset, with the memory controller present.
+## 8. Test the kernel resource limits
 
 ```bash
-scripts/pi/run_delegated.sh ctest --test-dir build -R "CGroupManager|ResourceArbiter|StabilityRegression|IntegrationRuntimeLoop|Arbiter" \
-    --output-on-failure 2>&1 | tee "$OUT/part4-cgroup-ctest.txt" | tail -25
+cd ~/ARISE-V2
+scripts/pi/run_delegated.sh ctest --test-dir build \
+    -R "CGroupManager|ResourceArbiter|StabilityRegression|IntegrationRuntimeLoop|Arbiter" \
+    --output-on-failure 2>&1 | tee $OUT/08-cgroup-tests.txt | tail -25
 ```
 
-Expected: no `Failed` and no skip caused by "lacks required cpu and memory controllers". Before this, 15 passed,
-2 failed and 3 skipped because the memory controller was absent.
+Expected: `100% tests passed`. (Before the memory controller existed, 15 passed, 2 failed and 3 were skipped.)
+If it prints `BLOCKED`, the controllers are not delegated: go back to step 7.
 
 ---
 
-## Part 5. Daemon lifecycle with enforcement REQUIRED (no sudo; use tmux, about 25 minutes each)
+## 9. Test the daemon lifecycle with limits enforced (about 25 minutes each)
 
-Process-isolated plugin (worker in its own cgroup) then in-process plugin:
+Start with the plugin in its own worker process, then the in-process version. Use tmux (step 5).
 
 ```bash
-ENFORCEMENT=required ISOLATION=process CYCLES=40 SOAK=600 scripts/lifecycle_check.sh build "$OUT/lifecycle-required-process" \
-    2>&1 | tee "$OUT/part5-lifecycle-required-process.txt" | tail -40
-ENFORCEMENT=required CYCLES=40 SOAK=600 scripts/lifecycle_check.sh build "$OUT/lifecycle-required-inprocess" \
-    2>&1 | tee "$OUT/part5-lifecycle-required-inprocess.txt" | tail -40
+cd ~/ARISE-V2
+ENFORCEMENT=required ISOLATION=process CYCLES=40 SOAK=600 \
+    scripts/lifecycle_check.sh build $OUT/09-lifecycle-process 2>&1 | tee $OUT/09-lifecycle-process.txt | tail -30
 ```
 
-Expected in process mode: `worker cgroup` check passes (worker is the only tenant of its cgroup), a `cpu.max`
-quota is read back, and no `FAIL` lines. Keep any `FAIL` output, do not edit it.
+```bash
+ENFORCEMENT=required CYCLES=40 SOAK=600 \
+    scripts/lifecycle_check.sh build $OUT/09-lifecycle-inprocess 2>&1 | tee $OUT/09-lifecycle-inprocess.txt | tail -30
+```
+
+Expected: lines starting with `PASS`, and none starting with `FAIL`. Check:
+
+```bash
+grep -c "^FAIL" $OUT/09-lifecycle-process.txt $OUT/09-lifecycle-inprocess.txt
+```
+
+Expected: `0` for both files.
 
 ---
 
-## Part 6. TinyLlama under real enforcement (no sudo; use tmux, about 30 minutes)
+## 10. Test a real language model (TinyLlama) with limits enforced
 
-Find the model first (it was used in the earlier Pi runs):
+Find the model file:
 
 ```bash
 MODEL=$(find ~ -name 'tinyllama*.gguf' -not -path '*/validation_logs/*' 2>/dev/null | head -1)
-echo "MODEL=$MODEL"; ls -l "$MODEL" | tee "$OUT/part6-model.txt"
+echo $MODEL
 ```
 
-If `MODEL` is empty, stop and report; do not download anything without asking.
+Expected: a path to a `.gguf` file. If it prints nothing, stop and tell me (do not download anything).
 
-Fault containment with kernel limits on (kill, hang, shutdown with a frozen worker):
+Crash, freeze and shutdown tests of the worker:
 
 ```bash
-scripts/pi/run_delegated.sh scripts/isolation_fault_check.sh build "$MODEL" "$OUT/tinyllama-isolation-enforced" \
-    2>&1 | tee "$OUT/part6-isolation-enforced.txt" | tail -30
+cd ~/ARISE-V2
+scripts/pi/run_delegated.sh scripts/isolation_fault_check.sh build $MODEL $OUT/10-isolation 2>&1 | tee $OUT/10-isolation.txt | tail -25
 ```
 
-Two daemons, one worker killed:
+Two daemons at once, one worker killed:
 
 ```bash
-scripts/pi/run_delegated.sh scripts/concurrent_workload_check.sh build "$MODEL" "$OUT/tinyllama-concurrent-enforced" 240 \
-    2>&1 | tee "$OUT/part6-concurrent-enforced.txt" | tail -30
+scripts/pi/run_delegated.sh scripts/concurrent_workload_check.sh build $MODEL $OUT/10-concurrent 240 2>&1 | tee $OUT/10-concurrent.txt | tail -25
 ```
 
-Cooled thermal/CPU behaviour with a long soak (10 minutes per run, one load shape; the script cools the board between runs):
+A 10-minute run with the board cooled first, then the temperature afterwards:
 
 ```bash
-LOADS="steady" scripts/pi/run_delegated.sh scripts/predictive_benchmark.sh build "$MODEL" "$OUT/tinyllama-soak-enforced" 600 \
-    2>&1 | tee "$OUT/part6-soak-enforced.txt" | tail -30
-{ echo "temp $(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C"; vcgencmd get_throttled; } | tee "$OUT/part6-after-soak-thermal.txt"
+LOADS="steady" scripts/pi/run_delegated.sh scripts/predictive_benchmark.sh build $MODEL $OUT/10-soak 600 2>&1 | tee $OUT/10-soak.txt | tail -25
+( echo "$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C"; vcgencmd get_throttled ) | tee $OUT/10-after-soak.txt
 ```
 
-These scripts have not been run under enforcement before. If one fails, that failure is a result: keep the output.
+Expected: the first two end with all checks passing. These have never run with limits on, so a failure is useful information: keep the output.
 
 ---
 
-## Part 7. Full test suite and the TTS tests (eSpeak installed in part 1)
+## 11. Run the full test suite
 
 ```bash
-ctest --test-dir build -j2 --output-on-failure 2>&1 | tee "$OUT/part7-ctest-full.txt" | tail -40
-ctest --test-dir build -R "TTS" --output-on-failure 2>&1 | tee "$OUT/part7-ctest-tts.txt" | tail -20
-git checkout -q arise.log      # tests modify this tracked file; restore it
+cd ~/ARISE-V2
+ctest --test-dir build -j2 --output-on-failure 2>&1 | tee $OUT/11-ctest-full.txt | tail -30
+ctest --test-dir build -R "TTS" --output-on-failure 2>&1 | tee $OUT/11-ctest-tts.txt | tail -15
+git checkout -q arise.log
 ```
 
-Previous result on the Pi: 288 tests, 269 passed, 13 failed, 6 skipped. The 4 tests that need missing ONNX fixtures
-(`heavy.onnx`, `tiny_add.onnx`) will still fail; those files are not in the repository.
+Expected: about 288 tests. Last time 269 passed, 13 failed (all missing files or packages) and 6 were skipped. The TTS tests should now pass because `espeak-ng` is installed. Four tests that need `heavy.onnx` and `tiny_add.onnx` will still fail: those files are not in the repository.
 
 ---
 
-## Part 8. Install and run the real systemd service (sudo)
+## 12. Install and test the real ARISE service (sudo)
 
-Reconfigure for a `/usr` install so the service file, `/etc/arise` and `/var/lib/arise` agree, build, and install:
+Install ARISE into the system (this writes under `/usr`, `/etc/arise` and `/var/lib/arise`):
 
 ```bash
-{
-  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build build -j3
-  sudo env PATH="$PATH" cmake --install build --prefix /usr
-  ls -l /usr/sbin/arised /usr/lib/systemd/system/arised.service /etc/arise /var/lib/arise/models
-} 2>&1 | tee "$OUT/part8-install.txt" | tail -40
+cd ~/ARISE-V2
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build -j3
+sudo env PATH="$PATH" cmake --install build --prefix /usr 2>&1 | tee $OUT/12-install.txt | tail -10
 ```
 
-Create the service account and directories (the same steps as `systemd/postinst`), then reload systemd:
+Create the service account and folders, then tell systemd:
 
 ```bash
-{
-  sudo systemd-sysusers
-  getent passwd arise
-  sudo install -d -o root -g arise -m 0750 /etc/arise
-  sudo install -d -o arise -g arise -m 0755 /var/lib/arise/models /var/lib/arise/data /var/log/arise
-  sudo chown root:arise /etc/arise/arise.env /etc/arise/arise.yaml
-  sudo chmod 0640 /etc/arise/arise.env /etc/arise/arise.yaml
-  sudo systemctl daemon-reload
-  systemctl cat arised.service | head -40
-} 2>&1 | tee "$OUT/part8-setup.txt"
+sudo systemd-sysusers
+getent passwd arise
+sudo install -d -o root -g arise -m 0750 /etc/arise
+sudo install -d -o arise -g arise -m 0755 /var/lib/arise/models /var/lib/arise/data /var/log/arise
+sudo chown root:arise /etc/arise/arise.env /etc/arise/arise.yaml
+sudo chmod 0640 /etc/arise/arise.env /etc/arise/arise.yaml
+sudo systemctl daemon-reload
 ```
 
-Start, check it ARMED, activate, check limits, deactivate, stop. Everything is saved:
+Expected: `getent` prints a line for the `arise` user.
+
+Start it and check it is waiting (ARMED):
 
 ```bash
-{
-  sudo systemctl start arised.service; sleep 5
-  systemctl status arised.service --no-pager | head -15
-  echo "== ARMED, then activate"; sudo systemctl kill -s USR1 arised.service; sleep 20
+sudo systemctl start arised.service
+sleep 5
+systemctl status arised.service --no-pager | head -15
+```
+
+Expected: `Active: active (running)`.
+
+Activate the workload, look at its limits, then deactivate (this saves everything):
+
+```bash
+( sudo systemctl kill -s USR1 arised.service; sleep 20
   PID=$(systemctl show -p MainPID --value arised.service); echo "daemon pid $PID"
-  echo "== cgroups of daemon and any worker"
-  for p in $PID $(pgrep -P $PID) ; do echo "$p: $(sed -n 's/^0:://p' /proc/$p/cgroup)  $(tr '\0' ' ' < /proc/$p/cmdline | cut -c1-60)"; done
-  CG=/sys/fs/cgroup/arise.slice/arised.service
-  for d in $CG $CG/main $CG/*/ ; do [ -d "$d" ] && echo "$d: cpu.max=$(cat $d/cpu.max 2>/dev/null) memory.max=$(cat $d/memory.max 2>/dev/null)"; done
-  echo "== deactivate"; sudo systemctl kill -s USR2 arised.service; sleep 5
-  systemctl status arised.service --no-pager | head -8
-  echo "== restart survives"; sudo systemctl restart arised.service; sleep 5; systemctl is-active arised.service
-  echo "== stop is clean"; sudo systemctl stop arised.service; systemctl is-active arised.service
-  echo "== journal"; sudo journalctl -u arised.service --no-pager -n 120
-  echo "== leftover arise processes"; pgrep -a arise || echo none
-} 2>&1 | tee "$OUT/part8-service-run.txt" | tail -60
+  for p in $PID $(pgrep -P $PID); do echo "$p: $(sed -n 's/^0:://p' /proc/$p/cgroup)"; done
+  for d in /sys/fs/cgroup/arise.slice/arised.service /sys/fs/cgroup/arise.slice/arised.service/*/; do
+    [ -d "$d" ] && echo "$d cpu.max=$(cat $d/cpu.max 2>/dev/null) memory.max=$(cat $d/memory.max 2>/dev/null)"; done
+  sudo systemctl kill -s USR2 arised.service; sleep 5
+  systemctl is-active arised.service ) 2>&1 | tee $OUT/12-service-run.txt
 ```
 
-Crash recovery under systemd (kills the daemon with SIGKILL; `Restart=on-failure` should bring it back after 5 s):
+Expected: the service stays `active` and no error lines appear in the output.
+
+Kill the daemon on purpose: systemd should restart it by itself after about 5 seconds:
 
 ```bash
-{
-  sudo systemctl start arised.service; sleep 5
-  OLD=$(systemctl show -p MainPID --value arised.service); sudo kill -KILL "$OLD"; sleep 10
-  NEW=$(systemctl show -p MainPID --value arised.service)
-  echo "old pid $OLD new pid $NEW state $(systemctl is-active arised.service)"
-  sudo systemctl stop arised.service
-} 2>&1 | tee "$OUT/part8-service-crash-restart.txt"
+( OLD=$(systemctl show -p MainPID --value arised.service); sudo kill -KILL $OLD; sleep 10
+  echo "old pid $OLD, new pid $(systemctl show -p MainPID --value arised.service), state $(systemctl is-active arised.service)" ) 2>&1 | tee $OUT/12-service-crash-restart.txt
 ```
 
-Isolated-plugin service run (sets `plugin_isolation: process` for the service through `arise.env`, then removes it):
+Expected: a different new pid and state `active`.
+
+Save the service log, then stop it:
 
 ```bash
-{
-  echo 'ARISE_PLUGIN_ISOLATION=process' | sudo tee -a /etc/arise/arise.env
-  sudo systemctl restart arised.service; sleep 5
-  sudo systemctl kill -s USR1 arised.service; sleep 20
-  PID=$(systemctl show -p MainPID --value arised.service)
-  for p in $PID $(pgrep -P $PID); do echo "$p: $(sed -n 's/^0:://p' /proc/$p/cgroup)  $(tr '\0' ' ' < /proc/$p/cmdline | cut -c1-60)"; done
-  W=$(pgrep -f arise-plugin-host | head -1); [ -n "$W" ] && sudo kill -KILL "$W"; sleep 20
-  echo "worker after kill: $(pgrep -f arise-plugin-host | head -1)  daemon alive: $(systemctl is-active arised.service)"
-  sudo systemctl stop arised.service
-  sudo sed -i '/^ARISE_PLUGIN_ISOLATION=process$/d' /etc/arise/arise.env
-  sudo journalctl -u arised.service --no-pager -n 80
-} 2>&1 | tee "$OUT/part8-service-isolated.txt" | tail -40
+sudo journalctl -u arised.service --no-pager -n 150 > $OUT/12-service-journal.txt
+sudo systemctl stop arised.service
+systemctl is-active arised.service
+pgrep -a arise || echo "no leftover arise processes"
 ```
 
-The installed-layout tests (the installed binary, plugins and trust list):
+Expected: `inactive` and `no leftover arise processes`.
+
+---
+
+## 13. Undo the installation (sudo; only when you are finished)
 
 ```bash
-{ ls -l /usr/lib/aarch64-linux-gnu/arise/plugins | head -20; cat /usr/lib/aarch64-linux-gnu/arise/plugins/trusted.sha256 | head -3
-  /usr/bin/arise-status --banner 2>&1 | head -45; } 2>&1 | tee "$OUT/part8-installed-layout.txt"
+sudo systemctl stop arised.service 2>/dev/null
+sudo xargs -r rm -f < ~/ARISE-V2/build/install_manifest.txt
+sudo rm -f /etc/systemd/system/user@.service.d/arise-delegate.conf
+sudo systemctl daemon-reload
+```
+
+This removes only the files the install created. `/etc/arise`, `/var/lib/arise` and the `arise` user stay so you can inspect them.
+
+To turn the memory cgroup change back off (needs a reboot):
+
+```bash
+sudo cp -a /boot/firmware/cmdline.txt.bak-before-memcg /boot/firmware/cmdline.txt
+sudo reboot
 ```
 
 ---
 
-## Part 9. Undo everything (sudo; run when finished, or if you want a clean Pi)
-
-Service removal and the optional delegation drop-in:
+## 14. Save the summary
 
 ```bash
-{
-  sudo systemctl stop arised.service 2>/dev/null; sudo systemctl disable arised.service 2>/dev/null
-  sudo rm -f /usr/lib/systemd/system/arised.service /usr/lib/systemd/system/arise.slice /usr/lib/sysusers.d/arise.conf
-  sudo xargs -r rm -f < build/install_manifest.txt     # removes only files this install created
-  sudo rm -f /etc/systemd/system/user@.service.d/arise-delegate.conf
-  sudo systemctl daemon-reload
-} 2>&1 | tee "$OUT/part9-uninstall.txt"
+cd ~/ARISE-V2
+( echo "run folder: $OUT"; date -Is; git log -1 --oneline
+  echo "files saved: $(find $OUT -type f | wc -l)"; du -sh $OUT
+  echo "FAIL lines per file:"; grep -c "^FAIL" $OUT/*.txt | grep -v ":0$" || echo "none"
+  echo "temperature: $(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C"; vcgencmd get_throttled ) 2>&1 | tee $OUT/14-summary.txt
+( cd $OUT && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS )
+git checkout -q arise.log
+ls $OUT
 ```
 
-(`/etc/arise`, `/var/lib/arise` and the `arise` user are kept so you can inspect them; remove them yourself if you
-want: `sudo rm -rf /etc/arise /var/lib/arise /var/log/arise; sudo userdel arise`.)
+Everything is now stored in `$OUT` on the Pi.
 
-Revert the memory controller change (only if you want it off again; needs a reboot):
-
-```bash
-sudo cp -a /boot/firmware/cmdline.txt.bak-before-memcg /boot/firmware/cmdline.txt && sudo reboot
-```
-
----
-
-## Part 10. Finish: summary and integrity record (no sudo)
-
-```bash
-{
-  echo "run folder: $OUT"; date -Is; git rev-parse HEAD
-  echo "== files"; find "$OUT" -type f | wc -l; du -sh "$OUT"
-  echo "== FAIL lines per result file"; grep -c "^FAIL" "$OUT"/*.txt 2>/dev/null | grep -v ":0$" || echo "no FAIL lines"
-  echo "== final thermal"; echo "$(( $(cat /sys/class/thermal/thermal_zone0/temp) / 1000 )) C"; vcgencmd get_throttled
-} 2>&1 | tee "$OUT/part10-summary.txt"
-( cd "$OUT" && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS ) && echo "checksums written"
-git checkout -q arise.log; git status --short | head
-```
-
-Bring the results back to the laptop (run this **on the laptop**, not the Pi; replace `<pi-address>`):
+Copy the results to your laptop. **Run this on the laptop** (replace `<pi-address>` with the Pi's address):
 
 ```bash
 rsync -a pi@<pi-address>:~/ARISE-V2/validation_logs/pi/ ~/Documents/ARISE-V2/validation_logs/pi/
 ```
 
-Then send me the folder name from `part10-summary.txt`; I will update `ARISE_STATUS_REPORT.md` and the README from the real output.
+Then tell me the folder name shown by step 1. I will update the status report and README from the real results.
