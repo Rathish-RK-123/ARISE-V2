@@ -14,10 +14,9 @@ exec systemd-run --user --scope --quiet -p Delegate=yes -p CPUAccounting=yes -p 
     cg=/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup)
     echo "delegated scope: $cg"
     echo "controllers available: $(cat "$cg/cgroup.controllers")"
-    case " $(cat "$cg/cgroup.controllers") " in
-        *" cpu "*" memory "*|*" memory "*" cpu "*) ;;
-        *) echo "BLOCKED: the scope lacks the cpu and memory controllers"; exit 3 ;;
-    esac
+    for c in cpu memory; do
+        grep -qw "$c" "$cg/cgroup.controllers" || { echo "BLOCKED: the scope lacks the $c controller"; exit 3; }
+    done
     export ARISE_CGROUP_TEST_ROOT=$cg ARISE_RESOURCE_ENFORCEMENT=required
     mkdir "$cg/main" && echo $$ > "$cg/main/cgroup.procs" || { echo "cannot create $cg/main"; exit 99; }
     exec "$@"

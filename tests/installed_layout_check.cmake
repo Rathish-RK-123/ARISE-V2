@@ -4,14 +4,20 @@
 # point back into a build tree. Run with:
 #   cmake -DBUILD_DIR=<build> -DWORK_DIR=<scratch> -P installed_layout_check.cmake
 file(REMOVE_RECURSE "${WORK_DIR}")
-execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD_DIR}" --prefix "${WORK_DIR}"
+# DESTDIR with prefix "/" stages into WORK_DIR for relative install destinations
+# (lib/..., sbin/...) and for the absolute /etc and /var ones used by a /usr build.
+set(ENV{DESTDIR} "${WORK_DIR}")
+execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD_DIR}" --prefix /
                 RESULT_VARIABLE install_result OUTPUT_QUIET ERROR_VARIABLE install_error)
+unset(ENV{DESTDIR})
 if(NOT install_result EQUAL 0)
   message(FATAL_ERROR "install failed: ${install_error}")
 endif()
 
 set(problems "")
-file(GLOB plugins "${WORK_DIR}/lib/arise/plugins/*.so")
+# The library directory is lib/ for most prefixes and lib/<multiarch triple>/ for
+# a Debian /usr build, so look in both.
+file(GLOB plugins "${WORK_DIR}/lib/arise/plugins/*.so" "${WORK_DIR}/lib/*/arise/plugins/*.so")
 if(NOT plugins)
   message(FATAL_ERROR "no plugins were installed")
 endif()
@@ -24,7 +30,9 @@ foreach(binary "${WORK_DIR}/sbin/arised" "${WORK_DIR}/sbin/arise-plugin-host" ${
 endforeach()
 
 # Integrity list: one line per plugin, hash must match the installed file.
-set(list_file "${WORK_DIR}/lib/arise/plugins/trusted.sha256")
+list(GET plugins 0 first_plugin)
+get_filename_component(plugin_dir "${first_plugin}" DIRECTORY)
+set(list_file "${plugin_dir}/trusted.sha256")
 if(NOT EXISTS "${list_file}")
   list(APPEND problems "plugins/trusted.sha256 was not installed")
 else()
@@ -39,7 +47,7 @@ else()
 endif()
 
 # Bundled llama.cpp libraries must not look in the tree they were built in.
-file(GLOB llama_libs "${WORK_DIR}/lib/arise/llama/*.so.*")
+file(GLOB llama_libs "${plugin_dir}/../llama/*.so.*")
 foreach(lib IN LISTS llama_libs)
   if(NOT IS_SYMLINK "${lib}")
     file(READ_ELF "${lib}" RUNPATH runpath)

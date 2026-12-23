@@ -6,6 +6,20 @@ project(ARISE
   LANGUAGES CXX C)
 
 include(GNUInstallDirs)
+
+# For a /usr prefix GNUInstallDirs sets CMAKE_INSTALL_FULL_SYSCONFDIR to /etc and
+# CMAKE_INSTALL_FULL_LOCALSTATEDIR to /var, but the relative CMAKE_INSTALL_SYSCONFDIR
+# and CMAKE_INSTALL_LOCALSTATEDIR stay "etc" and "var". An install(DESTINATION)
+# using them would write /usr/etc and /usr/var, where neither the daemon (which
+# looks in the FULL directory) nor the systemd unit finds its files. Use the
+# absolute directories in that one case; any other prefix keeps the relative form.
+if(CMAKE_INSTALL_PREFIX STREQUAL "/usr")
+  set(ARISE_INSTALL_SYSCONFDIR "${CMAKE_INSTALL_FULL_SYSCONFDIR}")
+  set(ARISE_INSTALL_LOCALSTATEDIR "${CMAKE_INSTALL_FULL_LOCALSTATEDIR}")
+else()
+  set(ARISE_INSTALL_SYSCONFDIR "${CMAKE_INSTALL_SYSCONFDIR}")
+  set(ARISE_INSTALL_LOCALSTATEDIR "${CMAKE_INSTALL_LOCALSTATEDIR}")
+endif()
 include(CMakePackageConfigHelpers)
 include(CTest)
 
@@ -385,7 +399,7 @@ if(ARISE_LLAMA_CPP_DIR)
   install(TARGETS arise_plugin_llm LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/plugins)
   install(DIRECTORY ${ARISE_LLAMA_CPP_DIR}/build/bin/ DESTINATION ${CMAKE_INSTALL_LIBDIR}/arise/llama
     FILES_MATCHING PATTERN "libllama.so*" PATTERN "libggml*.so*")
-  install(FILES configs/llm_workload.yaml DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
+  install(FILES configs/llm_workload.yaml DESTINATION ${ARISE_INSTALL_SYSCONFDIR}/arise)
   # llama.cpp's libraries carry a run path into the tree they were built in.
   # Point it at their own directory so the installed copy is self-contained.
   install(CODE "
@@ -424,9 +438,9 @@ if(TARGET spdlog)
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 endif()
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(FILES configs/arise.env configs/arise.yaml configs/arise.cv.yaml DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/arise)
-install(DIRECTORY models/ DESTINATION ${CMAKE_INSTALL_LOCALSTATEDIR}/lib/arise/models)
-install(DIRECTORY tests/fixtures/ DESTINATION ${CMAKE_INSTALL_LOCALSTATEDIR}/lib/arise/data)
+install(FILES configs/arise.env configs/arise.yaml configs/arise.cv.yaml DESTINATION ${ARISE_INSTALL_SYSCONFDIR}/arise)
+install(DIRECTORY models/ DESTINATION ${ARISE_INSTALL_LOCALSTATEDIR}/lib/arise/models)
+install(DIRECTORY tests/fixtures/ DESTINATION ${ARISE_INSTALL_LOCALSTATEDIR}/lib/arise/data)
 configure_file(systemd/arised.service.in arised.service @ONLY)
 # systemd unit and sysusers lookup paths are deliberately not tied to
 # CMAKE_INSTALL_LIBDIR: Debian's multiarch library directory is not searched
