@@ -1,8 +1,217 @@
 # ARISE
 
-ARISE is the Adaptive Runtime for Inference Service Continuity at the Edge: a C++20 daemon that runs an AI inference workload and lowers its intensity when the board is at risk.
+**Adaptive Runtime for Inference Service Continuity at the Edge.**
+
+ARISE is a C++20 runtime for running AI inference on small Linux boards, built for the Raspberry Pi 4 first. Its daemon, `arised`, loads a model through a plugin, watches the board while the model runs, and **keeps the service running** when something goes wrong: it slows the workload when the board gets hot, restarts a crashed plugin, recovers from failed inference, and shuts down safely at the hard thermal limit.
+
+You describe the workload and its limits in a YAML **QoS contract** (which model, how fast, how hot, what to give up first). ARISE does the rest.
 
 ![Animated ARISE control flow: workload, telemetry, risk assessment, policy, runtime action, recovery](docs/assets/arise-workflow.gif)
+
+## Features
+
+Marks: **(x86 only)** tested on the development laptop, not confirmed on the Pi. **(experimental)** off by default. **(partial)** has a stated gap. Full evidence is in the [status report](ARISE_STATUS_REPORT.md).
+
+### Lifecycle and control
+- **ARMED / ACTIVE lifecycle**: the daemon validates everything at start-up and holds no model or device until you activate it (`SIGUSR1`); `SIGUSR2` releases it, `SIGTERM` stops cleanly.
+- **YAML QoS contract**: models, rate and latency constraints, temperature thresholds, degradation steps, recovery limits and isolation mode.
+- **Calibration**: measures model latency before serving and stores the profiles in SQLite; calibration can be cancelled.
+
+### Thermal and resource management
+- **Temperature-driven state machine**: each plugin defines its own states, with escalation, recovery and dwell time.
+- **Graceful degradation**: lowers the inference rate and notifies the plugin, then restores it when the board cools.
+- **Model switching** for contracts with several models **(partial: not validated end to end)**.
+- **Thermal predictor** **(partial: not calibrated for any board)**.
+- **Hard safety trip** at 85 °C, independent of the policy (exit code 100).
+- **cgroup v2 enforcement**: `cpu.max`, `cpu.weight` and `memory.max` with kernel read-back **(partial: memory limits not tested under pressure on the Pi)**.
+- **Priority-aware CPU arbitration**: lower priorities are throttled first; equal priorities share fairly **(partial: one daemon runs one workload)**.
+
+### Reliability
+- **Fault detection** for inference, input, plugin, activation, resource and sensor faults, each with evidence and a probable cause (under-voltage is reported when predictive management is enabled).
+- **Bounded, verified recovery**: slow down, restart the backend, restart the workload, then enter a safe `DEGRADED` state. Recovery counts only after successful inferences.
+- **Process isolation** (`plugin_isolation: process`): a crashed or hung plugin cannot take the daemon down. Default is `in_process`.
+- **Plugin integrity check** against a SHA-256 list **(partial: not a signature)**.
+- **Sensor plausibility checks**: missing, out-of-range or jumping temperatures are caught; missing readings are reported as `null`, never invented.
+
+### Plugins and AI backends
+- **Stable C plugin ABI**: add a workload as a shared library without changing the daemon.
+- **Included plugins**: see the table below.
+- **Backends**: ONNX Runtime (default), llama.cpp, whisper.cpp (optional) and eSpeak NG. All run on the CPU.
+
+### Forecasting and observability
+- **Predictive management** **(experimental)**: forecasts CPU, memory, temperature and latency and scores every forecast. So far it is no better than "nothing changes".
+- **`arise-status`** command, `status.json`, and a JSONL diagnostics history.
+- **Hardware discovery**: CPU, GPU/NPU devices, memory, thermal and kernel capabilities (discovery only; inference is not GPU or NPU accelerated).
+- **Terminal banner** showing the detected board.
+
+### Deployment
+- **Hardened systemd service** with cgroup delegation, automatic restart and a dedicated `arise` user.
+- **CMake install and CPack packaging**, with a self-contained installed tree.
+- **Native ARM64 build**, validated on a Raspberry Pi 4.
+
+### Included workload plugins
+
+| Plugin | Purpose | Runs on | Notes |
+|---|---|---|---|
+| `timeseries` | Forecasting (default contract) | ONNX Runtime | model and sample data included; run on the Pi |
+| `llm` | Text generation | llama.cpp | TinyLlama run on the Pi; you supply the GGUF model |
+| `anomaly` | Anomaly detection | ONNX Runtime | |
+| `nlp` | Text processing | ONNX Runtime | |
+| `rl` | Reinforcement-learning policy | ONNX Runtime | |
+| `sensor_fusion` | Combine sensor readings | weighted fusion on CPU | |
+| `cv` | Computer vision | ONNX Runtime | needs `-DARISE_USE_OPENCV=ON` and your models; camera output is currently discarded |
+| `asr` | Speech to text | whisper.cpp | optional build; you supply the model |
+| `tts` | Text to speech | eSpeak NG | |
+| `robotics` | Robotics skeleton | none | no inference backend yet |
+
+## Architecture mind map
+
+The whole system at a glance. For a zoomable full-size image, open [docs/assets/arise-mindmap.svg](docs/assets/arise-mindmap.svg).
+
+```mermaid
+mindmap
+  root((ARISE))
+    Inputs
+      QoS contract in YAML
+        Workload type and models
+        Rate latency quality limits
+        Temperature thresholds
+        Degradation steps
+        Recovery limits
+        Isolation mode
+      Operator signals
+        SIGUSR1 activate
+        SIGUSR2 release
+        SIGTERM stop
+      Board
+        sysfs thermal zones
+        hwmon
+        vcgencmd
+        Optional power sensors
+        proc CPU and memory
+    Core daemon arised
+      Lifecycle
+        ARMED
+        ACTIVE
+        DEGRADED
+      Contract loader
+      Calibration
+        Latency profiles
+        Thermal model
+        SQLite store
+      Inference loop
+        Workload input
+        Inference manager
+        Action executor
+      Event bus
+      Logger
+    Sense
+      Sensor providers
+        Temperature
+        Power
+        CPU frequency
+        Throttle status
+      Telemetry engine
+      Sensor monitor
+        Missing reading
+        Out of range
+        Sudden jump
+      System sampler
+    Decide
+      Policy engine
+        Thermal predictor
+        Model choice
+        Rate choice
+        Recovery choice
+      Mission state machine
+        Per plugin state graph
+        Escalation
+        Recovery
+        Dwell time
+      Predictive manager
+        Holt forecasts
+        No change baseline
+        Scorecard
+        Optional adapt mode
+    Act
+      Lower inference rate
+      Restore normal rate
+      Switch model
+      Notify plugin
+      Resource arbiter
+        Priorities
+        CPU quota
+        CPU weight
+        Memory limit
+        cgroup v2 read back
+    Protect
+      Safety layer
+        Own thread
+        85 C hard trip
+        Exit code 100
+      Fault manager
+        Detect
+        Correlate evidence
+        Probable cause
+        History in JSONL
+      Recovery manager
+        Reduce rate
+        Restart backend
+        Restart workload
+        Safe degraded
+        Verify by inference
+    Plugins
+      Plugin manager
+        Discovery
+        Version checks
+        SHA 256 integrity list
+      C ABI
+        Lifecycle
+        Health probe
+        Input provider
+        Actions
+      Isolation
+        In process default
+        Worker process
+          arise plugin host
+          Socket protocol
+          Timeouts and kill
+          Automatic respawn
+      Workloads
+        Time series
+        Language model
+        Anomaly detection
+        NLP
+        Reinforcement learning
+        Sensor fusion
+        Computer vision
+        Speech to text
+        Text to speech
+        Robotics skeleton
+    Backends
+      ONNX Runtime
+      llama.cpp
+      whisper.cpp
+      eSpeak NG
+    Observe
+      arise status CLI
+      status json
+      Diagnostics log
+      Metrics and health state
+      Hardware inventory
+      Terminal banner
+    Deploy
+      CMake build
+      CPack packages
+      systemd
+        arised service
+        arise slice
+        Delegated cgroups
+        arise user
+      Targets
+        Raspberry Pi 4 ARM64
+        x86 64 Linux
+```
 
 ## How it works
 
@@ -67,9 +276,8 @@ The `arised` executable and a hardened systemd unit are installed. Enable it wit
 
 ## Layout
 
-- `include/`: public C++ API headers.
-- `src/`: daemon executable entry point.
-- `tests/`: GoogleTest-based checks.
-- `cmake/`: reusable build, dependency, tooling, docs, and packaging modules.
-- `configs/`, `systemd/`: deployment assets.
-- `docs/`, `examples/`, `third_party/`, `scripts/`: project guidance and operational tooling.
+- `include/arise/`: public C++ headers.
+- `src/`: daemon, plugin loader and isolation (`wal/`), plugins (`plugins/`), backends, arbiter, diagnostics, predictive.
+- `tests/`: GoogleTest suites and test plugins.
+- `configs/`: QoS contracts. `systemd/`: service files. `models/`: small included models.
+- `cmake/`, `scripts/`, `docs/`, `examples/`, `third_party/`: build modules, operational tooling and guidance.
