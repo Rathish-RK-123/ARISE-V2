@@ -26,3 +26,6 @@ tests/fixtures/*.onnx
 
 # Ignore large model files
 models/*.bin
+
+# Plugin symlinks created by the validation scripts point into a build tree
+validation_logs/**/plugins/
