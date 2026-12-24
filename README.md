@@ -228,3 +228,7 @@ The `arised` executable and a hardened systemd unit are installed. Enable it wit
 - `tests/`: GoogleTest suites and test plugins.
 - `configs/`: QoS contracts. `systemd/`: service files. `models/`: small included models.
 - `cmake/`, `scripts/`, `docs/`, `examples/`, `third_party/`: build modules, operational tooling and guidance.
+
+## Handoff
+
+Continuing the work? Start with [HANDOFF.md](HANDOFF.md).
