@@ -29,3 +29,6 @@ models/*.bin
 
 # Plugin symlinks created by the validation scripts point into a build tree
 validation_logs/**/plugins/
+
+# Local reference books (copyrighted; never commit)
+/reference book for arsie/

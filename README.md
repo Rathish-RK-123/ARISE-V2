@@ -248,3 +248,5 @@ The `arised` executable and a hardened systemd unit are installed. Enable it wit
 ## Handoff
 
 Continuing the work? Start with [HANDOFF.md](HANDOFF.md).
+
+Background reading: [reference books](docs/REFERENCES.md).
