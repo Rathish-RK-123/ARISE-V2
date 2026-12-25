@@ -71,6 +71,12 @@ AI on an edge board rarely fails in the lab. It fails in the field, after hours 
 | EMERGENCY | Minimum keep-alive, application alerted |
 | SHUTDOWN | Safe stop at the hardware limit |
 
+## Engineering architecture
+
+The complete runtime, from contract to hardware: start-up, the real-time control loop, the independent safety layer, self-recovery, the execution plane and observability. Click the chart to open it full size.
+
+[![ARISE engineering architecture flow chart: inputs, start-up and lifecycle, real-time control loop with degradation cascade, independent safety layer, fault recovery, execution plane and observability](docs/assets/arise-architecture.svg)](docs/assets/arise-architecture.svg)
+
 ## Architecture mind map
 
 The whole system at a glance. For a zoomable full-size image, open [docs/assets/arise-mindmap.svg](docs/assets/arise-mindmap.svg).
