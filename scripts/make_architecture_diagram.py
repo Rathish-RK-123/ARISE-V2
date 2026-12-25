@@ -1,223 +1,265 @@
 #!/usr/bin/env python3
-"""Writes docs/assets/arise-architecture.svg (the target ARISE architecture).
+"""Writes the two ARISE engineering drawings (target design):
 
-Standard library only. Edit this file and rerun it to change the diagram.
+    docs/assets/arise-architecture.svg    layered system architecture
+    docs/assets/arise-execution-flow.svg  execution flow chart
+
+Standard library only. Edit this file and rerun it to change the drawings.
 """
 from html import escape
 from pathlib import Path
 
-W, H = 1600, 2160
-OUT = Path(__file__).resolve().parent.parent / "docs/assets/arise-architecture.svg"
+ASSETS = Path(__file__).resolve().parent.parent / "docs/assets"
 
-# name: (strong colour, pale fill)
-C = {
-    "blue": ("#1d4ed8", "#eff6ff"),
-    "violet": ("#6d28d9", "#f5f3ff"),
-    "teal": ("#0f766e", "#f0fdfa"),
-    "amber": ("#b45309", "#fffbeb"),
-    "red": ("#b91c1c", "#fef2f2"),
-    "green": ("#15803d", "#f0fdf4"),
-    "slate": ("#334155", "#f8fafc"),
-}
-parts = []
+# Flat palette: black, white, greys, teal blue, pale green, pale red.
+INK, WHITE = "#111111", "#ffffff"
+GREY_D, GREY_M, GREY_L = "#555555", "#b5b5b5", "#eeeeee"
+TEAL, GREEN, RED = "#1f6f8b", "#dcead9", "#f2dada"
+SANS = "Helvetica, Arial, sans-serif"
+MONO = "DejaVu Sans Mono, Menlo, Consolas, monospace"
 
 
-def text(x, y, value, size=18, colour="#0f172a", weight=400, anchor="middle"):
-    parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{colour}" font-weight="{weight}" '
-                 f'text-anchor="{anchor}">{escape(value)}</text>')
+class Sheet:
+    def __init__(self, width, height):
+        self.w, self.h, self.parts = width, height, []
+        self.rect(0, 0, width, height, WHITE, "none")
+        self.rect(14, 14, width - 28, height - 28, "none", INK, 1.5)
+
+    def rect(self, x, y, w, h, fill=WHITE, stroke=INK, width=1.4, dash=None, radius=0):
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}" '
+                          f'stroke="{stroke}" stroke-width="{width}"{d}/>')
+
+    def text(self, x, y, value, size=17, colour=INK, bold=False, anchor="middle", mono=False, turn=False):
+        t = f' transform="rotate(-90 {x} {y})"' if turn else ""
+        self.parts.append(f'<text x="{x}" y="{y}" font-family="{MONO if mono else SANS}" font-size="{size}" '
+                          f'fill="{colour}" font-weight="{700 if bold else 400}" text-anchor="{anchor}"{t}>'
+                          f'{escape(value)}</text>')
+
+    def lines(self, cx, cy, title, subs, colour=INK, sub_colour=GREY_D, size=18):
+        top = cy - len(subs) * 10 + 6
+        self.text(cx, top, title, size, colour, True)
+        for i, sub in enumerate(subs):
+            self.text(cx, top + 22 + i * 20, sub, 14, sub_colour, mono=True)
+
+    def box(self, x, y, w, h, title, subs=(), fill=WHITE, stroke=INK, size=18):
+        dark = fill == TEAL
+        self.rect(x, y, w, h, fill, stroke)
+        self.lines(x + w / 2, y + h / 2, title, subs, WHITE if dark else INK,
+                   WHITE if dark else GREY_D, size)
+
+    def terminator(self, cx, y, w, h, title, fill=WHITE):
+        self.rect(cx - w / 2, y, w, h, fill, INK, radius=h / 2)
+        self.text(cx, y + h / 2 + 6, title, 17, INK, True)
+
+    def data(self, cx, y, w, h, title, subs=()):
+        x, k = cx - w / 2, 22
+        self.parts.append(f'<polygon points="{x + k},{y} {x + w + k},{y} {x + w - k},{y + h} {x - k},{y + h}" '
+                          f'fill="{WHITE}" stroke="{INK}" stroke-width="1.4"/>')
+        self.lines(cx, y + h / 2, title, subs)
+
+    def diamond(self, cx, cy, w, h, rows, fill=WHITE):
+        self.parts.append(f'<polygon points="{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} '
+                          f'{cx - w / 2},{cy}" fill="{fill}" stroke="{INK}" stroke-width="1.4"/>')
+        for i, row in enumerate(rows):
+            self.text(cx, cy + 6 + (i - (len(rows) - 1) / 2) * 20, row, 16, INK, True)
+
+    def arrow(self, points, colour=INK, dash=None, head=True):
+        path = "M" + " L".join(f"{x},{y}" for x, y in points)
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        m = f' marker-end="url(#{"t" if colour == TEAL else "k"})"' if head else ""
+        self.parts.append(f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="1.6"{d}{m}/>')
+
+    def note(self, x, y, value, anchor="middle"):
+        w = len(value) * 8.5 + 10
+        left = {"middle": x - w / 2, "start": x - 5, "end": x - w + 5}[anchor]
+        self.rect(left, y - 15, w, 21, WHITE, "none")
+        self.text(x, y, value, 14, INK, False, anchor, True)
+
+    def title_block(self, name, number):
+        x, y = self.w - 474, self.h - 96
+        self.rect(x, y, 460, 82, WHITE, INK, 1.5)
+        self.arrow([(x, y + 40), (x + 460, y + 40)], head=False)
+        self.arrow([(x + 340, y + 40), (x + 340, y + 82)], head=False)
+        self.text(x + 14, y + 27, f"ARISE  |  {name}", 18, INK, True, "start")
+        self.text(x + 14, y + 66, "Target design, not the current build", 14, GREY_D, False, "start", True)
+        self.text(x + 400, y + 66, f"SHEET {number}/2", 14, INK, True, mono=True)
+
+    def save(self, name, label):
+        markers = "".join(
+            f'<marker id="{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" '
+            f'markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="{c}"/></marker>'
+            for i, c in (("k", INK), ("t", TEAL)))
+        (ASSETS / name).write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
+            f'viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{escape(label)}">'
+            f'<defs>{markers}</defs>' + "".join(self.parts) + "</svg>\n")
 
 
-def rect(x, y, w, h, fill, stroke, radius=12, width=2, extra=""):
-    parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}" '
-                 f'stroke="{stroke}" stroke-width="{width}" {extra}/>')
+def architecture():
+    s = Sheet(1600, 1390)
+    s.text(44, 62, "SYSTEM ARCHITECTURE", 28, INK, True, "start")
+    s.text(44, 88, "Adaptive Runtime for Inference Service Continuity at the Edge", 16, GREY_D, False, "start")
+
+    def layer(y, h, name, fill=WHITE, stroke=INK, width=1.4):
+        s.rect(96, y, 1460, h, fill, stroke, width)
+        s.rect(44, y, 52, h, TEAL if stroke == TEAL else INK, stroke, width)
+        s.text(76, y + h / 2, name, 14, WHITE, True, mono=True, turn=True)
+
+    def row(y, h, items, fill=WHITE, x0=116, x1=1536, gap=16, size=17):
+        w = (x1 - x0 - gap * (len(items) - 1)) / len(items)
+        for i, (title, *subs) in enumerate(items):
+            s.box(x0 + i * (w + gap), y, w, h, title, subs, fill, size=size)
+
+    layer(112, 130, "WORKLOADS", GREY_L)
+    row(140, 74, [("Vision", "detect, classify"), ("LLM", "assistant"), ("Speech", "ASR, TTS"),
+                  ("NLP", "text"), ("Time series", "anomaly"), ("Robotics", "ROS 2"), ("RL", "policy")])
+
+    s.rect(96, 266, 1460, 44, WHITE, TEAL, 2)
+    s.text(826, 294, "PLUGIN / ADAPTER INTERFACE   stable C ABI, one adapter per execution engine", 15, TEAL, True,
+           mono=True)
+
+    layer(336, 560, "ARISE RUNTIME", WHITE, TEAL, 2.2)
+    xs, bw = [126, 484, 842, 1200], 320
+    groups = [(352, "CONTROL"), (532, "ADAPTATION LOOP"), (712, "SUPERVISION")]
+    for y, name in groups:
+        s.text(126, y + 14, name, 13, GREY_D, True, "start", True)
+    control = [("Lifecycle manager", "discovered, armed,", "active, recovery"),
+               ("Workload registry", "contract, model,", "backend, policy"),
+               ("Policy engine", "limits, priority,", "degradation order"),
+               ("Scheduler", "priority, deadline,", "CPU / GPU selection")]
+    loop = [("Telemetry collector", "CPU, RAM, temp,", "latency, health"),
+            ("Predictor", "thermal and resource", "forecasts"),
+            ("Adaptation controller", "model, rate, size,", "backend"),
+            ("Resource manager", "cgroup limits,", "affinity")]
+    guard = [("Plugin manager", "discovery, version,", "signature check"),
+             ("Worker supervisor", "isolated processes,", "health checks, timeouts"),
+             ("Recovery manager", "diagnose, restart,", "verify, degrade")]
+    for x, (title, *subs) in zip(xs, control):
+        s.box(x, 376, bw, 108, title, subs)
+    for x, (title, *subs) in zip(xs, loop):
+        s.box(x, 556, bw, 108, title, subs)
+    for x, (title, *subs) in zip(xs, guard):
+        s.box(x, 736, bw, 108, title, subs)
+    s.box(xs[3], 736, bw, 108, "Safety monitor", ("independent thread,", "hard trip, watchdog"), RED)
+    for i in range(2):
+        s.arrow([(xs[i] + bw, 430), (xs[i + 1], 430)])
+    for i in range(3):
+        s.arrow([(xs[i] + bw, 610), (xs[i + 1], 610)])
+    s.arrow([(xs[0] + bw, 790), (xs[1], 790)])
+    s.arrow([(804, 790), (842, 790)])
+    s.arrow([(1002, 484), (1002, 554)])
+    s.arrow([(1360, 484), (1360, 554)])
+    s.text(826, 878, "Data moves left to right; policy decisions move downward.", 14, GREY_D, mono=True)
+
+    layer(922, 108, "ENGINES", GREY_L)
+    row(944, 64, [("ONNX Runtime",), ("llama.cpp",), ("whisper.cpp",), ("eSpeak NG",), ("TFLite",),
+                  ("OpenVINO",), ("RKNN",)])
+    layer(1056, 108, "LINUX", GREY_L)
+    row(1078, 64, [("processes", "POSIX"), ("cgroup v2", "cpu, memory"), ("/proc  /sys", "telemetry"),
+                   ("signals", "control"), ("DRM", "devices"), ("systemd", "service")])
+    layer(1190, 90, "HARDWARE", GREY_M)
+    row(1208, 54, [("CPU",), ("GPU / NPU",), ("RAM",), ("Thermal sensors",), ("Power monitor",),
+                   ("Model storage",)])
+    for top, bottom in ((242, 266), (310, 336), (896, 922), (1030, 1056), (1164, 1190)):
+        s.arrow([(826, top), (826, bottom)])
+
+    for x, fill, name in ((44, TEAL, "ARISE boundary"), (260, GREY_L, "platform, not part of ARISE"),
+                          (600, RED, "safety path")):
+        s.rect(x, 1322, 26, 18, fill)
+        s.text(x + 36, 1336, name, 14, INK, False, "start", True)
+    s.title_block("System architecture", 1)
+    s.save("arise-architecture.svg", "ARISE layered system architecture: workloads, plugin interface, "
+           "runtime modules, execution engines, Linux and hardware")
 
 
-def panel(y, h, number, title, subtitle, colour):
-    strong, pale = C[colour]
-    rect(24, y, W - 48, h, pale, strong, 18, 1.5)
-    rect(24, y, 10, h, strong, strong, 5, 0)
-    parts.append(f'<circle cx="68" cy="{y + 34}" r="18" fill="{strong}"/>')
-    text(68, y + 41, str(number), 20, "#ffffff", 700)
-    text(98, y + 42, title, 24, strong, 700, "start")
-    text(W - 50, y + 40, subtitle, 17, "#475569", 400, "end")
+def execution_flow():
+    s = Sheet(1600, 2420)
+    s.text(44, 62, "EXECUTION FLOW", 28, INK, True, "start")
+    s.text(44, 88, "From device boot to workload release, with adaptation and recovery", 16, GREY_D, False, "start")
+    cx, left, w = 640, 420, 440
+
+    s.terminator(cx, 120, 300, 46, "Linux device boots")
+    s.box(left, 196, w, 66, "Start ARISE daemon", ("manual or systemd",))
+    s.box(left, 292, w, 66, "Inspect hardware and kernel", ("CPU, RAM, sensors, accelerators",))
+    s.data(cx, 388, 420, 66, "Register workloads", ("contracts, plugins, policies",))
+    s.box(left, 488, w, 72, "ARMED", ("validated, no resources held",), GREEN)
+    s.diamond(cx, 640, 330, 100, ["Activation", "requested?"])
+    s.diamond(cx, 790, 330, 120, ["Model and", "prerequisites", "present?"])
+    s.diamond(cx, 960, 360, 130, ["Compatible GPU or", "NPU backend with", "enough memory?"])
+    s.box(1020, 930, 320, 60, "Select accelerator", ("lowest-cost device",))
+    s.box(left + 80, 1070, 280, 60, "Select CPU", ("default backend",))
+    s.box(left, 1170, w, 78, "Prepare execution", ("start worker, apply limits, load model",))
+    s.box(left, 1290, w, 78, "ACTIVE: run inference", ("isolated worker process",), GREEN)
+    s.box(left, 1408, w, 60, "Deliver output to application")
+    s.data(cx, 1508, 420, 66, "Collect telemetry", ("temperature, load, latency, health",))
+    s.diamond(cx, 1670, 340, 110, ["Hard limit or", "watchdog trip?"], RED)
+    s.diamond(cx, 1830, 340, 110, ["Worker crashed,", "hung or over", "memory?"])
+    s.diamond(cx, 1990, 340, 110, ["Contract", "at risk?"])
+    s.diamond(cx, 2150, 340, 110, ["Deactivation", "requested?"])
+    s.box(left, 2250, w, 66, "Stop worker and release", ("memory, devices, limits",))
+
+    for a, b in ((166, 196), (262, 292), (358, 388), (454, 488), (560, 590), (690, 730), (850, 895),
+                 (1025, 1070), (1130, 1170), (1248, 1290), (1368, 1408), (1468, 1508), (1574, 1615),
+                 (1725, 1775), (1885, 1935), (2045, 2095), (2205, 2250)):
+        s.arrow([(cx, a), (cx, b)])
+    for y, value in ((716, "yes"), (877, "yes"), (1052, "no"), (1755, "no"), (1915, "no"), (2075, "no"),
+                     (2232, "yes")):
+        s.note(cx + 14, y, value, "start")
+
+    # waiting and rejection
+    s.arrow([(805, 640), (900, 640), (900, 524), (862, 524)])
+    s.note(850, 632, "no")
+    s.box(1020, 760, 320, 60, "Reject activation", ("report the reason",), RED)
+    s.arrow([(805, 790), (1018, 790)])
+    s.note(912, 782, "no")
+    s.arrow([(1180, 760), (1180, 508), (862, 508)])
+    s.note(cx + 14, 582, "SIGUSR1 / API", "start")
+    # accelerator branch
+    s.arrow([(820, 960), (1018, 960)])
+    s.note(920, 952, "yes")
+    s.arrow([(1180, 990), (1180, 1209), (862, 1209)])
+
+    # safety
+    s.terminator(1180, 1643, 320, 54, "SAFE SHUTDOWN, exit 100", RED)
+    s.arrow([(810, 1670), (1018, 1670)])
+    s.note(915, 1662, "yes")
+
+    # recovery
+    s.rect(990, 1750, 400, 484, "none", GREY_D, 1.2, "7 5")
+    s.text(1008, 1772, "RECOVERY", 13, GREY_D, True, "start", True)
+    s.box(1030, 1800, 320, 60, "Terminate the worker", ("keep the evidence",), RED)
+    s.box(1030, 1900, 320, 60, "Start a new worker", ("bounded retries",))
+    s.box(1030, 2000, 320, 60, "Reload the model")
+    s.diamond(1190, 2150, 260, 110, ["Verified by", "inference?"])
+    s.arrow([(810, 1830), (1028, 1830)])
+    s.note(915, 1822, "yes")
+    s.arrow([(1190, 1860), (1190, 1898)])
+    s.arrow([(1190, 1960), (1190, 1998)])
+    s.arrow([(1190, 2060), (1190, 2095)])
+    s.arrow([(1320, 2150), (1430, 2150), (1430, 1329), (862, 1329)], TEAL)
+    s.note(1372, 2142, "yes")
+    s.box(1030, 2250, 320, 66, "DEGRADED", ("release, stay ARMED",), RED)
+    s.arrow([(1190, 2205), (1190, 2248)])
+    s.note(1204, 2222, "no", "start")
+    s.arrow([(1350, 2283), (1530, 2283), (1530, 488 - 14), (700, 488 - 14), (700, 486)])
+
+    # adaptation and loops
+    s.box(120, 1930, 280, 120, "Adapt", ("lighter model", "lower rate / size", "other backend"))
+    s.arrow([(470, 1990), (402, 1990)])
+    s.note(436, 1982, "yes")
+    s.arrow([(120, 1990), (90, 1990), (90, 1329), (418, 1329)], TEAL)
+    s.arrow([(470, 2150), (90, 2150), (90, 1990)], TEAL, head=False)
+    s.note(440, 2142, "no")
+    s.note(104, 1315, "control loop", "start")
+    s.arrow([(420, 2283), (52, 2283), (52, 524), (418, 524)])
+    s.note(66, 510, "return to ARMED", "start")
+
+    s.title_block("Execution flow", 2)
+    s.save("arise-execution-flow.svg", "ARISE execution flow chart: boot, registration, activation, inference, "
+           "safety check, recovery, adaptation and release")
 
 
-def box(x, y, w, h, title, lines=(), colour="slate", solid=False):
-    strong, _ = C[colour]
-    rect(x, y, w, h, strong if solid else "#ffffff", strong, extra='filter="url(#shadow)"')
-    main = "#ffffff" if solid else strong
-    sub = "#ffffff" if solid else "#334155"
-    top = y + h / 2 - (len(lines) * 21) / 2 + 7
-    text(x + w / 2, top, title, 20, main, 700)
-    for i, line in enumerate(lines):
-        text(x + w / 2, top + 24 + i * 21, line, 16, sub)
-
-
-def diamond(cx, cy, w, h, lines, colour):
-    strong, pale = C[colour]
-    pts = f"{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}"
-    parts.append(f'<polygon points="{pts}" fill="#ffffff" stroke="{strong}" stroke-width="2.5" filter="url(#shadow)"/>')
-    for i, line in enumerate(lines):
-        text(cx, cy + 6 + (i - (len(lines) - 1) / 2) * 21, line, 17, strong, 700)
-
-
-def arrow(points, colour="slate", dashed=False, width=2.5):
-    strong, _ = C[colour]
-    path = "M" + " L".join(f"{x},{y}" for x, y in points)
-    dash = ' stroke-dasharray="8 6"' if dashed else ""
-    parts.append(f'<path d="{path}" fill="none" stroke="{strong}" stroke-width="{width}" '
-                 f'stroke-linejoin="round" marker-end="url(#a-{colour})"{dash}/>')
-
-
-def label(x, y, value, colour="slate"):
-    strong, _ = C[colour]
-    w = len(value) * 8.6 + 18
-    rect(x - w / 2, y - 14, w, 27, "#ffffff", strong, 13, 1.2)
-    text(x, y + 5, value, 15, strong, 700)
-
-
-# ---------------------------------------------------------------- title
-rect(0, 0, W, H, "#ffffff", "none", 0, 0)
-rect(24, 20, W - 48, 100, "#0f172a", "#0f172a", 18, 0)
-text(W / 2, 68, "ARISE  ·  ENGINEERING ARCHITECTURE", 36, "#ffffff", 800)
-text(W / 2, 101, "Adaptive Runtime for Inference Service Continuity at the Edge", 19, "#cbd5e1")
-
-# ---------------------------------------------------------------- 1 inputs
-panel(140, 180, 1, "INPUTS", "what the operator and the board provide", "blue")
-for i, (title, lines) in enumerate([
-    ("QoS contract (YAML)", ["rate · latency · accuracy", "power · temperature · priority"]),
-    ("Models and plugins", ["model variants per workload", "signed plugin libraries"]),
-    ("Operator control", ["SIGUSR1 activate · SIGUSR2 release", "C++ runtime API"]),
-    ("Board telemetry", ["temperature · power · frequency", "CPU · memory pressure"]),
-]):
-    box(64 + i * 376, 205, 344, 95, title, lines, "blue")
-
-# ---------------------------------------------------------------- 2 start-up
-panel(350, 250, 2, "START-UP AND LIFECYCLE", "nothing is acquired until activation", "violet")
-box(64, 420, 215, 90, "Parse contract", ["validate limits"], "violet")
-box(319, 420, 215, 90, "Discover plugin", ["ABI and version"], "violet")
-diamond(670, 465, 190, 110, ["Signature", "valid?"], "violet")
-box(810, 420, 180, 90, "ARMED", ["idle, no model"], "violet", True)
-box(1100, 420, 200, 90, "Calibrate", ["load · measure", "learn thermals"], "violet")
-box(1345, 420, 191, 90, "ACTIVE", ["serving"], "green", True)
-arrow([(279, 465), (317, 465)], "violet")
-arrow([(534, 465), (573, 465)], "violet")
-arrow([(765, 465), (808, 465)], "violet")
-label(787, 440, "yes", "violet")
-arrow([(990, 465), (1098, 465)], "violet")
-label(1044, 440, "activate", "violet")
-arrow([(1300, 465), (1343, 465)], "violet")
-arrow([(670, 520), (670, 545)], "red")
-box(560, 547, 220, 40, "Refuse to load", (), "red")
-label(700, 533, "no", "red")
-
-# ---------------------------------------------------------------- 3 control loop
-panel(630, 690, 3, "REAL-TIME CONTROL LOOP", "runs continuously while ACTIVE", "teal")
-box(100, 700, 260, 100, "SENSE", ["board telemetry", "and latency"], "teal")
-box(420, 700, 260, 100, "VALIDATE", ["reject missing or", "implausible readings"], "teal")
-box(740, 700, 300, 100, "PREDICT", ["RC thermal model + online RLS", "CPU · memory · latency forecast"], "teal")
-arrow([(360, 750), (418, 750)], "teal")
-arrow([(680, 750), (738, 750)], "teal")
-
-diamond(500, 900, 260, 130, ["Contract", "at risk?"], "amber")
-arrow([(890, 800), (890, 830), (500, 830), (500, 833)], "teal")
-box(740, 860, 300, 80, "STEP BACK UP", ["after a stable dwell time"], "green")
-arrow([(630, 900), (738, 900)], "green")
-label(685, 876, "no, calm", "green")
-
-arrow([(1040, 900), (1072, 900), (1072, 1215), (1042, 1215)], "green")
-
-# cascade
-rect(90, 990, 970, 150, "#fffbeb", "#b45309", 14, 1.5, 'stroke-dasharray="7 5"')
-text(575, 1017, "DEGRADATION CASCADE  ·  least costly step first, in the contract's priority order", 17, "#b45309", 700)
-for i, (title, sub) in enumerate([
-    ("1 Model", "switch to lighter"), ("2 Rate", "lower FPS"), ("3 Resolution", "scale input"),
-    ("4 Backend", "move execution"), ("5 Emergency", "keep-alive + alert"),
-]):
-    x = 102 + i * 191
-    box(x, 1035, 172, 85, title, [sub], "amber")
-    if i < 4:
-        arrow([(x + 172, 1077), (x + 189, 1077)], "amber")
-arrow([(500, 965), (500, 988)], "amber")
-label(540, 973, "yes", "amber")
-
-box(740, 1190, 300, 95, "ENFORCE LIMITS", ["cgroup v2: cpu.max,", "cpu.weight, memory.max"], "teal")
-box(380, 1190, 290, 95, "RUN INFERENCE", ["in the isolated", "plugin worker"], "green", True)
-box(100, 1190, 210, 95, "OUTPUT", ["results to the", "application"], "teal")
-arrow([(890, 1140), (890, 1188)], "amber")
-arrow([(740, 1237), (672, 1237)], "teal")
-arrow([(380, 1237), (312, 1237)], "green")
-# "not at risk and already at full quality" path, and the loop back to SENSE
-arrow([(370, 900), (70, 900), (70, 1165), (440, 1165), (440, 1188)], "green")
-label(230, 900, "no: keep going", "green")
-arrow([(525, 1285), (525, 1303), (52, 1303), (52, 750), (98, 750)], "teal", True)
-label(215, 1303, "next cycle", "teal")
-
-# safety lane
-rect(1100, 690, 450, 600, "#fef2f2", "#b91c1c", 16, 2, 'stroke-dasharray="10 6"')
-text(1325, 722, "INDEPENDENT SAFETY LAYER", 20, "#b91c1c", 800)
-text(1325, 747, "own thread · bypasses the policy", 16, "#475569")
-box(1175, 775, 300, 80, "Hardware monitor", ["direct sensor read"], "red")
-diamond(1325, 960, 300, 140, ["Over 85 °C,", "sensor lost or", "watchdog expired?"], "red")
-box(1175, 1100, 300, 90, "SHUTDOWN", ["safe stop · exit code 100"], "red", True)
-arrow([(1325, 855), (1325, 888)], "red")
-arrow([(1325, 1030), (1325, 1098)], "red")
-label(1355, 1062, "yes", "red")
-arrow([(1475, 960), (1515, 960), (1515, 815), (1477, 815)], "red", True)
-label(1508, 995, "no", "red")
-text(1325, 1235, "Works even if the control loop hangs", 17, "#b91c1c", 700)
-
-# ---------------------------------------------------------------- 4 recovery
-panel(1350, 230, 4, "FAULT DETECTION AND SELF-RECOVERY", "bounded retries, proven by real inferences", "amber")
-box(64, 1425, 215, 95, "Fault detected", ["crash · hang · error", "input · resource"], "red")
-box(330, 1425, 215, 95, "Diagnose", ["evidence and", "probable cause"], "amber")
-box(596, 1425, 215, 95, "Restart backend", ["reload model"], "amber")
-box(862, 1425, 215, 95, "Restart plugin", ["new worker process"], "amber")
-diamond(1210, 1472, 180, 115, ["Inference", "verified?"], "amber")
-box(1350, 1425, 190, 95, "DEGRADED", ["release, stay", "ARMED"], "red", True)
-for a, b in [(279, 328), (545, 594), (811, 860), (1077, 1118)]:
-    arrow([(a, 1472), (b, 1472)], "amber")
-arrow([(1300, 1472), (1348, 1472)], "red")
-label(1324, 1447, "no", "red")
-arrow([(1210, 1530), (1210, 1552), (700, 1552)], "green")
-text(690, 1558, "yes: resume the control loop", 18, "#15803d", 700, "end")
-
-# ---------------------------------------------------------------- 5 execution plane
-panel(1610, 380, 5, "EXECUTION PLANE", "a failing model cannot take the runtime down", "slate")
-text(64, 1690, "PLUGIN WORKERS", 16, "#334155", 700, "start")
-for i, (title, sub) in enumerate([
-    ("Vision", "detection"), ("Language", "LLM"), ("Speech", "ASR · TTS"),
-    ("Time series", "forecast · anomaly"), ("Robotics", "fusion · RL"), ("NLP", "text"),
-]):
-    box(64 + i * 249, 1702, 225, 72, title, [sub], "violet")
-rect(64, 1792, 1472, 40, "#334155", "#334155", 8, 0)
-text(800, 1818, "Stable C plugin ABI  ·  priority scheduler for multiple workloads  ·  process isolation", 18, "#ffffff", 700)
-text(64, 1858, "BACKENDS", 16, "#334155", 700, "start")
-for i, name in enumerate(["TFLite", "ONNX Runtime", "OpenVINO", "RKNN", "llama.cpp", "whisper.cpp", "eSpeak NG"]):
-    box(64 + i * 212, 1868, 200, 42, name, (), "blue")
-text(64, 1933, "HARDWARE", 16, "#334155", 700, "start")
-for i, name in enumerate(["Raspberry Pi 4", "Jetson Nano", "Rockchip RK3588", "x86 embedded", "CPU · GPU · NPU"]):
-    box(64 + i * 298, 1942, 280, 38, name, (), "slate")
-
-# ---------------------------------------------------------------- 6 observability
-panel(2020, 120, 6, "OBSERVABILITY", "every decision is visible", "green")
-for i, name in enumerate(["arise-status", "Prometheus metrics", "JSONL diagnostics", "Event callbacks"]):
-    box(64 + i * 376, 2075, 344, 48, name, (), "green")
-
-# ---------------------------------------------------------------- links between layers
-arrow([(171, 320), (171, 418)], "blue", width=5)
-arrow([(1440, 510), (1440, 615), (480, 615), (480, 686), (230, 686), (230, 698)], "green", width=4)
-arrow([(171, 1320), (171, 1423)], "red", True, 4)
-
-markers = "".join(
-    f'<marker id="a-{name}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="11" markerHeight="11" '
-    f'markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{strong}"/></marker>'
-    for name, (strong, _) in C.items())
-OUT.write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-    'font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" '
-    'aria-label="ARISE engineering architecture flow chart">'
-    f'<defs>{markers}<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">'
-    '<feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.12"/></filter></defs>'
-    + "".join(parts) + "</svg>\n")
-print(OUT)
+if __name__ == "__main__":
+    architecture()
+    execution_flow()

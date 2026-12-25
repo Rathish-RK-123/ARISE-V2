@@ -73,9 +73,19 @@ AI on an edge board rarely fails in the lab. It fails in the field, after hours 
 
 ## Engineering architecture
 
-The complete runtime, from contract to hardware: start-up, the real-time control loop, the independent safety layer, self-recovery, the execution plane and observability. Click the chart to open it full size.
+Two drawings of the target design. Click either one to open it full size.
 
-[![ARISE engineering architecture flow chart: inputs, start-up and lifecycle, real-time control loop with degradation cascade, independent safety layer, fault recovery, execution plane and observability](docs/assets/arise-architecture.svg)](docs/assets/arise-architecture.svg)
+### Sheet 1: system architecture
+
+Where ARISE sits: workloads, the plugin interface, the runtime's modules, the execution engines, Linux and the hardware.
+
+[![ARISE system architecture in layers: workloads, plugin interface, runtime modules, execution engines, Linux and hardware](docs/assets/arise-architecture.svg)](docs/assets/arise-architecture.svg)
+
+### Sheet 2: execution flow
+
+From device boot to workload release, including activation checks, device selection, safety shutdown, recovery and adaptation.
+
+[![ARISE execution flow chart from boot through registration, activation, inference, safety check, recovery, adaptation and release](docs/assets/arise-execution-flow.svg)](docs/assets/arise-execution-flow.svg)
 
 ## Architecture mind map
 
